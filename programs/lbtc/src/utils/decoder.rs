@@ -194,7 +194,10 @@ mod tests {
         let fee_payload = hex::decode("8175ca940259db5080fc2c6d3bcf7ca90712d3c2e5e6c28f27f0dfbb9953bdb0894c03ab42ed4c495cbedc8a5d4b213fe18ba748ebe91264b9a64bea611054af21ad0a8d0000000000000000000000000000000000000000000000000000000005f5e0ff00000000000000000000000000000000000000000000000000000000678621c7").unwrap();
         let fee_action = decode_fee_action(&fee_payload).unwrap();
         assert_eq!(fee_action.action, 2171980436);
-        assert_eq!(fee_action.chain_id, crate::constants::CHAIN_ID);
+        assert_eq!(
+            hex::encode(fee_action.chain_id),
+            "0259db5080fc2c6d3bcf7ca90712d3c2e5e6c28f27f0dfbb9953bdb0894c03ab"
+        );
         assert_eq!(
             fee_action.verifying_contract,
             anchor_lang::solana_program::pubkey!("5WFmz89q5RzSezsDQNCWoCJTEdYgne5u26kJPCyWvCEx")
