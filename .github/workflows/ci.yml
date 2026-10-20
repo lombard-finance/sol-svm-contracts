@@ -35,12 +35,35 @@ jobs:
     runs-on: [self-hosted]
     steps:
       - uses: actions/checkout@v2
-      - name: Anchor Test
-        uses: metadaoproject/anchor-test@v2.2
+      - name: Setup Anchor
+        uses: metadaoproject/setup-anchor@v3.2
         with:
           node-version: ${{ env.NODE_VERSION }}
           solana-cli-version: "2.1.0"
           anchor-version: "0.31.1"
+      - name: Add Solana CLI to PATH
+        run: echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Cache node_modules
+        uses: actions/cache@v4
+        with:
+          path: ./node_modules/
+          key: node-modules-${{ runner.os }}-build-${{ env.NODE_VERSION }}
+      - name: Install node_modules
+        run: yarn
+      - name: Create keypair
+        run: solana-keygen new --no-bip39-passphrase
+      - name: Make Anchor.toml compatible with runner
+        run: sed -i 's:/user/:/runner/:' Anchor.toml
+      - name: Install Cargo toolchain
+        uses: actions-rs/toolchain@v1
+        with:
+          toolchain: stable
+          profile: minimal
+          components: rustc
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+      - name: Run tests
+        run: anchor test -- --features default
 
   fmt:
     if: github.event.pull_request.draft == false

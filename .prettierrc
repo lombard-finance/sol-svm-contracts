@@ -4,7 +4,6 @@
   "bracketSpacing": true,
   "endOfLine": "lf",
   "semi": true,
-  "experimentalTernaries": false,
   "singleQuote": false,
   "jsxSingleQuote": false,
   "quoteProps": "as-needed",
