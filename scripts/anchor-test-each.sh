@@ -1,10 +1,6 @@
 #!/usr/bin/env bash
-# Run `anchor test` once per TS test file (fresh validator each time).
-# Uses ANCHOR_MOCHA_FILES (see Anchor.toml [scripts] test); this script sets it per iteration.
-#
-# Test files: tests/**/*.ts except tests/utils/* and tests/lbtc.ts.
-# Between runs: ANCHOR_TEST_EACH_SLEEP_SECONDS (default 5).
-# Continues after failures; exits 1 if any file failed.
+# Run every TS test file outside tests/utils in a fresh validator.
+# Continue after failures and return nonzero if any file failed.
 
 set -uo pipefail
 
@@ -16,16 +12,13 @@ mapfile -t files < <(
 )
 
 sleep_between="${ANCHOR_TEST_EACH_SLEEP_SECONDS:-5}"
+anchor_bin="${ANCHOR_BIN:-anchor}"
 
 failures=0
 failed_files=()
 first=1
 
 for f in "${files[@]}"; do
-  case "$(basename "$f")" in
-    lbtc.ts) continue ;;
-  esac
-
   if [[ "$first" -eq 0 ]] && [[ -n "${sleep_between}" && "${sleep_between}" != "0" ]]; then
     echo "Sleeping ${sleep_between}s before next anchor test (prior validator / port 8899)..."
     sleep "${sleep_between}"
@@ -37,9 +30,9 @@ for f in "${files[@]}"; do
 
   run_st=0
   if [[ "$first" -eq 1 ]]; then
-    ANCHOR_MOCHA_FILES="$f" anchor test "$@" -- --features localnet --no-default-features || run_st=$?
+    ANCHOR_MOCHA_FILES="$f" "$anchor_bin" test "$@" -- --features localnet --no-default-features || run_st=$?
   else
-    ANCHOR_MOCHA_FILES="$f" anchor test --skip-build "$@" -- --features localnet --no-default-features || run_st=$?
+    ANCHOR_MOCHA_FILES="$f" "$anchor_bin" test --skip-build "$@" -- --features localnet --no-default-features || run_st=$?
   fi
   if [[ "$run_st" -ne 0 ]]; then
     failures=$((failures + 1))
