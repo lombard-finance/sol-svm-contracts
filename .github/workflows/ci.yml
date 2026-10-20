@@ -33,37 +33,27 @@ jobs:
     if: github.event.pull_request.draft == false
     name: Integration tests
     runs-on: [self-hosted]
+    env:
+      ANCHOR_VERSION: "0.31.1"
+      SOLANA_VERSION: "2.3.13"
     steps:
       - uses: actions/checkout@v2
-      - name: Setup Anchor
-        uses: metadaoproject/setup-anchor@v3.2
+      - name: Use Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          solana-cli-version: "2.1.0"
-          anchor-version: "0.31.1"
-      - name: Add Solana CLI to PATH
-        run: echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
-      - name: Prepare Anchor binary
-        run: |
-          anchor_bin="$(npm root --global)/@coral-xyz/anchor-cli/anchor"
-          chmod u+x "$anchor_bin"
-          echo "ANCHOR_BIN=$anchor_bin" >> "$GITHUB_ENV"
-      - name: Verify Anchor version
-        run: |
-          version="$("$ANCHOR_BIN" --version)"
-          echo "$version"
-          test "$version" = "anchor-cli 0.31.1"
-      - name: Cache node_modules
+      - name: Cache Solana CLI tools
         uses: actions/cache@v4
         with:
-          path: ./node_modules/
-          key: node-modules-${{ runner.os }}-build-${{ env.NODE_VERSION }}
-      - name: Install node_modules
-        run: yarn
-      - name: Create keypair
-        run: solana-keygen new --no-bip39-passphrase
-      - name: Make Anchor.toml compatible with runner
-        run: sed -i 's:/user/:/runner/:' Anchor.toml
+          path: |
+            ~/.cache/solana/
+            ~/.local/share/solana/
+          key: solana-cli-${{ runner.os }}-${{ runner.arch }}-${{ env.SOLANA_VERSION }}
+      - name: Install Solana CLI tools
+        shell: bash
+        run: curl -sSfL "https://release.anza.xyz/v${SOLANA_VERSION}/install" | sh
+      - name: Add Solana CLI to PATH
+        run: echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
       - name: Install Cargo toolchain
         uses: actions-rs/toolchain@v1
         with:
@@ -72,8 +62,45 @@ jobs:
           components: rustc
       - name: Cache Cargo dependencies
         uses: Swatinem/rust-cache@v2
+      - name: Cache Anchor CLI
+        id: anchor-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cargo/bin/anchor
+          key: anchor-cli-${{ runner.os }}-${{ runner.arch }}-${{ env.ANCHOR_VERSION }}-source-v1
+      - name: Install Anchor CLI
+        if: steps.anchor-cache.outputs.cache-hit != 'true'
+        run: >-
+          cargo install --git https://github.com/coral-xyz/anchor
+          --tag "v${ANCHOR_VERSION}" anchor-cli --locked --force --root "$HOME/.cargo"
+      - name: Select Anchor binary
+        run: echo "ANCHOR_BIN=$HOME/.cargo/bin/anchor" >> "$GITHUB_ENV"
+      - name: Verify Anchor version
+        run: |
+          version="$("$ANCHOR_BIN" --version)"
+          echo "$version"
+          test "$version" = "anchor-cli ${ANCHOR_VERSION}"
+      - name: Save Anchor CLI
+        if: steps.anchor-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cargo/bin/anchor
+          key: ${{ steps.anchor-cache.outputs.cache-primary-key }}
+      - name: Cache node_modules
+        uses: actions/cache@v4
+        with:
+          path: ./node_modules/
+          key: node-modules-${{ runner.os }}-build-${{ env.NODE_VERSION }}
+      - name: Install node_modules
+        run: yarn
+      - name: Create keypair
+        run: |
+          solana-keygen new --no-bip39-passphrase --force --outfile "$RUNNER_TEMP/id.json"
+          echo "ANCHOR_WALLET=$RUNNER_TEMP/id.json" >> "$GITHUB_ENV"
+      - name: Make Anchor.toml compatible with runner
+        run: sed -i 's:/user/:/runner/:' Anchor.toml
       - name: Run tests
-        run: '"$ANCHOR_BIN" test -- --features default'
+        run: '"$ANCHOR_BIN" test --provider.wallet "$ANCHOR_WALLET" -- --features default'
 
   fmt:
     if: github.event.pull_request.draft == false
