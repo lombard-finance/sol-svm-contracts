@@ -100,7 +100,7 @@ jobs:
       - name: Make Anchor.toml compatible with runner
         run: sed -i 's:/user/:/runner/:' Anchor.toml
       - name: Run tests
-        run: '"$ANCHOR_BIN" test --provider.wallet "$ANCHOR_WALLET" -- --features default'
+        run: '"$ANCHOR_BIN" test --provider.wallet "$ANCHOR_WALLET" -- --no-default-features --features localnet'
 
   fmt:
     if: github.event.pull_request.draft == false
