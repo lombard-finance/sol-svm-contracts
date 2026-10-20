@@ -43,6 +43,16 @@ jobs:
           anchor-version: "0.31.1"
       - name: Add Solana CLI to PATH
         run: echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Prepare Anchor binary
+        run: |
+          anchor_bin="$(npm root --global)/@coral-xyz/anchor-cli/anchor"
+          chmod u+x "$anchor_bin"
+          echo "ANCHOR_BIN=$anchor_bin" >> "$GITHUB_ENV"
+      - name: Verify Anchor version
+        run: |
+          version="$("$ANCHOR_BIN" --version)"
+          echo "$version"
+          test "$version" = "anchor-cli 0.31.1"
       - name: Cache node_modules
         uses: actions/cache@v4
         with:
@@ -63,7 +73,7 @@ jobs:
       - name: Cache Cargo dependencies
         uses: Swatinem/rust-cache@v2
       - name: Run tests
-        run: anchor test -- --features default
+        run: '"$ANCHOR_BIN" test -- --features default'
 
   fmt:
     if: github.event.pull_request.draft == false
