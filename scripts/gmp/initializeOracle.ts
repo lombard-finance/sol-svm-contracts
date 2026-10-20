@@ -20,7 +20,10 @@ if (!process.env.PROGRAM_ID) {
   process.exit(1);
 }
 const programId = new PublicKey(process.env.PROGRAM_ID);
-const program = new anchor.Program(require("../../target/idl/ratio_oracle.json"), provider) as anchor.Program<RatioOracle>;
+const program = new anchor.Program(
+  require("../../target/idl/ratio_oracle.json"),
+  provider
+) as anchor.Program<RatioOracle>;
 
 if (!program.programId.equals(programId)) {
   console.error("the program id in the idl does not match the program id passed as env variable");
@@ -34,9 +37,9 @@ const admin = new PublicKey(process.argv[2]);
 const consortium = new PublicKey(process.argv[3]);
 
 const programData = PublicKey.findProgramAddressSync(
-        [program.programId.toBuffer()],
-        new PublicKey("BPFLoaderUpgradeab1e11111111111111111111111")
-      )[0];
+  [program.programId.toBuffer()],
+  new PublicKey("BPFLoaderUpgradeab1e11111111111111111111111")
+)[0];
 
 (async () => {
   try {
@@ -44,7 +47,7 @@ const programData = PublicKey.findProgramAddressSync(
 
     const tx = await program.methods.initialize(admin, consortium).accounts({
       deployer: deployer,
-      programData: programData,
+      programData: programData
     });
 
     if (populate) {

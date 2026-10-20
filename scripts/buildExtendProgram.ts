@@ -1,10 +1,5 @@
 import * as anchor from "@coral-xyz/anchor";
-import {
-  PublicKey,
-  TransactionInstruction,
-  SystemProgram,
-  SYSVAR_RENT_PUBKEY, 
-} from "@solana/web3.js";
+import { PublicKey, TransactionInstruction, SystemProgram, SYSVAR_RENT_PUBKEY } from "@solana/web3.js";
 import { getBase58EncodedTxBytes } from "./utils";
 
 // Provide instructions.
@@ -15,9 +10,7 @@ if (process.argv.indexOf("--help") > -1) {
   process.exit(0);
 }
 
-const BPF_LOADER_UPGRADEABLE = new PublicKey(
-  "BPFLoaderUpgradeab1e11111111111111111111111"
-);
+const BPF_LOADER_UPGRADEABLE = new PublicKey("BPFLoaderUpgradeab1e11111111111111111111111");
 // Instruction discriminator for ExtendProgram is [6] (index 6)
 const EXTEND_PROGRAM_DISCRIMINATOR = Buffer.from([6, 0, 0, 0]);
 
@@ -37,9 +30,9 @@ additionalBytesBuffer.writeUInt32LE(additionalBytes, 0);
 const data = Buffer.concat([EXTEND_PROGRAM_DISCRIMINATOR, additionalBytesBuffer]);
 
 const programData = PublicKey.findProgramAddressSync(
-        [programId.toBuffer()],
-        new PublicKey("BPFLoaderUpgradeab1e11111111111111111111111")
-      )[0];
+  [programId.toBuffer()],
+  new PublicKey("BPFLoaderUpgradeab1e11111111111111111111111")
+)[0];
 
 const extendProgramIx = new TransactionInstruction({
   programId: BPF_LOADER_UPGRADEABLE,
@@ -47,15 +40,13 @@ const extendProgramIx = new TransactionInstruction({
     { pubkey: programData, isSigner: false, isWritable: true },
     { pubkey: programId, isSigner: false, isWritable: true },
     { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
-    { pubkey: payer, isSigner: true, isWritable: true },
+    { pubkey: payer, isSigner: true, isWritable: true }
   ],
-  data,
+  data
 });
-
 
 (async () => {
   try {
-
     if (populate) {
       console.log(`Transaction bytes: ${await getBase58EncodedTxBytes(extendProgramIx, provider.connection, payer)}`);
     } else {

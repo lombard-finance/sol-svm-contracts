@@ -46,7 +46,7 @@ const payloadHash = Array.from(Uint8Array.from(payloadHashBuf));
 
     const tx = await program.methods.setInitialValsetFromSession(payloadHash).accounts({
       admin: admin,
-      sessionPayload: consortiumPayloadPDA,
+      sessionPayload: consortiumPayloadPDA
     });
 
     if (populate) {

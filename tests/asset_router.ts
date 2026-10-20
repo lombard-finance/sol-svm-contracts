@@ -233,8 +233,33 @@ describe("Asset Router", () => {
   describe("Initialize", function () {
     it("initialize: fails when payer is not deployer", async () => {
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods
+        withBlockhashRetry(async () =>
+          program.methods
+            .initialize({
+              admin: provider.wallet.publicKey,
+              pendingAdmin: new PublicKey(0), // these are ignored
+              treasury: treasury.publicKey,
+              paused: false,
+              nativeMint: nativeMintKeypair.publicKey,
+              consortium: consortium.programId,
+              mailbox: mailboxAddress,
+              bascule: bascule,
+              basculeGmp: basculeGmp,
+              ledgerLchainId: LEDGER_LCHAIN_ID_BZ,
+              bitcoinLchainId: BITCOIN_LCHAIN_ID_BZ
+            })
+            .accounts({
+              deployer: payer.publicKey
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("ConstraintRaw");
+    });
+
+    it("initialize: successful", async () => {
+      await withBlockhashRetry(async () =>
+        program.methods
           .initialize({
             admin: provider.wallet.publicKey,
             pendingAdmin: new PublicKey(0), // these are ignored
@@ -249,35 +274,10 @@ describe("Asset Router", () => {
             bitcoinLchainId: BITCOIN_LCHAIN_ID_BZ
           })
           .accounts({
-            deployer: payer.publicKey
+            deployer: provider.wallet.publicKey
           })
-          .signers([payer])
+          .signers([Keypair.fromSecretKey(provider.wallet.payer.secretKey)])
           .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("ConstraintRaw");
-    });
-
-    it("initialize: successful", async () => {
-      await withBlockhashRetry(async () =>
-        program.methods
-        .initialize({
-          admin: provider.wallet.publicKey,
-          pendingAdmin: new PublicKey(0), // these are ignored
-          treasury: treasury.publicKey,
-          paused: false,
-          nativeMint: nativeMintKeypair.publicKey,
-          consortium: consortium.programId,
-          mailbox: mailboxAddress,
-          bascule: bascule,
-          basculeGmp: basculeGmp,
-          ledgerLchainId: LEDGER_LCHAIN_ID_BZ,
-          bitcoinLchainId: BITCOIN_LCHAIN_ID_BZ
-        })
-        .accounts({
-          deployer: provider.wallet.publicKey
-        })
-        .signers([Keypair.fromSecretKey(provider.wallet.payer.secretKey)])
-        .rpc({ commitment: "confirmed" })
       );
 
       const cfg = await program.account.config.fetch(configPDA);
@@ -329,19 +329,23 @@ describe("Asset Router", () => {
   describe("Ownership", function () {
     it("transferOwnership: failure from unauthorized party", async () => {
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods.transferOwnership(admin.publicKey).accounts({ payer: admin.publicKey }).signers([admin]).rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Unauthorized");
+        withBlockhashRetry(async () =>
+          program.methods
+            .transferOwnership(admin.publicKey)
+            .accounts({ payer: admin.publicKey })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Unauthorized");
     });
 
     it("transferOwnership: successful by admin", async () => {
       await withBlockhashRetry(async () =>
         program.methods
-        .transferOwnership(admin.publicKey)
-        .accounts({ payer: provider.wallet.publicKey })
-        .signers([Keypair.fromSecretKey(provider.wallet.payer.secretKey)])
-        .rpc({ commitment: "confirmed" })
+          .transferOwnership(admin.publicKey)
+          .accounts({ payer: provider.wallet.publicKey })
+          .signers([Keypair.fromSecretKey(provider.wallet.payer.secretKey)])
+          .rpc({ commitment: "confirmed" })
       );
 
       const cfg = await program.account.config.fetch(configPDA);
@@ -351,23 +355,23 @@ describe("Asset Router", () => {
 
     it("acceptOwnership: failure from unauthorized party", async () => {
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods
-          .acceptOwnership()
-          .accounts({ payer: provider.wallet.publicKey })
-          .signers([Keypair.fromSecretKey(provider.wallet.payer.secretKey)])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("ConstraintAddress");
+        withBlockhashRetry(async () =>
+          program.methods
+            .acceptOwnership()
+            .accounts({ payer: provider.wallet.publicKey })
+            .signers([Keypair.fromSecretKey(provider.wallet.payer.secretKey)])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("ConstraintAddress");
     });
 
     it("acceptOwnership: successful by pending admin", async () => {
       await withBlockhashRetry(async () =>
         program.methods
-        .acceptOwnership()
-        .accounts({ payer: admin.publicKey })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .acceptOwnership()
+          .accounts({ payer: admin.publicKey })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       const cfg = await program.account.config.fetch(configPDA);
@@ -409,12 +413,12 @@ describe("Asset Router", () => {
       };
       await withBlockhashRetry(async () =>
         program.methods
-        .setTokenConfig(nativeMintKeypair.publicKey, config)
-        .accounts({
-          payer: admin.publicKey
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .setTokenConfig(nativeMintKeypair.publicKey, config)
+          .accounts({
+            payer: admin.publicKey
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       const tokenConfig = await program.account.tokenConfig.fetch(nativeTokenConfigPDA);
@@ -443,12 +447,12 @@ describe("Asset Router", () => {
       };
       await withBlockhashRetry(async () =>
         program.methods
-        .setTokenConfig(nativeMintKeypair.publicKey, config)
-        .accounts({
-          payer: admin.publicKey
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .setTokenConfig(nativeMintKeypair.publicKey, config)
+          .accounts({
+            payer: admin.publicKey
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       const tokenConfig = await program.account.tokenConfig.fetch(nativeTokenConfigPDA);
@@ -468,16 +472,16 @@ describe("Asset Router", () => {
         ledgerRedeemHandler: ASSETS_MODULE_ADDRESS
       };
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods
-          .setTokenConfig(nativeMintKeypair.publicKey, config)
-          .accounts({
-            payer: staker1.publicKey
-          })
-          .signers([staker1])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Unauthorized");
+        withBlockhashRetry(async () =>
+          program.methods
+            .setTokenConfig(nativeMintKeypair.publicKey, config)
+            .accounts({
+              payer: staker1.publicKey
+            })
+            .signers([staker1])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Unauthorized");
     });
 
     it("setTokenConfig: successful by admin (staked mint)", async () => {
@@ -490,12 +494,12 @@ describe("Asset Router", () => {
       };
       await withBlockhashRetry(async () =>
         program.methods
-        .setTokenConfig(stakedMintKeypair.publicKey, config)
-        .accounts({
-          payer: admin.publicKey
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .setTokenConfig(stakedMintKeypair.publicKey, config)
+          .accounts({
+            payer: admin.publicKey
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       const tokenConfig = await program.account.tokenConfig.fetch(stakedTokenConfigPDA);
@@ -549,12 +553,19 @@ describe("Asset Router", () => {
     it("setTokenRoute: successful by admin to redeem staked to self chain", async () => {
       await withBlockhashRetry(async () =>
         program.methods
-        .setTokenRoute(LCHAIN_ID_BZ, mintStakedAsBytes, LCHAIN_ID_BZ, mintNativeAsBytes, { redeem: {} }, defaultMinAmount)
-        .accounts({
-          payer: admin.publicKey
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .setTokenRoute(
+            LCHAIN_ID_BZ,
+            mintStakedAsBytes,
+            LCHAIN_ID_BZ,
+            mintNativeAsBytes,
+            { redeem: {} },
+            defaultMinAmount
+          )
+          .accounts({
+            payer: admin.publicKey
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       const tokenRoute = await program.account.tokenRoute.fetch(redeemTokenRoutePDA);
@@ -571,12 +582,19 @@ describe("Asset Router", () => {
     it("setTokenRoute: successful by admin to deposit to self chain", async () => {
       await withBlockhashRetry(async () =>
         program.methods
-        .setTokenRoute(LCHAIN_ID_BZ, mintNativeAsBytes, LCHAIN_ID_BZ, mintStakedAsBytes, { deposit: {} }, minDepositAmount)
-        .accounts({
-          payer: admin.publicKey
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .setTokenRoute(
+            LCHAIN_ID_BZ,
+            mintNativeAsBytes,
+            LCHAIN_ID_BZ,
+            mintStakedAsBytes,
+            { deposit: {} },
+            minDepositAmount
+          )
+          .accounts({
+            payer: admin.publicKey
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       const tokenRoute = await program.account.tokenRoute.fetch(depositTokenRoutePDA);
@@ -593,19 +611,19 @@ describe("Asset Router", () => {
     it("setTokenRoute: successful by admin to redeem staked for Bitcoin", async () => {
       await withBlockhashRetry(async () =>
         program.methods
-        .setTokenRoute(
-          LCHAIN_ID_BZ,
-          mintStakedAsBytes,
-          BITCOIN_LCHAIN_ID_BZ,
-          Array.from(Uint8Array.from(BITCOIN_TOKEN_ADDRESS)),
-          { redeem: {} },
-          redeemForBtcMinAmount,
-        )
-        .accounts({
-          payer: admin.publicKey
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .setTokenRoute(
+            LCHAIN_ID_BZ,
+            mintStakedAsBytes,
+            BITCOIN_LCHAIN_ID_BZ,
+            Array.from(Uint8Array.from(BITCOIN_TOKEN_ADDRESS)),
+            { redeem: {} },
+            redeemForBtcMinAmount
+          )
+          .accounts({
+            payer: admin.publicKey
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       const tokenRoute = await program.account.tokenRoute.fetch(redeemBtcTokenRoutePDA);
@@ -615,28 +633,26 @@ describe("Asset Router", () => {
       expect(TokenRouteSetEvents[0].fromChainId).to.be.deep.eq(LCHAIN_ID_BZ);
       expect(TokenRouteSetEvents[0].fromTokenAddress).to.be.deep.eq(mintStakedAsBytes);
       expect(TokenRouteSetEvents[0].toChainId).to.be.deep.eq(BITCOIN_LCHAIN_ID_BZ);
-      expect(TokenRouteSetEvents[0].toTokenAddress).to.be.deep.eq(
-        Array.from(Uint8Array.from(BITCOIN_TOKEN_ADDRESS))
-      );
+      expect(TokenRouteSetEvents[0].toTokenAddress).to.be.deep.eq(Array.from(Uint8Array.from(BITCOIN_TOKEN_ADDRESS)));
       expect(TokenRouteSetEvents[0].tokenRouteType).to.be.deep.eq({ redeem: {} });
     });
 
     it("setTokenRoute: successful by admin to redeem native for Bitcoin", async () => {
       await withBlockhashRetry(async () =>
         program.methods
-        .setTokenRoute(
-          LCHAIN_ID_BZ,
-          mintNativeAsBytes,
-          BITCOIN_LCHAIN_ID_BZ,
-          Array.from(Uint8Array.from(BITCOIN_TOKEN_ADDRESS)),
-          { redeem: {} },
-          redeemForBtcMinAmount,
-        )
-        .accounts({
-          payer: admin.publicKey
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .setTokenRoute(
+            LCHAIN_ID_BZ,
+            mintNativeAsBytes,
+            BITCOIN_LCHAIN_ID_BZ,
+            Array.from(Uint8Array.from(BITCOIN_TOKEN_ADDRESS)),
+            { redeem: {} },
+            redeemForBtcMinAmount
+          )
+          .accounts({
+            payer: admin.publicKey
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       const tokenRoute = await program.account.tokenRoute.fetch(redeemBtcNativeTokenRoutePDA);
@@ -646,16 +662,32 @@ describe("Asset Router", () => {
       expect(TokenRouteSetEvents[0].fromChainId).to.be.deep.eq(LCHAIN_ID_BZ);
       expect(TokenRouteSetEvents[0].fromTokenAddress).to.be.deep.eq(mintNativeAsBytes);
       expect(TokenRouteSetEvents[0].toChainId).to.be.deep.eq(BITCOIN_LCHAIN_ID_BZ);
-      expect(TokenRouteSetEvents[0].toTokenAddress).to.be.deep.eq(
-        Array.from(Uint8Array.from(BITCOIN_TOKEN_ADDRESS))
-      );
+      expect(TokenRouteSetEvents[0].toTokenAddress).to.be.deep.eq(Array.from(Uint8Array.from(BITCOIN_TOKEN_ADDRESS)));
       expect(TokenRouteSetEvents[0].tokenRouteType).to.be.deep.eq({ redeem: {} });
     });
 
     it("unsetTokenRoute rejects when called by not admin", async function () {
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods
+        withBlockhashRetry(async () =>
+          program.methods
+            .unsetTokenRoute(
+              LCHAIN_ID_BZ,
+              mintNativeAsBytes,
+              BITCOIN_LCHAIN_ID_BZ,
+              Array.from(Uint8Array.from(BITCOIN_TOKEN_ADDRESS))
+            )
+            .accounts({
+              payer: payer.publicKey
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Unauthorized");
+    });
+
+    it("unsetTokenRoute: successful by admin", async function () {
+      await withBlockhashRetry(async () =>
+        program.methods
           .unsetTokenRoute(
             LCHAIN_ID_BZ,
             mintNativeAsBytes,
@@ -663,28 +695,10 @@ describe("Asset Router", () => {
             Array.from(Uint8Array.from(BITCOIN_TOKEN_ADDRESS))
           )
           .accounts({
-            payer: payer.publicKey
+            payer: admin.publicKey
           })
-          .signers([payer])
+          .signers([admin])
           .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Unauthorized");
-    });
-
-    it("unsetTokenRoute: successful by admin", async function () {
-      await withBlockhashRetry(async () =>
-        program.methods
-        .unsetTokenRoute(
-          LCHAIN_ID_BZ,
-          mintNativeAsBytes,
-          BITCOIN_LCHAIN_ID_BZ,
-          Array.from(Uint8Array.from(BITCOIN_TOKEN_ADDRESS))
-        )
-        .accounts({
-          payer: admin.publicKey
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
       );
 
       expect(TokenRouteRemovedEvents[0]).to.be.not.undefined;
@@ -701,62 +715,62 @@ describe("Asset Router", () => {
 
     it("setTokenRoute rejects when called by not admin", async function () {
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods
+        withBlockhashRetry(async () =>
+          program.methods
+            .setTokenRoute(
+              LCHAIN_ID_BZ,
+              mintNativeAsBytes,
+              BITCOIN_LCHAIN_ID_BZ,
+              Array.from(Uint8Array.from(BITCOIN_TOKEN_ADDRESS)),
+              { redeem: {} },
+              redeemForBtcMinAmount
+            )
+            .accounts({
+              payer: payer.publicKey
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Unauthorized");
+    });
+
+    it("setTokenRoute: rejects when non of the chains is solana", async () => {
+      await expect(
+        withBlockhashRetry(async () =>
+          program.methods
+            .setTokenRoute(
+              BITCOIN_LCHAIN_ID_BZ,
+              mintNativeAsBytes,
+              BITCOIN_LCHAIN_ID_BZ,
+              Array.from(Uint8Array.from(BITCOIN_TOKEN_ADDRESS)),
+              { redeem: {} },
+              defaultMinAmount
+            )
+            .accounts({
+              payer: admin.publicKey
+            })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("InvalidChainID");
+    });
+
+    it("setTokenRoute again after unset", async () => {
+      await withBlockhashRetry(async () =>
+        program.methods
           .setTokenRoute(
             LCHAIN_ID_BZ,
             mintNativeAsBytes,
             BITCOIN_LCHAIN_ID_BZ,
             Array.from(Uint8Array.from(BITCOIN_TOKEN_ADDRESS)),
             { redeem: {} },
-            redeemForBtcMinAmount,
-          )
-          .accounts({
-            payer: payer.publicKey
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Unauthorized");
-    });
-
-    it("setTokenRoute: rejects when non of the chains is solana", async () => {
-      await expect(
-          withBlockhashRetry(async () =>
-            program.methods
-          .setTokenRoute(
-            BITCOIN_LCHAIN_ID_BZ,
-            mintNativeAsBytes,
-            BITCOIN_LCHAIN_ID_BZ,
-            Array.from(Uint8Array.from(BITCOIN_TOKEN_ADDRESS)),
-            { redeem: {} },
-            defaultMinAmount,
+            redeemForBtcMinAmount
           )
           .accounts({
             payer: admin.publicKey
           })
           .signers([admin])
           .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("InvalidChainID");
-    });
-
-    it("setTokenRoute again after unset", async () => {
-      await withBlockhashRetry(async () =>
-        program.methods
-        .setTokenRoute(
-          LCHAIN_ID_BZ,
-          mintNativeAsBytes,
-          BITCOIN_LCHAIN_ID_BZ,
-          Array.from(Uint8Array.from(BITCOIN_TOKEN_ADDRESS)),
-          { redeem: {} },
-          redeemForBtcMinAmount,
-        )
-        .accounts({
-          payer: admin.publicKey
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
       );
 
       const tokenRoute = await program.account.tokenRoute.fetch(redeemBtcNativeTokenRoutePDA);
@@ -766,9 +780,7 @@ describe("Asset Router", () => {
       expect(TokenRouteSetEvents[0].fromChainId).to.be.deep.eq(LCHAIN_ID_BZ);
       expect(TokenRouteSetEvents[0].fromTokenAddress).to.be.deep.eq(mintNativeAsBytes);
       expect(TokenRouteSetEvents[0].toChainId).to.be.deep.eq(BITCOIN_LCHAIN_ID_BZ);
-      expect(TokenRouteSetEvents[0].toTokenAddress).to.be.deep.eq(
-        Array.from(Uint8Array.from(BITCOIN_TOKEN_ADDRESS))
-      );
+      expect(TokenRouteSetEvents[0].toTokenAddress).to.be.deep.eq(Array.from(Uint8Array.from(BITCOIN_TOKEN_ADDRESS)));
       expect(TokenRouteSetEvents[0].tokenRouteType).to.be.deep.eq({ redeem: {} });
     });
   });
@@ -849,19 +861,23 @@ describe("Asset Router", () => {
 
     it("setTreasury rejects when called by not admin", async () => {
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods.setTreasury(staker1.publicKey).accounts({ payer: staker1.publicKey }).signers([staker1]).rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("ConstraintAddress");
+        withBlockhashRetry(async () =>
+          program.methods
+            .setTreasury(staker1.publicKey)
+            .accounts({ payer: staker1.publicKey })
+            .signers([staker1])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("ConstraintAddress");
     });
 
     it("setTreasury successful by admin", async () => {
       await withBlockhashRetry(async () =>
         program.methods
-        .setTreasury(treasury.publicKey)
-        .accounts({ payer: admin.publicKey })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .setTreasury(treasury.publicKey)
+          .accounts({ payer: admin.publicKey })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       expect(TreasuryEvents[0]).to.be.not.undefined;
@@ -903,10 +919,10 @@ describe("Asset Router", () => {
     it("grantAccountRole: successful by admin", async () => {
       await withBlockhashRetry(async () =>
         program.methods
-        .grantAccountRole(claimer.publicKey, { claimer: {} })
-        .accounts({ admin: admin.publicKey })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .grantAccountRole(claimer.publicKey, { claimer: {} })
+          .accounts({ admin: admin.publicKey })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       expect(RoleGrants[0]).to.be.not.undefined;
@@ -916,47 +932,47 @@ describe("Asset Router", () => {
 
     it("grantAccountRole: rejects when role is already granted", async () => {
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods
-          .grantAccountRole(claimer.publicKey, { claimer: {} })
-          .accounts({ admin: admin.publicKey })
-          .signers([admin])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("AccountRoleAlreadyGranted");
+        withBlockhashRetry(async () =>
+          program.methods
+            .grantAccountRole(claimer.publicKey, { claimer: {} })
+            .accounts({ admin: admin.publicKey })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("AccountRoleAlreadyGranted");
     });
 
     it("grantAccountRole: rejects when called by not admin", async () => {
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods
-          .grantAccountRole(staker1.publicKey, { claimer: {} })
-          .accounts({ admin: claimer.publicKey })
-          .signers([claimer])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Unauthorized");
+        withBlockhashRetry(async () =>
+          program.methods
+            .grantAccountRole(staker1.publicKey, { claimer: {} })
+            .accounts({ admin: claimer.publicKey })
+            .signers([claimer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Unauthorized");
     });
 
     it("revokeAccountRoles: rejects when called by not admin", async () => {
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods
-          .revokeAccountRoles(claimer.publicKey)
-          .accounts({ admin: claimer.publicKey })
-          .signers([claimer])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Unauthorized");
+        withBlockhashRetry(async () =>
+          program.methods
+            .revokeAccountRoles(claimer.publicKey)
+            .accounts({ admin: claimer.publicKey })
+            .signers([claimer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Unauthorized");
     });
 
     it("revokeAccountRoles: successful by admin", async () => {
       await withBlockhashRetry(async () =>
         program.methods
-        .revokeAccountRoles(claimer.publicKey)
-        .accounts({ admin: admin.publicKey })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .revokeAccountRoles(claimer.publicKey)
+          .accounts({ admin: admin.publicKey })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       expect(RoleRevokes[0]).to.be.not.undefined;
@@ -990,28 +1006,24 @@ describe("Asset Router", () => {
     it("Grant pauser role: successful by admin", async () => {
       await withBlockhashRetry(async () =>
         program.methods
-        .grantAccountRole(pauser.publicKey, { pauser: {} })
-        .accounts({ admin: admin.publicKey })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .grantAccountRole(pauser.publicKey, { pauser: {} })
+          .accounts({ admin: admin.publicKey })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
     });
 
     it("Pause rejects when called by not pauser", async () => {
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods.pause().accounts({ payer: payer.publicKey }).signers([payer]).rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("AccountNotInitialized");
+        withBlockhashRetry(async () =>
+          program.methods.pause().accounts({ payer: payer.publicKey }).signers([payer]).rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("AccountNotInitialized");
     });
 
     it("Pauser can set on pause", async () => {
       await withBlockhashRetry(async () =>
-        program.methods
-        .pause()
-        .accounts({ payer: pauser.publicKey })
-        .signers([pauser])
-        .rpc({ commitment: "confirmed" })
+        program.methods.pause().accounts({ payer: pauser.publicKey }).signers([pauser]).rpc({ commitment: "confirmed" })
       );
 
       expect(PauseEvents[0]).to.be.not.undefined;
@@ -1020,10 +1032,14 @@ describe("Asset Router", () => {
 
     it("Pause rejects when contract is already paused", async () => {
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods.pause().accounts({ payer: pauser.publicKey }).signers([pauser]).rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Paused");
+        withBlockhashRetry(async () =>
+          program.methods
+            .pause()
+            .accounts({ payer: pauser.publicKey })
+            .signers([pauser])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Paused");
     });
 
     //Mint
@@ -1043,53 +1059,53 @@ describe("Asset Router", () => {
       )[0];
 
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods
-          .mintFromPayload(payload.toBytes(), payload.toHashBytes())
-          .accounts(
-            withOptionalBasculeNull({
-              payer: payer.publicKey,
-              recipient: staker1NativeTA,
-              mint: nativeMintKeypair.publicKey,
-              mintAuthority: tokenAuth,
-              tokenProgram: spl.TOKEN_PROGRAM_ID,
-              consortiumValidatedPayload: validatedPayloadPDA,
-              depositPayloadSpent: depositPayloadSpentPDA,
-            })
-          )
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Paused");
+        withBlockhashRetry(async () =>
+          program.methods
+            .mintFromPayload(payload.toBytes(), payload.toHashBytes())
+            .accounts(
+              withOptionalBasculeNull({
+                payer: payer.publicKey,
+                recipient: staker1NativeTA,
+                mint: nativeMintKeypair.publicKey,
+                mintAuthority: tokenAuth,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                consortiumValidatedPayload: validatedPayloadPDA,
+                depositPayloadSpent: depositPayloadSpentPDA
+              })
+            )
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Paused");
     });
 
     it("Deposit native to staked gets rejected when contract is on pause", async () => {
       const amount = BigInt(100000);
 
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods
-          .deposit(
-            LCHAIN_ID_BZ,
-            mintStakedAsBytes,
-            Array.from(Uint8Array.from(staker1StakedTA.toBuffer())),
-            new BN(amount.toString())
-          )
-          .accounts({
-            payer: staker1.publicKey,
-            payerTokenAccount: staker1NativeTA,
-            tokenProgram: spl.TOKEN_PROGRAM_ID,
-            mint: nativeMintKeypair.publicKey,
-            mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
-            outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
-            outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
-            senderConfig: mailboxUtilities.getSenderConfigPDA(staker1.publicKey),
-            treasury: null
-          })
-          .signers([staker1])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Paused");
+        withBlockhashRetry(async () =>
+          program.methods
+            .deposit(
+              LCHAIN_ID_BZ,
+              mintStakedAsBytes,
+              Array.from(Uint8Array.from(staker1StakedTA.toBuffer())),
+              new BN(amount.toString())
+            )
+            .accounts({
+              payer: staker1.publicKey,
+              payerTokenAccount: staker1NativeTA,
+              tokenProgram: spl.TOKEN_PROGRAM_ID,
+              mint: nativeMintKeypair.publicKey,
+              mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
+              outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
+              outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
+              senderConfig: mailboxUtilities.getSenderConfigPDA(staker1.publicKey),
+              treasury: null
+            })
+            .signers([staker1])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Paused");
     });
 
     //Asset router pause does not stop message delivery
@@ -1099,25 +1115,25 @@ describe("Asset Router", () => {
       const amount = BigInt(100000);
 
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods
-          .redeem(LCHAIN_ID_BZ, mintNativeAsBytes, recipientBz, new BN(amount.toString()))
-          .accounts({
-            payer: staker1.publicKey,
-            payerTokenAccount: staker1StakedTA,
-            tokenProgram: spl.TOKEN_PROGRAM_ID,
-            mint: stakedMintKeypair.publicKey,
-            treasuryTokenAccount: treasuryStakedTA,
-            mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
-            outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
-            outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
-            senderConfig: mailboxUtilities.getSenderConfigPDA(staker1.publicKey),
-            treasury: null
-          })
-          .signers([staker1])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Paused");
+        withBlockhashRetry(async () =>
+          program.methods
+            .redeem(LCHAIN_ID_BZ, mintNativeAsBytes, recipientBz, new BN(amount.toString()))
+            .accounts({
+              payer: staker1.publicKey,
+              payerTokenAccount: staker1StakedTA,
+              tokenProgram: spl.TOKEN_PROGRAM_ID,
+              mint: stakedMintKeypair.publicKey,
+              treasuryTokenAccount: treasuryStakedTA,
+              mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
+              outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
+              outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
+              senderConfig: mailboxUtilities.getSenderConfigPDA(staker1.publicKey),
+              treasury: null
+            })
+            .signers([staker1])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Paused");
     });
 
     it("Redeem for BTC gets rejected when contract is on pause", async () => {
@@ -1125,43 +1141,43 @@ describe("Asset Router", () => {
       const amount = BigInt(100000);
 
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods
-          .redeemForBtc(scriptPubkey, new BN(amount.toString()))
-          .accounts({
-            payer: staker1.publicKey,
-            tokenRoute: redeemBtcTokenRoutePDA,
-            payerTokenAccount: staker1StakedTA,
-            tokenProgram: spl.TOKEN_PROGRAM_ID,
-            mint: stakedMintKeypair.publicKey,
-            treasuryTokenAccount: treasuryStakedTA,
-            mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
-            outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
-            outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
-            senderConfig: mailboxUtilities.getSenderConfigPDA(staker1.publicKey),
-            treasury: null
-          })
-          .signers([staker1])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Paused");
+        withBlockhashRetry(async () =>
+          program.methods
+            .redeemForBtc(scriptPubkey, new BN(amount.toString()))
+            .accounts({
+              payer: staker1.publicKey,
+              tokenRoute: redeemBtcTokenRoutePDA,
+              payerTokenAccount: staker1StakedTA,
+              tokenProgram: spl.TOKEN_PROGRAM_ID,
+              mint: stakedMintKeypair.publicKey,
+              treasuryTokenAccount: treasuryStakedTA,
+              mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
+              outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
+              outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
+              senderConfig: mailboxUtilities.getSenderConfigPDA(staker1.publicKey),
+              treasury: null
+            })
+            .signers([staker1])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Paused");
     });
 
     it("Pauser can not disable pause", async () => {
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods.unpause().accounts({ payer: pauser.publicKey }).signers([pauser]).rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Unauthorized");
+        withBlockhashRetry(async () =>
+          program.methods
+            .unpause()
+            .accounts({ payer: pauser.publicKey })
+            .signers([pauser])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Unauthorized");
     });
 
     it("Admin can disable pause", async () => {
       await withBlockhashRetry(async () =>
-        program.methods
-        .unpause()
-        .accounts({ payer: admin.publicKey })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+        program.methods.unpause().accounts({ payer: admin.publicKey }).signers([admin]).rpc({ commitment: "confirmed" })
       );
 
       expect(PauseEvents[0]).to.be.not.undefined;
@@ -1183,12 +1199,12 @@ describe("Asset Router", () => {
 
       await withBlockhashRetry(async () =>
         program.methods
-        .grantAccountRole(operator.publicKey, { operator: {} })
-        .accounts({
-          admin: admin.publicKey
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .grantAccountRole(operator.publicKey, { operator: {} })
+          .accounts({
+            admin: admin.publicKey
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
     });
 
@@ -1207,13 +1223,13 @@ describe("Asset Router", () => {
 
       await withBlockhashRetry(async () =>
         program.methods
-        .setMintFee(mintFee)
-        .accounts({
-          operator: operator.publicKey,
-          tokenConfig: nativeTokenConfigPDA
-        })
-        .signers([operator])
-        .rpc({ commitment: "confirmed" })
+          .setMintFee(mintFee)
+          .accounts({
+            operator: operator.publicKey,
+            tokenConfig: nativeTokenConfigPDA
+          })
+          .signers([operator])
+          .rpc({ commitment: "confirmed" })
       );
 
       const tokenConfig = await program.account.tokenConfig.fetch(nativeTokenConfigPDA);
@@ -1225,32 +1241,32 @@ describe("Asset Router", () => {
 
     it("setMintFee rejects when fee > MAX_FEE", async () => {
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods
-          .setMintFee(new BN(100001))
-          .accounts({
-            operator: operator.publicKey,
-            tokenConfig: nativeTokenConfigPDA
-          })
-          .signers([operator])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("FeeTooHigh");
+        withBlockhashRetry(async () =>
+          program.methods
+            .setMintFee(new BN(100001))
+            .accounts({
+              operator: operator.publicKey,
+              tokenConfig: nativeTokenConfigPDA
+            })
+            .signers([operator])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("FeeTooHigh");
     });
 
     it("setMintFee rejects when called not by operator", async () => {
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods
-          .setMintFee(new BN(randomNumber(3)))
-          .accounts({
-            operator: admin.publicKey,
-            tokenConfig: nativeTokenConfigPDA
-          })
-          .signers([admin])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("AccountNotInitialized");
+        withBlockhashRetry(async () =>
+          program.methods
+            .setMintFee(new BN(randomNumber(3)))
+            .accounts({
+              operator: admin.publicKey,
+              tokenConfig: nativeTokenConfigPDA
+            })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("AccountNotInitialized");
     });
   });
 
@@ -1275,13 +1291,13 @@ describe("Asset Router", () => {
       )[0];
       await withBlockhashRetry(async () =>
         consortium.methods
-        .postSessionPayload(Array.from(Uint8Array.from(payloadHash)), payload, payload.length)
-        .accounts({
-          payer: poster.publicKey,
-          sessionPayload: pda
-        })
-        .signers([poster])
-        .rpc({ commitment: "confirmed" })
+          .postSessionPayload(Array.from(Uint8Array.from(payloadHash)), payload, payload.length)
+          .accounts({
+            payer: poster.publicKey,
+            sessionPayload: pda
+          })
+          .signers([poster])
+          .rpc({ commitment: "confirmed" })
       );
       return pda;
     }
@@ -1297,12 +1313,12 @@ describe("Asset Router", () => {
       //Grand claimer role
       await withBlockhashRetry(async () =>
         program.methods
-        .grantAccountRole(claimer.publicKey, { claimer: {} })
-        .accounts({
-          admin: admin.publicKey
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .grantAccountRole(claimer.publicKey, { claimer: {} })
+          .accounts({
+            admin: admin.publicKey
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       validNativeMintPayload = new PayloadDepositV1(
@@ -1458,58 +1474,30 @@ describe("Asset Router", () => {
         await consortiumUtility.createAndFinalizeSession(payer, mintPayload);
 
         await expect(
-            withBlockhashRetry(async () =>
-              program.methods
-            .mintFromPayload(Array.from(Uint8Array.from(mintPayload)), Array.from(Uint8Array.from(hash)))
-            .accounts(
-              withOptionalBasculeNull({
-                payer: payer.publicKey,
-                recipient: staker1NativeTA,
-                mint: nativeMintKeypair.publicKey,
-                mintAuthority: tokenAuth,
-                tokenProgram: spl.TOKEN_PROGRAM_ID,
-                consortiumValidatedPayload: validatedPayloadPDA,
-                depositPayloadSpent: depositPayloadSpentPDA
-              })
-            )
-            .signers([payer])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith(new RegExp(arg.errorMessage));
+          withBlockhashRetry(async () =>
+            program.methods
+              .mintFromPayload(Array.from(Uint8Array.from(mintPayload)), Array.from(Uint8Array.from(hash)))
+              .accounts(
+                withOptionalBasculeNull({
+                  payer: payer.publicKey,
+                  recipient: staker1NativeTA,
+                  mint: nativeMintKeypair.publicKey,
+                  mintAuthority: tokenAuth,
+                  tokenProgram: spl.TOKEN_PROGRAM_ID,
+                  consortiumValidatedPayload: validatedPayloadPDA,
+                  depositPayloadSpent: depositPayloadSpentPDA
+                })
+              )
+              .signers([payer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith(new RegExp(arg.errorMessage));
       });
     });
 
     it("successful without fee", async () => {
       await withBlockhashRetry(async () =>
         program.methods
-        .mintFromPayload(validNativeMintPayload.toBytes(), validNativeMintPayload.toHashBytes())
-        .accounts(
-          withOptionalBasculeNull({
-            payer: payer.publicKey,
-            recipient: staker1NativeTA,
-            mint: nativeMintKeypair.publicKey,
-            mintAuthority: tokenAuth,
-            tokenProgram: spl.TOKEN_PROGRAM_ID,
-            consortiumValidatedPayload: consortiumUtility.getValidatedPayloadPDA(validNativeMintPayload.toHash()),
-            depositPayloadSpent: depositPayloadSpentPDA
-          })
-        )
-        .signers([payer])
-        .rpc({ commitment: "confirmed" })
-      );
-
-      const balanceAfter = await spl.getAccount(provider.connection, staker1NativeTA);
-      expect(balanceAfter.amount).eq(validNativeMintPayload.amount);
-
-      expect(MintEvents[0]).to.be.not.undefined;
-      expect(MintEvents[0].recipient.toBase58()).to.be.eq(staker1NativeTA.toBase58());
-      expect(MintEvents[0].payloadHash).to.be.deep.eq(Array.from(validNativeMintPayload.toHash()));
-    });
-
-    it("mintFromPayload: rejects when payload has been used", async () => {
-      await expect(
-          withBlockhashRetry(async () =>
-            program.methods
           .mintFromPayload(validNativeMintPayload.toBytes(), validNativeMintPayload.toHashBytes())
           .accounts(
             withOptionalBasculeNull({
@@ -1524,8 +1512,36 @@ describe("Asset Router", () => {
           )
           .signers([payer])
           .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith(
+      );
+
+      const balanceAfter = await spl.getAccount(provider.connection, staker1NativeTA);
+      expect(balanceAfter.amount).eq(validNativeMintPayload.amount);
+
+      expect(MintEvents[0]).to.be.not.undefined;
+      expect(MintEvents[0].recipient.toBase58()).to.be.eq(staker1NativeTA.toBase58());
+      expect(MintEvents[0].payloadHash).to.be.deep.eq(Array.from(validNativeMintPayload.toHash()));
+    });
+
+    it("mintFromPayload: rejects when payload has been used", async () => {
+      await expect(
+        withBlockhashRetry(async () =>
+          program.methods
+            .mintFromPayload(validNativeMintPayload.toBytes(), validNativeMintPayload.toHashBytes())
+            .accounts(
+              withOptionalBasculeNull({
+                payer: payer.publicKey,
+                recipient: staker1NativeTA,
+                mint: nativeMintKeypair.publicKey,
+                mintAuthority: tokenAuth,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                consortiumValidatedPayload: consortiumUtility.getValidatedPayloadPDA(validNativeMintPayload.toHash()),
+                depositPayloadSpent: depositPayloadSpentPDA
+              })
+            )
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith(
         new RegExp(
           `Allocate: account Address \{ address: ${depositPayloadSpentPDA.toBase58()}, base: None \} already in use`
         )
@@ -1539,13 +1555,13 @@ describe("Asset Router", () => {
 
       await withBlockhashRetry(async () =>
         program.methods
-        .setMintFee(mintFee)
-        .accounts({
-          operator: operator.publicKey,
-          tokenConfig: nativeTokenConfigPDA
-        })
-        .signers([operator])
-        .rpc({ commitment: "confirmed" })
+          .setMintFee(mintFee)
+          .accounts({
+            operator: operator.publicKey,
+            tokenConfig: nativeTokenConfigPDA
+          })
+          .signers([operator])
+          .rpc({ commitment: "confirmed" })
       );
 
       const validNativeMintPayload = new PayloadDepositV1(
@@ -1565,23 +1581,23 @@ describe("Asset Router", () => {
 
       await withBlockhashRetry(async () =>
         program.methods
-        .mintWithFee(validNativeMintPayload.toHashBytes(), feePayload, Array.from(feeSignature))
-        .accounts(
-          withOptionalBasculeNull({
-            payer: claimer.publicKey,
-            sessionPayload: sessionPayloadPDA,
-            recipient: staker1NativeTA,
-            mint: nativeMintKeypair.publicKey,
-            mintAuthority: tokenAuth,
-            tokenProgram: spl.TOKEN_PROGRAM_ID,
-            consortiumValidatedPayload: consortiumUtility.getValidatedPayloadPDA(validNativeMintPayload.toHash()),
-            depositPayloadSpent: depositPayloadSpentPDA,
-            treasuryTokenAccount: treasuryNativeTA
-          })
-        )
-        .preInstructions([ed25519Instruction])
-        .signers([claimer])
-        .rpc({ commitment: "confirmed" })
+          .mintWithFee(validNativeMintPayload.toHashBytes(), feePayload, Array.from(feeSignature))
+          .accounts(
+            withOptionalBasculeNull({
+              payer: claimer.publicKey,
+              sessionPayload: sessionPayloadPDA,
+              recipient: staker1NativeTA,
+              mint: nativeMintKeypair.publicKey,
+              mintAuthority: tokenAuth,
+              tokenProgram: spl.TOKEN_PROGRAM_ID,
+              consortiumValidatedPayload: consortiumUtility.getValidatedPayloadPDA(validNativeMintPayload.toHash()),
+              depositPayloadSpent: depositPayloadSpentPDA,
+              treasuryTokenAccount: treasuryNativeTA
+            })
+          )
+          .preInstructions([ed25519Instruction])
+          .signers([claimer])
+          .rpc({ commitment: "confirmed" })
       );
 
       const balanceAfter = await spl.getAccount(provider.connection, staker1NativeTA);
@@ -1598,13 +1614,13 @@ describe("Asset Router", () => {
 
       await withBlockhashRetry(async () =>
         program.methods
-        .setMintFee(mintFee)
-        .accounts({
-          operator: operator.publicKey,
-          tokenConfig: nativeTokenConfigPDA
-        })
-        .signers([operator])
-        .rpc({ commitment: "confirmed" })
+          .setMintFee(mintFee)
+          .accounts({
+            operator: operator.publicKey,
+            tokenConfig: nativeTokenConfigPDA
+          })
+          .signers([operator])
+          .rpc({ commitment: "confirmed" })
       );
 
       const validNativeMintPayload = new PayloadDepositV1(
@@ -1624,23 +1640,23 @@ describe("Asset Router", () => {
 
       await withBlockhashRetry(async () =>
         program.methods
-        .mintWithFee(validNativeMintPayload.toHashBytes(), feePayload, Array.from(feeSignature))
-        .accounts(
-          withOptionalBasculeNull({
-            payer: claimer.publicKey,
-            sessionPayload: sessionPayloadPDA,
-            recipient: staker1NativeTA,
-            mint: nativeMintKeypair.publicKey,
-            mintAuthority: tokenAuth,
-            tokenProgram: spl.TOKEN_PROGRAM_ID,
-            consortiumValidatedPayload: consortiumUtility.getValidatedPayloadPDA(validNativeMintPayload.toHash()),
-            depositPayloadSpent: depositPayloadSpentPDA,
-            treasuryTokenAccount: treasuryNativeTA
-          })
-        )
-        .preInstructions([ed25519Instruction])
-        .signers([claimer])
-        .rpc({ commitment: "confirmed" })
+          .mintWithFee(validNativeMintPayload.toHashBytes(), feePayload, Array.from(feeSignature))
+          .accounts(
+            withOptionalBasculeNull({
+              payer: claimer.publicKey,
+              sessionPayload: sessionPayloadPDA,
+              recipient: staker1NativeTA,
+              mint: nativeMintKeypair.publicKey,
+              mintAuthority: tokenAuth,
+              tokenProgram: spl.TOKEN_PROGRAM_ID,
+              consortiumValidatedPayload: consortiumUtility.getValidatedPayloadPDA(validNativeMintPayload.toHash()),
+              depositPayloadSpent: depositPayloadSpentPDA,
+              treasuryTokenAccount: treasuryNativeTA
+            })
+          )
+          .preInstructions([ed25519Instruction])
+          .signers([claimer])
+          .rpc({ commitment: "confirmed" })
       );
 
       const balanceAfter = await spl.getAccount(provider.connection, staker1NativeTA);
@@ -1666,27 +1682,27 @@ describe("Asset Router", () => {
       )[0];
 
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods
-          .mintWithFee(validNativeMintPayload.toHashBytes(), feePayload, Array.from(feeSignature))
-          .accounts(
-            withOptionalBasculeNull({
-              payer: claimer.publicKey,
-              sessionPayload: sessionPayloadPDA,
-              recipient: staker2NativeTA,
-              mint: nativeMintKeypair.publicKey,
-              mintAuthority: tokenAuth,
-              tokenProgram: spl.TOKEN_PROGRAM_ID,
-              consortiumValidatedPayload: consortiumUtility.getValidatedPayloadPDA(validNativeMintPayload.toHash()),
-              depositPayloadSpent: depositPayloadSpentPDA,
-              treasuryTokenAccount: treasuryNativeTA
-            })
-          )
-          .preInstructions([ed25519Instruction])
-          .signers([claimer])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("InvalidPublicKey");
+        withBlockhashRetry(async () =>
+          program.methods
+            .mintWithFee(validNativeMintPayload.toHashBytes(), feePayload, Array.from(feeSignature))
+            .accounts(
+              withOptionalBasculeNull({
+                payer: claimer.publicKey,
+                sessionPayload: sessionPayloadPDA,
+                recipient: staker2NativeTA,
+                mint: nativeMintKeypair.publicKey,
+                mintAuthority: tokenAuth,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                consortiumValidatedPayload: consortiumUtility.getValidatedPayloadPDA(validNativeMintPayload.toHash()),
+                depositPayloadSpent: depositPayloadSpentPDA,
+                treasuryTokenAccount: treasuryNativeTA
+              })
+            )
+            .preInstructions([ed25519Instruction])
+            .signers([claimer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("InvalidPublicKey");
     });
 
     it("mintWithFee rejects when destination chain is different", async () => {
@@ -1715,27 +1731,27 @@ describe("Asset Router", () => {
       )[0];
 
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods
-          .mintWithFee(validNativeMintPayload.toHashBytes(), feePayload, Array.from(feeSignature))
-          .accounts(
-            withOptionalBasculeNull({
-              payer: claimer.publicKey,
-              sessionPayload: sessionPayloadPDA,
-              recipient: staker1NativeTA,
-              mint: nativeMintKeypair.publicKey,
-              mintAuthority: tokenAuth,
-              tokenProgram: spl.TOKEN_PROGRAM_ID,
-              consortiumValidatedPayload: consortiumUtility.getValidatedPayloadPDA(validNativeMintPayload.toHash()),
-              depositPayloadSpent: depositPayloadSpentPDA,
-              treasuryTokenAccount: treasuryNativeTA
-            })
-          )
-          .preInstructions([ed25519Instruction])
-          .signers([claimer])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("InvalidChainID");
+        withBlockhashRetry(async () =>
+          program.methods
+            .mintWithFee(validNativeMintPayload.toHashBytes(), feePayload, Array.from(feeSignature))
+            .accounts(
+              withOptionalBasculeNull({
+                payer: claimer.publicKey,
+                sessionPayload: sessionPayloadPDA,
+                recipient: staker1NativeTA,
+                mint: nativeMintKeypair.publicKey,
+                mintAuthority: tokenAuth,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                consortiumValidatedPayload: consortiumUtility.getValidatedPayloadPDA(validNativeMintPayload.toHash()),
+                depositPayloadSpent: depositPayloadSpentPDA,
+                treasuryTokenAccount: treasuryNativeTA
+              })
+            )
+            .preInstructions([ed25519Instruction])
+            .signers([claimer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("InvalidChainID");
     });
 
     it("mintWithFee rejects when fee approval is different from signed", async () => {
@@ -1769,27 +1785,27 @@ describe("Asset Router", () => {
       )[0];
 
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods
-          .mintWithFee(validNativeMintPayload.toHashBytes(), Array.from(feePermit.bytes()), Array.from(feeSignature))
-          .accounts(
-            withOptionalBasculeNull({
-              payer: claimer.publicKey,
-              sessionPayload: sessionPayloadPDA,
-              recipient: staker1NativeTA,
-              mint: nativeMintKeypair.publicKey,
-              mintAuthority: tokenAuth,
-              tokenProgram: spl.TOKEN_PROGRAM_ID,
-              consortiumValidatedPayload: consortiumUtility.getValidatedPayloadPDA(validNativeMintPayload.toHash()),
-              depositPayloadSpent: depositPayloadSpentPDA,
-              treasuryTokenAccount: treasuryNativeTA
-            })
-          )
-          .preInstructions([ed25519Instruction])
-          .signers([claimer])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("InvalidMessage");
+        withBlockhashRetry(async () =>
+          program.methods
+            .mintWithFee(validNativeMintPayload.toHashBytes(), Array.from(feePermit.bytes()), Array.from(feeSignature))
+            .accounts(
+              withOptionalBasculeNull({
+                payer: claimer.publicKey,
+                sessionPayload: sessionPayloadPDA,
+                recipient: staker1NativeTA,
+                mint: nativeMintKeypair.publicKey,
+                mintAuthority: tokenAuth,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                consortiumValidatedPayload: consortiumUtility.getValidatedPayloadPDA(validNativeMintPayload.toHash()),
+                depositPayloadSpent: depositPayloadSpentPDA,
+                treasuryTokenAccount: treasuryNativeTA
+              })
+            )
+            .preInstructions([ed25519Instruction])
+            .signers([claimer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("InvalidMessage");
     });
 
     it("mintWithFee rejects when fee approval prefix is invalid", async () => {
@@ -1824,27 +1840,27 @@ describe("Asset Router", () => {
       )[0];
 
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods
-          .mintWithFee(validNativeMintPayload.toHashBytes(), feePayload, Array.from(feeSignature))
-          .accounts(
-            withOptionalBasculeNull({
-              payer: claimer.publicKey,
-              sessionPayload: sessionPayloadPDA,
-              recipient: staker1NativeTA,
-              mint: nativeMintKeypair.publicKey,
-              mintAuthority: tokenAuth,
-              tokenProgram: spl.TOKEN_PROGRAM_ID,
-              consortiumValidatedPayload: consortiumUtility.getValidatedPayloadPDA(validNativeMintPayload.toHash()),
-              depositPayloadSpent: depositPayloadSpentPDA,
-              treasuryTokenAccount: treasuryNativeTA
-            })
-          )
-          .preInstructions([ed25519Instruction])
-          .signers([claimer])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("InvalidFeeAction");
+        withBlockhashRetry(async () =>
+          program.methods
+            .mintWithFee(validNativeMintPayload.toHashBytes(), feePayload, Array.from(feeSignature))
+            .accounts(
+              withOptionalBasculeNull({
+                payer: claimer.publicKey,
+                sessionPayload: sessionPayloadPDA,
+                recipient: staker1NativeTA,
+                mint: nativeMintKeypair.publicKey,
+                mintAuthority: tokenAuth,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                consortiumValidatedPayload: consortiumUtility.getValidatedPayloadPDA(validNativeMintPayload.toHash()),
+                depositPayloadSpent: depositPayloadSpentPDA,
+                treasuryTokenAccount: treasuryNativeTA
+              })
+            )
+            .preInstructions([ed25519Instruction])
+            .signers([claimer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("InvalidFeeAction");
     });
 
     it("mintWithFee rejects when permit has expired", async () => {
@@ -1868,27 +1884,27 @@ describe("Asset Router", () => {
       await new Promise(resolve => setTimeout(resolve, timeWait * 1000));
 
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods
-          .mintWithFee(validNativeMintPayload.toHashBytes(), feePayload, Array.from(feeSignature))
-          .accounts(
-            withOptionalBasculeNull({
-              payer: claimer.publicKey,
-              sessionPayload: sessionPayloadPDA,
-              recipient: staker1NativeTA,
-              mint: nativeMintKeypair.publicKey,
-              mintAuthority: tokenAuth,
-              tokenProgram: spl.TOKEN_PROGRAM_ID,
-              consortiumValidatedPayload: consortiumUtility.getValidatedPayloadPDA(validNativeMintPayload.toHash()),
-              depositPayloadSpent: depositPayloadSpentPDA,
-              treasuryTokenAccount: treasuryNativeTA
-            })
-          )
-          .preInstructions([ed25519Instruction])
-          .signers([claimer])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("FeeApprovalExpired");
+        withBlockhashRetry(async () =>
+          program.methods
+            .mintWithFee(validNativeMintPayload.toHashBytes(), feePayload, Array.from(feeSignature))
+            .accounts(
+              withOptionalBasculeNull({
+                payer: claimer.publicKey,
+                sessionPayload: sessionPayloadPDA,
+                recipient: staker1NativeTA,
+                mint: nativeMintKeypair.publicKey,
+                mintAuthority: tokenAuth,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                consortiumValidatedPayload: consortiumUtility.getValidatedPayloadPDA(validNativeMintPayload.toHash()),
+                depositPayloadSpent: depositPayloadSpentPDA,
+                treasuryTokenAccount: treasuryNativeTA
+              })
+            )
+            .preInstructions([ed25519Instruction])
+            .signers([claimer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("FeeApprovalExpired");
     });
   });
 
@@ -1923,85 +1939,85 @@ describe("Asset Router", () => {
 
       await withBlockhashRetry(async () =>
         mailbox.methods
-        .handleMessage(gmpMessageHashBz)
-        .accounts({
-          handler: payer.publicKey,
-          recipientProgram: program.programId
-        })
-        .remainingAccounts([
-          {
-            pubkey: payer.publicKey,
-            isWritable: true,
-            isSigner: true
-          },
-          {
-            pubkey: configPDA,
-            isWritable: false,
-            isSigner: false
-          },
-          {
-            pubkey: messageHandledPDA,
-            isWritable: true,
-            isSigner: false
-          },
-          {
-            pubkey: spl.TOKEN_PROGRAM_ID,
-            isWritable: false,
-            isSigner: false
-          },
-          {
-            pubkey: staker1NativeTA,
-            isWritable: true,
-            isSigner: false
-          },
-          {
-            pubkey: nativeMintKeypair.publicKey,
-            isWritable: true,
-            isSigner: false
-          },
-          {
-            pubkey: tokenAuth,
-            isWritable: false,
-            isSigner: false
-          },
-          {
-            pubkey: tokenAuth,
-            isWritable: false,
-            isSigner: false
-          },
-          {
-            pubkey: SystemProgram.programId,
-            isWritable: false,
-            isSigner: false
-          },
-          {
-            pubkey: program.programId,
-            isWritable: false,
-            isSigner: false
-          },
-          {
-            pubkey: program.programId,
-            isWritable: false,
-            isSigner: false
-          },
-          {
-            pubkey: program.programId,
-            isWritable: false,
-            isSigner: false
-          },
-          {
-            pubkey: program.programId,
-            isWritable: false,
-            isSigner: false
-          },
-          {
-            pubkey: program.programId,
-            isWritable: false,
-            isSigner: false
-          }
-        ])
-        .signers([payer])
-        .rpc({ commitment: "confirmed" })
+          .handleMessage(gmpMessageHashBz)
+          .accounts({
+            handler: payer.publicKey,
+            recipientProgram: program.programId
+          })
+          .remainingAccounts([
+            {
+              pubkey: payer.publicKey,
+              isWritable: true,
+              isSigner: true
+            },
+            {
+              pubkey: configPDA,
+              isWritable: false,
+              isSigner: false
+            },
+            {
+              pubkey: messageHandledPDA,
+              isWritable: true,
+              isSigner: false
+            },
+            {
+              pubkey: spl.TOKEN_PROGRAM_ID,
+              isWritable: false,
+              isSigner: false
+            },
+            {
+              pubkey: staker1NativeTA,
+              isWritable: true,
+              isSigner: false
+            },
+            {
+              pubkey: nativeMintKeypair.publicKey,
+              isWritable: true,
+              isSigner: false
+            },
+            {
+              pubkey: tokenAuth,
+              isWritable: false,
+              isSigner: false
+            },
+            {
+              pubkey: tokenAuth,
+              isWritable: false,
+              isSigner: false
+            },
+            {
+              pubkey: SystemProgram.programId,
+              isWritable: false,
+              isSigner: false
+            },
+            {
+              pubkey: program.programId,
+              isWritable: false,
+              isSigner: false
+            },
+            {
+              pubkey: program.programId,
+              isWritable: false,
+              isSigner: false
+            },
+            {
+              pubkey: program.programId,
+              isWritable: false,
+              isSigner: false
+            },
+            {
+              pubkey: program.programId,
+              isWritable: false,
+              isSigner: false
+            },
+            {
+              pubkey: program.programId,
+              isWritable: false,
+              isSigner: false
+            }
+          ])
+          .signers([payer])
+          .rpc({ commitment: "confirmed" })
       );
 
       const balanceAfter = await spl.getAccount(provider.connection, staker1NativeTA);
@@ -2036,65 +2052,65 @@ describe("Asset Router", () => {
 
       await withBlockhashRetry(async () =>
         mailbox.methods
-        .handleMessage(gmpMessageHashBz)
-        .accounts({
-          handler: payer.publicKey,
-          recipientProgram: program.programId
-        })
-        .remainingAccounts([
-          {
-            pubkey: payer.publicKey,
-            isWritable: true,
-            isSigner: true
-          },
-          {
-            pubkey: configPDA,
-            isWritable: false,
-            isSigner: false
-          },
-          {
-            pubkey: messageHandledPDA,
-            isWritable: true,
-            isSigner: false
-          },
-          {
-            pubkey: spl.TOKEN_PROGRAM_ID,
-            isWritable: false,
-            isSigner: false
-          },
-          {
-            pubkey: staker1StakedTA,
-            isWritable: true,
-            isSigner: false
-          },
-          {
-            pubkey: stakedMintKeypair.publicKey,
-            isWritable: true,
-            isSigner: false
-          },
-          {
-            pubkey: tokenAuth,
-            isWritable: false,
-            isSigner: false
-          },
-          {
-            pubkey: tokenAuth,
-            isWritable: false,
-            isSigner: false
-          },
-          {
-            pubkey: SystemProgram.programId,
-            isWritable: false,
-            isSigner: false
-          },
-          { pubkey: program.programId, isWritable: false, isSigner: false },
-          { pubkey: program.programId, isWritable: false, isSigner: false },
-          { pubkey: program.programId, isWritable: false, isSigner: false },
-          { pubkey: program.programId, isWritable: false, isSigner: false },
-          { pubkey: program.programId, isWritable: false, isSigner: false }
-        ])
-        .signers([payer])
-        .rpc({ commitment: "confirmed" })
+          .handleMessage(gmpMessageHashBz)
+          .accounts({
+            handler: payer.publicKey,
+            recipientProgram: program.programId
+          })
+          .remainingAccounts([
+            {
+              pubkey: payer.publicKey,
+              isWritable: true,
+              isSigner: true
+            },
+            {
+              pubkey: configPDA,
+              isWritable: false,
+              isSigner: false
+            },
+            {
+              pubkey: messageHandledPDA,
+              isWritable: true,
+              isSigner: false
+            },
+            {
+              pubkey: spl.TOKEN_PROGRAM_ID,
+              isWritable: false,
+              isSigner: false
+            },
+            {
+              pubkey: staker1StakedTA,
+              isWritable: true,
+              isSigner: false
+            },
+            {
+              pubkey: stakedMintKeypair.publicKey,
+              isWritable: true,
+              isSigner: false
+            },
+            {
+              pubkey: tokenAuth,
+              isWritable: false,
+              isSigner: false
+            },
+            {
+              pubkey: tokenAuth,
+              isWritable: false,
+              isSigner: false
+            },
+            {
+              pubkey: SystemProgram.programId,
+              isWritable: false,
+              isSigner: false
+            },
+            { pubkey: program.programId, isWritable: false, isSigner: false },
+            { pubkey: program.programId, isWritable: false, isSigner: false },
+            { pubkey: program.programId, isWritable: false, isSigner: false },
+            { pubkey: program.programId, isWritable: false, isSigner: false },
+            { pubkey: program.programId, isWritable: false, isSigner: false }
+          ])
+          .signers([payer])
+          .rpc({ commitment: "confirmed" })
       );
 
       const balanceAfter = await spl.getAccount(provider.connection, staker1StakedTA);
@@ -2162,8 +2178,104 @@ describe("Asset Router", () => {
         await mailboxUtilities.deliverMessage(LEDGER_MAILBOX_ADDRESS, LEDGER_LCHAIN_ID, payer, gmpMessage);
 
         await expect(
-            withBlockhashRetry(async () =>
-              mailbox.methods
+          withBlockhashRetry(async () =>
+            mailbox.methods
+              .handleMessage(gmpMessageHashBz)
+              .accounts({
+                handler: payer.publicKey,
+                recipientProgram: program.programId
+              })
+              .remainingAccounts([
+                {
+                  pubkey: payer.publicKey,
+                  isWritable: true,
+                  isSigner: true
+                },
+                {
+                  pubkey: configPDA,
+                  isWritable: false,
+                  isSigner: false
+                },
+                {
+                  pubkey: messageHandledPDA,
+                  isWritable: true,
+                  isSigner: false
+                },
+                {
+                  pubkey: spl.TOKEN_PROGRAM_ID,
+                  isWritable: false,
+                  isSigner: false
+                },
+                {
+                  pubkey: staker1NativeTA,
+                  isWritable: true,
+                  isSigner: false
+                },
+                {
+                  pubkey: nativeMintKeypair.publicKey,
+                  isWritable: true,
+                  isSigner: false
+                },
+                {
+                  pubkey: tokenAuth,
+                  isWritable: false,
+                  isSigner: false
+                },
+                {
+                  pubkey: tokenAuth,
+                  isWritable: false,
+                  isSigner: false
+                },
+                {
+                  pubkey: SystemProgram.programId,
+                  isWritable: false,
+                  isSigner: false
+                },
+                { pubkey: program.programId, isWritable: false, isSigner: false },
+                { pubkey: program.programId, isWritable: false, isSigner: false },
+                { pubkey: program.programId, isWritable: false, isSigner: false },
+                { pubkey: program.programId, isWritable: false, isSigner: false },
+                { pubkey: program.programId, isWritable: false, isSigner: false }
+              ])
+              .signers([payer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith(arg.error);
+      });
+    });
+
+    it("gmpReceive rejects when message prefix is invalid", async function () {
+      const toMintAmount = BigInt(1000000);
+      const mintMsg = new MintMsg(
+        nativeMintKeypair.publicKey.toBuffer(),
+        staker1NativeTA.toBuffer(),
+        toMintAmount,
+        REDEEM_SELECTOR
+      );
+      const inboundMessagePath = Buffer.from(
+        keccak256(Buffer.concat([LEDGER_MAILBOX_ADDRESS, LEDGER_LCHAIN_ID, LCHAIN_ID])).slice(2),
+        "hex"
+      );
+      const gmpMessage = messageV1(
+        inboundMessagePath,
+        0,
+        BTCSTAKING_MODULE_ADDRESS,
+        program.programId.toBuffer(),
+        PublicKey.default.toBuffer(),
+        mintMsg.toBuffer()
+      );
+      gmpMessageHash = Buffer.from(sha256(gmpMessage), "hex");
+      const gmpMessageHashBz = Array.from(Uint8Array.from(gmpMessageHash));
+      const messageHandledPDA = PublicKey.findProgramAddressSync(
+        [Buffer.from("message_handled"), gmpMessageHash],
+        program.programId
+      )[0];
+
+      await mailboxUtilities.deliverMessage(LEDGER_MAILBOX_ADDRESS, LEDGER_LCHAIN_ID, payer, gmpMessage);
+
+      await expect(
+        withBlockhashRetry(async () =>
+          mailbox.methods
             .handleMessage(gmpMessageHashBz)
             .accounts({
               handler: payer.publicKey,
@@ -2223,104 +2335,8 @@ describe("Asset Router", () => {
             ])
             .signers([payer])
             .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith(arg.error);
-      });
-    });
-
-    it("gmpReceive rejects when message prefix is invalid", async function () {
-      const toMintAmount = BigInt(1000000);
-      const mintMsg = new MintMsg(
-        nativeMintKeypair.publicKey.toBuffer(),
-        staker1NativeTA.toBuffer(),
-        toMintAmount,
-        REDEEM_SELECTOR
-      );
-      const inboundMessagePath = Buffer.from(
-        keccak256(Buffer.concat([LEDGER_MAILBOX_ADDRESS, LEDGER_LCHAIN_ID, LCHAIN_ID])).slice(2),
-        "hex"
-      );
-      const gmpMessage = messageV1(
-        inboundMessagePath,
-        0,
-        BTCSTAKING_MODULE_ADDRESS,
-        program.programId.toBuffer(),
-        PublicKey.default.toBuffer(),
-        mintMsg.toBuffer()
-      );
-      gmpMessageHash = Buffer.from(sha256(gmpMessage), "hex");
-      const gmpMessageHashBz = Array.from(Uint8Array.from(gmpMessageHash));
-      const messageHandledPDA = PublicKey.findProgramAddressSync(
-        [Buffer.from("message_handled"), gmpMessageHash],
-        program.programId
-      )[0];
-
-      await mailboxUtilities.deliverMessage(LEDGER_MAILBOX_ADDRESS, LEDGER_LCHAIN_ID, payer, gmpMessage);
-
-      await expect(
-          withBlockhashRetry(async () =>
-            mailbox.methods
-          .handleMessage(gmpMessageHashBz)
-          .accounts({
-            handler: payer.publicKey,
-            recipientProgram: program.programId
-          })
-          .remainingAccounts([
-            {
-              pubkey: payer.publicKey,
-              isWritable: true,
-              isSigner: true
-            },
-            {
-              pubkey: configPDA,
-              isWritable: false,
-              isSigner: false
-            },
-            {
-              pubkey: messageHandledPDA,
-              isWritable: true,
-              isSigner: false
-            },
-            {
-              pubkey: spl.TOKEN_PROGRAM_ID,
-              isWritable: false,
-              isSigner: false
-            },
-            {
-              pubkey: staker1NativeTA,
-              isWritable: true,
-              isSigner: false
-            },
-            {
-              pubkey: nativeMintKeypair.publicKey,
-              isWritable: true,
-              isSigner: false
-            },
-            {
-              pubkey: tokenAuth,
-              isWritable: false,
-              isSigner: false
-            },
-            {
-              pubkey: tokenAuth,
-              isWritable: false,
-              isSigner: false
-            },
-            {
-              pubkey: SystemProgram.programId,
-              isWritable: false,
-              isSigner: false
-            },
-            { pubkey: program.programId, isWritable: false, isSigner: false },
-            { pubkey: program.programId, isWritable: false, isSigner: false },
-            { pubkey: program.programId, isWritable: false, isSigner: false },
-            { pubkey: program.programId, isWritable: false, isSigner: false },
-            { pubkey: program.programId, isWritable: false, isSigner: false }
-          ])
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("InvalidMessageSelector");
+        )
+      ).to.be.rejectedWith("InvalidMessageSelector");
     });
   });
 
@@ -2369,24 +2385,24 @@ describe("Asset Router", () => {
         const amount = BigInt(arg.amount);
         await withBlockhashRetry(async () =>
           program.methods
-          .redeemForBtc(arg.scriptPubkey, new BN(amount.toString()))
-          .accounts({
-            payer: staker1.publicKey,
-            tokenRoute: redeemBtcTokenRoutePDA,
-            payerTokenAccount: staker1StakedTA,
-            tokenProgram: spl.TOKEN_PROGRAM_ID,
-            mint: stakedMintKeypair.publicKey,
-            treasuryTokenAccount: treasuryStakedTA,
-            mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
-            outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
-            outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
-            // senderConfig: null,
-            // treasury: treasury.publicKey
-            senderConfig: mailboxUtilities.getSenderConfigPDA(messagingAuthorityPDA),
-            treasury: null
-          })
-          .signers([staker1])
-          .rpc({ commitment: "confirmed" })
+            .redeemForBtc(arg.scriptPubkey, new BN(amount.toString()))
+            .accounts({
+              payer: staker1.publicKey,
+              tokenRoute: redeemBtcTokenRoutePDA,
+              payerTokenAccount: staker1StakedTA,
+              tokenProgram: spl.TOKEN_PROGRAM_ID,
+              mint: stakedMintKeypair.publicKey,
+              treasuryTokenAccount: treasuryStakedTA,
+              mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
+              outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
+              outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
+              // senderConfig: null,
+              // treasury: treasury.publicKey
+              senderConfig: mailboxUtilities.getSenderConfigPDA(messagingAuthorityPDA),
+              treasury: null
+            })
+            .signers([staker1])
+            .rpc({ commitment: "confirmed" })
         );
 
         const stakerSolBalanceAfter = await provider.connection.getBalance(staker1.publicKey);
@@ -2402,17 +2418,17 @@ describe("Asset Router", () => {
           staker1StakedTA.toBuffer(),
           arg.scriptPubkey,
           amount - BigInt(totalFee)
-        )
+        );
         const expectedGmpMessage = messageV1(
           Buffer.from(outboundMsgPath),
           config.globalNonce.toNumber(),
           Buffer.from(program.programId.toBytes()),
           BTCSTAKING_MODULE_ADDRESS,
           PublicKey.default.toBuffer(),
-          expectedBody.toBuffer(),
+          expectedBody.toBuffer()
         );
         const outboundMessageAccount = await provider.connection.getAccountInfo(outboundMessagePDA);
-        expect(outboundMessageAccount.data).to.deep.eq(expectedGmpMessage)
+        expect(outboundMessageAccount.data).to.deep.eq(expectedGmpMessage);
 
         const balanceAfter = await spl.getAccount(provider.connection, staker1StakedTA);
         expect(balanceAfter.amount).eq(balanceBefore.amount - amount);
@@ -2433,26 +2449,26 @@ describe("Asset Router", () => {
       const amount = stakedRedeemFee.add(stakedToNativeCommission);
 
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods
-          .redeemForBtc(scriptPubkey, amount)
-          .accounts({
-            payer: staker1.publicKey,
-            tokenRoute: redeemBtcTokenRoutePDA,
-            payerTokenAccount: staker1StakedTA,
-            tokenProgram: spl.TOKEN_PROGRAM_ID,
-            mint: stakedMintKeypair.publicKey,
-            treasuryTokenAccount: treasuryStakedTA,
-            mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
-            outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
-            outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
-            senderConfig: null,
-            treasury: treasury.publicKey
-          })
-          .signers([staker1])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.rejectedWith("FeeGTEAmount");
+        withBlockhashRetry(async () =>
+          program.methods
+            .redeemForBtc(scriptPubkey, amount)
+            .accounts({
+              payer: staker1.publicKey,
+              tokenRoute: redeemBtcTokenRoutePDA,
+              payerTokenAccount: staker1StakedTA,
+              tokenProgram: spl.TOKEN_PROGRAM_ID,
+              mint: stakedMintKeypair.publicKey,
+              treasuryTokenAccount: treasuryStakedTA,
+              mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
+              outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
+              outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
+              senderConfig: null,
+              treasury: treasury.publicKey
+            })
+            .signers([staker1])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.rejectedWith("FeeGTEAmount");
     });
 
     it("redeemForBtc from native rejects when amount = fee", async function () {
@@ -2460,26 +2476,26 @@ describe("Asset Router", () => {
       const amount = stakedToNativeCommission;
 
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods
-          .redeemForBtc(scriptPubkey, amount)
-          .accounts({
-            payer: staker1.publicKey,
-            tokenRoute: redeemBtcNativeTokenRoutePDA,
-            payerTokenAccount: staker1NativeTA,
-            tokenProgram: spl.TOKEN_PROGRAM_ID,
-            mint: nativeMintKeypair.publicKey,
-            treasuryTokenAccount: treasuryNativeTA,
-            mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
-            outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
-            outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
-            senderConfig: null,
-            treasury: treasury.publicKey
-          })
-          .signers([staker1])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.rejectedWith("FeeGTEAmount");
+        withBlockhashRetry(async () =>
+          program.methods
+            .redeemForBtc(scriptPubkey, amount)
+            .accounts({
+              payer: staker1.publicKey,
+              tokenRoute: redeemBtcNativeTokenRoutePDA,
+              payerTokenAccount: staker1NativeTA,
+              tokenProgram: spl.TOKEN_PROGRAM_ID,
+              mint: nativeMintKeypair.publicKey,
+              treasuryTokenAccount: treasuryNativeTA,
+              mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
+              outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
+              outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
+              senderConfig: null,
+              treasury: treasury.publicKey
+            })
+            .signers([staker1])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.rejectedWith("FeeGTEAmount");
     });
 
     it("redeemForBtc from staked rejects when amount below dust limit", async function () {
@@ -2488,26 +2504,26 @@ describe("Asset Router", () => {
       const amount = totalFee.add(redeemForBtcMinAmount);
 
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods
-          .redeemForBtc(scriptPubkey, amount)
-          .accounts({
-            payer: staker1.publicKey,
-            tokenRoute: redeemBtcTokenRoutePDA,
-            payerTokenAccount: staker1StakedTA,
-            tokenProgram: spl.TOKEN_PROGRAM_ID,
-            mint: stakedMintKeypair.publicKey,
-            treasuryTokenAccount: treasuryStakedTA,
-            mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
-            outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
-            outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
-            senderConfig: null,
-            treasury: treasury.publicKey
-          })
-          .signers([staker1])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.rejectedWith("AmountBelowDustLimit");
+        withBlockhashRetry(async () =>
+          program.methods
+            .redeemForBtc(scriptPubkey, amount)
+            .accounts({
+              payer: staker1.publicKey,
+              tokenRoute: redeemBtcTokenRoutePDA,
+              payerTokenAccount: staker1StakedTA,
+              tokenProgram: spl.TOKEN_PROGRAM_ID,
+              mint: stakedMintKeypair.publicKey,
+              treasuryTokenAccount: treasuryStakedTA,
+              mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
+              outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
+              outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
+              senderConfig: null,
+              treasury: treasury.publicKey
+            })
+            .signers([staker1])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.rejectedWith("AmountBelowDustLimit");
     });
 
     it("redeemForBtc from native rejects when amount below dust limit", async function () {
@@ -2515,26 +2531,26 @@ describe("Asset Router", () => {
       const amount = stakedToNativeCommission.add(redeemForBtcMinAmount.sub(new BN(1)));
 
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods
-          .redeemForBtc(scriptPubkey, amount)
-          .accounts({
-            payer: staker1.publicKey,
-            tokenRoute: redeemBtcNativeTokenRoutePDA,
-            payerTokenAccount: staker1NativeTA,
-            tokenProgram: spl.TOKEN_PROGRAM_ID,
-            mint: nativeMintKeypair.publicKey,
-            treasuryTokenAccount: treasuryNativeTA,
-            mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
-            outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
-            outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
-            senderConfig: null,
-            treasury: treasury.publicKey
-          })
-          .signers([staker1])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.rejectedWith("AmountBelowDustLimit");
+        withBlockhashRetry(async () =>
+          program.methods
+            .redeemForBtc(scriptPubkey, amount)
+            .accounts({
+              payer: staker1.publicKey,
+              tokenRoute: redeemBtcNativeTokenRoutePDA,
+              payerTokenAccount: staker1NativeTA,
+              tokenProgram: spl.TOKEN_PROGRAM_ID,
+              mint: nativeMintKeypair.publicKey,
+              treasuryTokenAccount: treasuryNativeTA,
+              mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
+              outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
+              outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
+              senderConfig: null,
+              treasury: treasury.publicKey
+            })
+            .signers([staker1])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.rejectedWith("AmountBelowDustLimit");
     });
 
     it("redeemForBtc rejects when recipient is P2SH", async function () {
@@ -2542,26 +2558,26 @@ describe("Asset Router", () => {
       const amount = new BN(randomNumber(5));
 
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods
-          .redeemForBtc(scriptPubkey, amount)
-          .accounts({
-            payer: staker1.publicKey,
-            tokenRoute: redeemBtcTokenRoutePDA,
-            payerTokenAccount: staker1StakedTA,
-            tokenProgram: spl.TOKEN_PROGRAM_ID,
-            mint: stakedMintKeypair.publicKey,
-            treasuryTokenAccount: treasuryStakedTA,
-            mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
-            outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
-            outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
-            senderConfig: null,
-            treasury: treasury.publicKey
-          })
-          .signers([staker1])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.rejectedWith("UnsupportedRedeemAddress");
+        withBlockhashRetry(async () =>
+          program.methods
+            .redeemForBtc(scriptPubkey, amount)
+            .accounts({
+              payer: staker1.publicKey,
+              tokenRoute: redeemBtcTokenRoutePDA,
+              payerTokenAccount: staker1StakedTA,
+              tokenProgram: spl.TOKEN_PROGRAM_ID,
+              mint: stakedMintKeypair.publicKey,
+              treasuryTokenAccount: treasuryStakedTA,
+              mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
+              outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
+              outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
+              senderConfig: null,
+              treasury: treasury.publicKey
+            })
+            .signers([staker1])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.rejectedWith("UnsupportedRedeemAddress");
     });
 
     it("redeemForBtc rejects when recipient is P2PKH", async function () {
@@ -2569,26 +2585,26 @@ describe("Asset Router", () => {
       const amount = new BN(randomNumber(5));
 
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods
-          .redeemForBtc(scriptPubkey, amount)
-          .accounts({
-            payer: staker1.publicKey,
-            tokenRoute: redeemBtcTokenRoutePDA,
-            payerTokenAccount: staker1StakedTA,
-            tokenProgram: spl.TOKEN_PROGRAM_ID,
-            mint: stakedMintKeypair.publicKey,
-            treasuryTokenAccount: treasuryStakedTA,
-            mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
-            outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
-            outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
-            senderConfig: null,
-            treasury: treasury.publicKey
-          })
-          .signers([staker1])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.rejectedWith("UnsupportedRedeemAddress");
+        withBlockhashRetry(async () =>
+          program.methods
+            .redeemForBtc(scriptPubkey, amount)
+            .accounts({
+              payer: staker1.publicKey,
+              tokenRoute: redeemBtcTokenRoutePDA,
+              payerTokenAccount: staker1StakedTA,
+              tokenProgram: spl.TOKEN_PROGRAM_ID,
+              mint: stakedMintKeypair.publicKey,
+              treasuryTokenAccount: treasuryStakedTA,
+              mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
+              outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
+              outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
+              senderConfig: null,
+              treasury: treasury.publicKey
+            })
+            .signers([staker1])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.rejectedWith("UnsupportedRedeemAddress");
     });
 
     it("redeemForBtc rejects when recipient is P2PK", async function () {
@@ -2599,26 +2615,26 @@ describe("Asset Router", () => {
       const amount = new BN(randomNumber(5));
 
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods
-          .redeemForBtc(scriptPubkey, amount)
-          .accounts({
-            payer: staker1.publicKey,
-            tokenRoute: redeemBtcTokenRoutePDA,
-            payerTokenAccount: staker1StakedTA,
-            tokenProgram: spl.TOKEN_PROGRAM_ID,
-            mint: stakedMintKeypair.publicKey,
-            treasuryTokenAccount: treasuryStakedTA,
-            mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
-            outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
-            outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
-            senderConfig: null,
-            treasury: treasury.publicKey
-          })
-          .signers([staker1])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.rejectedWith("UnsupportedRedeemAddress");
+        withBlockhashRetry(async () =>
+          program.methods
+            .redeemForBtc(scriptPubkey, amount)
+            .accounts({
+              payer: staker1.publicKey,
+              tokenRoute: redeemBtcTokenRoutePDA,
+              payerTokenAccount: staker1StakedTA,
+              tokenProgram: spl.TOKEN_PROGRAM_ID,
+              mint: stakedMintKeypair.publicKey,
+              treasuryTokenAccount: treasuryStakedTA,
+              mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
+              outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
+              outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
+              senderConfig: null,
+              treasury: treasury.publicKey
+            })
+            .signers([staker1])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.rejectedWith("UnsupportedRedeemAddress");
     });
 
     it("redeemForBtc rejects when recipient is P2MS", async function () {
@@ -2629,26 +2645,26 @@ describe("Asset Router", () => {
       const amount = new BN(randomNumber(5));
 
       await expect(
-          withBlockhashRetry(async () =>
-            program.methods
-          .redeemForBtc(scriptPubkey, amount)
-          .accounts({
-            payer: staker1.publicKey,
-            tokenRoute: redeemBtcTokenRoutePDA,
-            payerTokenAccount: staker1StakedTA,
-            tokenProgram: spl.TOKEN_PROGRAM_ID,
-            mint: stakedMintKeypair.publicKey,
-            treasuryTokenAccount: treasuryStakedTA,
-            mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
-            outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
-            outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
-            senderConfig: null,
-            treasury: treasury.publicKey
-          })
-          .signers([staker1])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.rejectedWith("UnsupportedRedeemAddress");
+        withBlockhashRetry(async () =>
+          program.methods
+            .redeemForBtc(scriptPubkey, amount)
+            .accounts({
+              payer: staker1.publicKey,
+              tokenRoute: redeemBtcTokenRoutePDA,
+              payerTokenAccount: staker1StakedTA,
+              tokenProgram: spl.TOKEN_PROGRAM_ID,
+              mint: stakedMintKeypair.publicKey,
+              treasuryTokenAccount: treasuryStakedTA,
+              mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
+              outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
+              outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
+              senderConfig: null,
+              treasury: treasury.publicKey
+            })
+            .signers([staker1])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.rejectedWith("UnsupportedRedeemAddress");
     });
   });
 
@@ -2674,21 +2690,21 @@ describe("Asset Router", () => {
       const amount = BigInt(100000);
       await withBlockhashRetry(async () =>
         program.methods
-        .redeem(LCHAIN_ID_BZ, mintNativeAsBytes, Array.from(staker1NativeTA.toBuffer()), new BN(amount.toString()))
-        .accounts({
-          payer: staker1.publicKey,
-          payerTokenAccount: staker1StakedTA,
-          tokenProgram: spl.TOKEN_PROGRAM_ID,
-          mint: stakedMintKeypair.publicKey,
-          treasuryTokenAccount: treasuryStakedTA,
-          mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
-          outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
-          outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
-          senderConfig: mailboxUtilities.getSenderConfigPDA(messagingAuthorityPDA),
-          treasury: null
-        })
-        .signers([staker1])
-        .rpc({ commitment: "confirmed" })
+          .redeem(LCHAIN_ID_BZ, mintNativeAsBytes, Array.from(staker1NativeTA.toBuffer()), new BN(amount.toString()))
+          .accounts({
+            payer: staker1.publicKey,
+            payerTokenAccount: staker1StakedTA,
+            tokenProgram: spl.TOKEN_PROGRAM_ID,
+            mint: stakedMintKeypair.publicKey,
+            treasuryTokenAccount: treasuryStakedTA,
+            mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
+            outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
+            outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
+            senderConfig: mailboxUtilities.getSenderConfigPDA(messagingAuthorityPDA),
+            treasury: null
+          })
+          .signers([staker1])
+          .rpc({ commitment: "confirmed" })
       );
 
       const stakerSolBalanceAfter = await provider.connection.getBalance(staker1.publicKey);
@@ -2702,17 +2718,17 @@ describe("Asset Router", () => {
         staker1StakedTA.toBuffer(),
         staker1NativeTA.toBuffer(),
         amount - BigInt(stakedRedeemFee.toNumber())
-      )
+      );
       const expectedGmpMessage = messageV1(
         Buffer.from(outboundMsgPath),
         config.globalNonce.toNumber(),
         Buffer.from(program.programId.toBytes()),
         BTCSTAKING_MODULE_ADDRESS,
         PublicKey.default.toBuffer(),
-        expectedBody.toBuffer(),
+        expectedBody.toBuffer()
       );
       const outboundMessageAccount = await provider.connection.getAccountInfo(outboundMessagePDA);
-      expect(outboundMessageAccount.data).to.deep.eq(expectedGmpMessage)
+      expect(outboundMessageAccount.data).to.deep.eq(expectedGmpMessage);
 
       const balanceAfter = await spl.getAccount(provider.connection, staker1StakedTA);
       expect(balanceAfter.amount).eq(balanceBefore.amount - amount);
@@ -2771,25 +2787,25 @@ describe("Asset Router", () => {
         const amount = await arg.amount();
 
         await expect(
-            withBlockhashRetry(async () =>
-              program.methods
-            .redeem(dChain, dToken, recipientTA, amount)
-            .accounts({
-              payer: staker1.publicKey,
-              payerTokenAccount: staker1StakedTA,
-              tokenProgram: spl.TOKEN_PROGRAM_ID,
-              mint: stakedMintKeypair.publicKey,
-              treasuryTokenAccount: treasuryStakedTA,
-              mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
-              outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
-              outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
-              senderConfig: mailboxUtilities.getSenderConfigPDA(staker1.publicKey),
-              treasury: null
-            })
-            .signers([staker1])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith(arg.error);
+          withBlockhashRetry(async () =>
+            program.methods
+              .redeem(dChain, dToken, recipientTA, amount)
+              .accounts({
+                payer: staker1.publicKey,
+                payerTokenAccount: staker1StakedTA,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                mint: stakedMintKeypair.publicKey,
+                treasuryTokenAccount: treasuryStakedTA,
+                mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
+                outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
+                outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
+                senderConfig: mailboxUtilities.getSenderConfigPDA(staker1.publicKey),
+                treasury: null
+              })
+              .signers([staker1])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith(arg.error);
       });
     });
   });
@@ -2815,25 +2831,25 @@ describe("Asset Router", () => {
       const amount = BigInt(100000);
       await withBlockhashRetry(async () =>
         program.methods
-        .deposit(
-          LCHAIN_ID_BZ,
-          mintStakedAsBytes,
-          Array.from(Uint8Array.from(staker1StakedTA.toBuffer())),
-          new BN(amount.toString())
-        )
-        .accounts({
-          payer: staker1.publicKey,
-          payerTokenAccount: staker1NativeTA,
-          tokenProgram: spl.TOKEN_PROGRAM_ID,
-          mint: nativeMintKeypair.publicKey,
-          mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
-          outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
-          outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
-          senderConfig: mailboxUtilities.getSenderConfigPDA(messagingAuthorityPDA),
-          treasury: null
-        })
-        .signers([staker1])
-        .rpc({ commitment: "confirmed" })
+          .deposit(
+            LCHAIN_ID_BZ,
+            mintStakedAsBytes,
+            Array.from(Uint8Array.from(staker1StakedTA.toBuffer())),
+            new BN(amount.toString())
+          )
+          .accounts({
+            payer: staker1.publicKey,
+            payerTokenAccount: staker1NativeTA,
+            tokenProgram: spl.TOKEN_PROGRAM_ID,
+            mint: nativeMintKeypair.publicKey,
+            mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
+            outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
+            outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
+            senderConfig: mailboxUtilities.getSenderConfigPDA(messagingAuthorityPDA),
+            treasury: null
+          })
+          .signers([staker1])
+          .rpc({ commitment: "confirmed" })
       );
 
       const stakerSolBalanceAfter = await provider.connection.getBalance(staker1.publicKey);
@@ -2841,24 +2857,23 @@ describe("Asset Router", () => {
       console.log("staker sol diff", stakerSolBalanceBefore - stakerSolBalanceAfter);
       console.log("treasury sol diff", treasurySolBalanceAfter - treasurySolBalanceBefore);
 
-
       const expectedBody = new DepositMsg(
         LCHAIN_ID,
         stakedMintKeypair.publicKey.toBuffer(),
         staker1NativeTA.toBuffer(),
         staker1StakedTA.toBuffer(),
         amount
-      )
+      );
       const expectedGmpMessage = messageV1(
         Buffer.from(outboundMsgPath),
         config.globalNonce.toNumber(),
         Buffer.from(program.programId.toBytes()),
         BTCSTAKING_MODULE_ADDRESS,
         PublicKey.default.toBuffer(),
-        expectedBody.toBuffer(),
+        expectedBody.toBuffer()
       );
       const outboundMessageAccount = await provider.connection.getAccountInfo(outboundMessagePDA);
-      expect(outboundMessageAccount.data).to.deep.eq(expectedGmpMessage)
+      expect(outboundMessageAccount.data).to.deep.eq(expectedGmpMessage);
 
       const balanceAfter = await spl.getAccount(provider.connection, staker1NativeTA);
       expect(balanceAfter.amount).eq(balanceBefore.amount - amount);
@@ -2922,24 +2937,24 @@ describe("Asset Router", () => {
         const amount = await arg.amount();
 
         await expect(
-            withBlockhashRetry(async () =>
-              program.methods
-            .deposit(dChain, dToken, recipientTA, amount)
-            .accounts({
-              payer: staker1.publicKey,
-              payerTokenAccount: staker1NativeTA,
-              tokenProgram: spl.TOKEN_PROGRAM_ID,
-              mint: nativeMintKeypair.publicKey,
-              mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
-              outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
-              outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
-              senderConfig: mailboxUtilities.getSenderConfigPDA(staker1.publicKey),
-              treasury: null
-            })
-            .signers([staker1])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith(arg.error);
+          withBlockhashRetry(async () =>
+            program.methods
+              .deposit(dChain, dToken, recipientTA, amount)
+              .accounts({
+                payer: staker1.publicKey,
+                payerTokenAccount: staker1NativeTA,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                mint: nativeMintKeypair.publicKey,
+                mailboxConfig: MailboxUtilities.getMailboxConfigPDA(),
+                outboundMessagePath: mailboxUtilities.getOutboundMessagePathPDA(LEDGER_LCHAIN_ID),
+                outboundMessage: await MailboxUtilities.getCurrentOutboundMessagePDA(),
+                senderConfig: mailboxUtilities.getSenderConfigPDA(staker1.publicKey),
+                treasury: null
+              })
+              .signers([staker1])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith(arg.error);
       });
     });
   });

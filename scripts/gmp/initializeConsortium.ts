@@ -32,9 +32,9 @@ let populate = process.argv.at(-1) === "--populate";
 
 const admin = new PublicKey(process.argv[2]);
 const programData = PublicKey.findProgramAddressSync(
-        [program.programId.toBuffer()],
-        new PublicKey("BPFLoaderUpgradeab1e11111111111111111111111")
-      )[0];
+  [program.programId.toBuffer()],
+  new PublicKey("BPFLoaderUpgradeab1e11111111111111111111111")
+)[0];
 
 (async () => {
   try {
@@ -42,7 +42,7 @@ const programData = PublicKey.findProgramAddressSync(
 
     const tx = await program.methods.initialize(admin).accounts({
       deployer: deployer,
-      programData: programData,
+      programData: programData
     });
 
     if (populate) {

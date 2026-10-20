@@ -47,12 +47,14 @@ const payloadLength = payload.length;
     const sessionPyaloadPDA = getConsortiumSessionPayloadPDA(programId, payer, payloadHashBuf);
     console.log("Using session payload PDA:", sessionPyaloadPDA.toBase58());
 
-    console.log(`Payload total size: ${payloadLength}, posting chunk ${bytesFrom} - ${bytesFrom+bytesLimit}`)
+    console.log(`Payload total size: ${payloadLength}, posting chunk ${bytesFrom} - ${bytesFrom + bytesLimit}`);
 
-    const tx = await program.methods.postSessionPayload(payloadHash, payloadBuf.subarray(bytesFrom, bytesFrom+bytesLimit), payloadLength).accounts({
-      payer: payer,
-      sessionPayload: sessionPyaloadPDA,
-    });
+    const tx = await program.methods
+      .postSessionPayload(payloadHash, payloadBuf.subarray(bytesFrom, bytesFrom + bytesLimit), payloadLength)
+      .accounts({
+        payer: payer,
+        sessionPayload: sessionPyaloadPDA
+      });
 
     if (populate) {
       console.log("Transaction bytes:", await getBase58EncodedTxBytes(await tx.instruction(), provider.connection));

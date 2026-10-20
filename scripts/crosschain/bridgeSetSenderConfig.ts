@@ -37,11 +37,9 @@ const discount = new anchor.BN(process.argv[4]);
 
 (async () => {
   try {
-    const tx = await program.methods
-			.setSenderConfig(sender, discount, whitelisted)
-			.accounts({
-        admin: admin,
-			});
+    const tx = await program.methods.setSenderConfig(sender, discount, whitelisted).accounts({
+      admin: admin
+    });
 
     if (populate) {
       console.log("Transaction bytes:", await getBase58EncodedTxBytes(await tx.instruction(), provider.connection));

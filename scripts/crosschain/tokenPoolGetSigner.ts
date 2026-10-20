@@ -21,7 +21,10 @@ if (!process.env.PROGRAM_ID) {
   process.exit(1);
 }
 const programId = new PublicKey(process.env.PROGRAM_ID);
-const program = new anchor.Program(require("../../target/idl/lombard_token_pool.json"), provider) as anchor.Program<LombardTokenPool>;
+const program = new anchor.Program(
+  require("../../target/idl/lombard_token_pool.json"),
+  provider
+) as anchor.Program<LombardTokenPool>;
 
 if (!program.programId.equals(programId)) {
   console.error("the program id in the idl does not match the program id passed as env variable");
@@ -37,8 +40,7 @@ const mint = new PublicKey(process.argv[2]);
   try {
     const tokenPoolSignerPDA = getTokenPoolSigner(mint, program.programId); // Get wallet address
 
-    console.log(`TokenPool signer PDA: ${tokenPoolSignerPDA.toString()}`)
-
+    console.log(`TokenPool signer PDA: ${tokenPoolSignerPDA.toString()}`);
   } catch (err) {
     console.error("Error initializing bridge:", err);
   }

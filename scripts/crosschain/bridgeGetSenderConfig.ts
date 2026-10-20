@@ -38,7 +38,7 @@ const sender = new PublicKey(process.argv[2]);
     console.log(`Bridge sender config PDA: ${senderConfigPDA.toBase58()}`);
 
     const senderConfig = await program.account.senderConfig.fetch(senderConfigPDA);
-    console.log(`config contents: ${JSON.stringify(senderConfig)}`)   
+    console.log(`config contents: ${JSON.stringify(senderConfig)}`);
   } catch (err) {
     console.error("Error getting configs:", err);
   }

@@ -3,7 +3,12 @@ import { PublicKey } from "@solana/web3.js";
 import { Consortium } from "../../target/types/consortium";
 import { getBase58EncodedTxBytes } from "../utils";
 import { sha256 } from "js-sha256";
-import { convertToBuf, getConsortiumConfigPDA, getConsortiumSessionPDA, getConsortiumValidatedPayloadPDA } from "./utils";
+import {
+  convertToBuf,
+  getConsortiumConfigPDA,
+  getConsortiumSessionPDA,
+  getConsortiumValidatedPayloadPDA
+} from "./utils";
 
 // Provide instructions.
 if (process.argv.indexOf("--help") > -1) {
@@ -42,7 +47,7 @@ const payloadHash = Array.from(Uint8Array.from(payloadHashBuf));
     // Derive PDA for session
     const configPDA = getConsortiumConfigPDA(programId);
     const cfg = await program.account.config.fetch(configPDA);
-    const currentEpoch = cfg.currentEpoch
+    const currentEpoch = cfg.currentEpoch;
     const sessionPDA = getConsortiumSessionPDA(programId, payer, payloadHashBuf, currentEpoch);
     console.log("Using session PDA:", sessionPDA.toBase58());
 
@@ -53,7 +58,7 @@ const payloadHash = Array.from(Uint8Array.from(payloadHashBuf));
     const tx = await program.methods.finalizeSession(payloadHash).accounts({
       payer: payer,
       session: sessionPDA,
-      validatedPayload:validatedPayloadPDA,
+      validatedPayload: validatedPayloadPDA
     });
 
     if (populate) {

@@ -190,21 +190,21 @@ describe("LBTC", () => {
         new PublicKey("BPFLoaderUpgradeab1e11111111111111111111111")
       )[0];
       await expect(
-          withBlockhashRetry(() =>
-            program.methods
-          .initialize(admin.publicKey, burnCommission, dustFeeRate, mintFee)
-          .accounts({
-            deployer: payer.publicKey,
-            programData,
-            mint,
-            treasury,
-            config: configPDA,
-            systemProgram: SystemProgram.programId
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("A raw constraint was violated.");
+        withBlockhashRetry(() =>
+          program.methods
+            .initialize(admin.publicKey, burnCommission, dustFeeRate, mintFee)
+            .accounts({
+              deployer: payer.publicKey,
+              programData,
+              mint,
+              treasury,
+              config: configPDA,
+              systemProgram: SystemProgram.programId
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("A raw constraint was violated.");
     });
 
     it("initialize: successful", async () => {
@@ -217,17 +217,17 @@ describe("LBTC", () => {
       )[0];
       await withBlockhashRetry(() =>
         program.methods
-        .initialize(admin.publicKey, burnCommission, dustFeeRate, mintFee)
-        .accounts({
-          deployer: provider.wallet.publicKey,
-          programData,
-          mint,
-          treasury,
-          config: configPDA,
-          systemProgram: SystemProgram.programId
-        })
-        .signers([Keypair.fromSecretKey(provider.wallet.payer.secretKey)])
-        .rpc({ commitment: "confirmed" })
+          .initialize(admin.publicKey, burnCommission, dustFeeRate, mintFee)
+          .accounts({
+            deployer: provider.wallet.publicKey,
+            programData,
+            mint,
+            treasury,
+            config: configPDA,
+            systemProgram: SystemProgram.programId
+          })
+          .signers([Keypair.fromSecretKey(provider.wallet.payer.secretKey)])
+          .rpc({ commitment: "confirmed" })
       );
 
       const cfg = await program.account.config.fetch(configPDA);
@@ -238,10 +238,10 @@ describe("LBTC", () => {
     it("setOperator: successful by admin", async () => {
       await withBlockhashRetry(() =>
         program.methods
-        .setOperator(operator.publicKey)
-        .accounts({ payer: admin.publicKey, config: configPDA })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .setOperator(operator.publicKey)
+          .accounts({ payer: admin.publicKey, config: configPDA })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       const cfg = await program.account.config.fetch(configPDA);
@@ -252,10 +252,10 @@ describe("LBTC", () => {
     it("setTreasury: successful by admin", async () => {
       await withBlockhashRetry(() =>
         program.methods
-        .setTreasury()
-        .accounts({ payer: admin.publicKey, config: configPDA, treasury })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .setTreasury()
+          .accounts({ payer: admin.publicKey, config: configPDA, treasury })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       const cfg = await program.account.config.fetch(configPDA);
@@ -266,10 +266,10 @@ describe("LBTC", () => {
     it("addClaimer: successful by admin", async () => {
       await withBlockhashRetry(() =>
         program.methods
-        .addClaimer(claimer.publicKey)
-        .accounts({ payer: admin.publicKey, config: configPDA })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .addClaimer(claimer.publicKey)
+          .accounts({ payer: admin.publicKey, config: configPDA })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       const cfg = await program.account.config.fetch(configPDA);
@@ -279,24 +279,24 @@ describe("LBTC", () => {
     //Claimer is a role which can perform autoclaim
     it("addClaimer: adding twice should not increase claimers", async () => {
       await expect(
-          withBlockhashRetry(() =>
-            program.methods
-          .addClaimer(claimer.publicKey)
-          .accounts({ payer: admin.publicKey, config: configPDA })
-          .signers([admin])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("ClaimerExists");
+        withBlockhashRetry(() =>
+          program.methods
+            .addClaimer(claimer.publicKey)
+            .accounts({ payer: admin.publicKey, config: configPDA })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("ClaimerExists");
     });
 
     //Pauser is a role that can only set contracts on pause
     it("addPauser: successful by admin", async () => {
       await withBlockhashRetry(() =>
         program.methods
-        .addPauser(pauser.publicKey)
-        .accounts({ payer: admin.publicKey, config: configPDA })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .addPauser(pauser.publicKey)
+          .accounts({ payer: admin.publicKey, config: configPDA })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       const cfg = await program.account.config.fetch(configPDA);
@@ -306,14 +306,14 @@ describe("LBTC", () => {
     //Pauser is a role that can only set contracts on pause
     it("addPauser: adding twice should not increase pausers", async () => {
       await expect(
-          withBlockhashRetry(() =>
-            program.methods
-          .addPauser(pauser.publicKey)
-          .accounts({ payer: admin.publicKey, config: configPDA })
-          .signers([admin])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("PauserExists");
+        withBlockhashRetry(() =>
+          program.methods
+            .addPauser(pauser.publicKey)
+            .accounts({ payer: admin.publicKey, config: configPDA })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("PauserExists");
     });
 
     //MintFee is a fee that charged for autoclaim and transfered to treasury
@@ -321,10 +321,10 @@ describe("LBTC", () => {
       const mintFee = new BN(10);
       const tx2 = await withBlockhashRetry(() =>
         program.methods
-        .setMintFee(mintFee)
-        .accounts({ payer: operator.publicKey, config: configPDA })
-        .signers([operator])
-        .rpc({ commitment: "confirmed" })
+          .setMintFee(mintFee)
+          .accounts({ payer: operator.publicKey, config: configPDA })
+          .signers([operator])
+          .rpc({ commitment: "confirmed" })
       );
 
       let cfg = await program.account.config.fetch(configPDA);
@@ -336,10 +336,10 @@ describe("LBTC", () => {
       const burnCommission = new BN(10);
       await withBlockhashRetry(() =>
         program.methods
-        .setBurnCommission(burnCommission)
-        .accounts({ payer: admin.publicKey, config: configPDA })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .setBurnCommission(burnCommission)
+          .accounts({ payer: admin.publicKey, config: configPDA })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       const cfg = await program.account.config.fetch(configPDA);
@@ -350,10 +350,10 @@ describe("LBTC", () => {
       const dustFeeRate = new BN(3000);
       await withBlockhashRetry(() =>
         program.methods
-        .setDustFeeRate(dustFeeRate)
-        .accounts({ payer: admin.publicKey, config: configPDA })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .setDustFeeRate(dustFeeRate)
+          .accounts({ payer: admin.publicKey, config: configPDA })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       const cfg = await program.account.config.fetch(configPDA);
@@ -362,23 +362,23 @@ describe("LBTC", () => {
 
     it("transferOwnership: failure from unauthorized party", async () => {
       await expect(
-          withBlockhashRetry(() =>
-            program.methods
-          .transferOwnership(payer.publicKey)
-          .accounts({ payer: payer.publicKey, config: configPDA })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("An address constraint was violated");
+        withBlockhashRetry(() =>
+          program.methods
+            .transferOwnership(payer.publicKey)
+            .accounts({ payer: payer.publicKey, config: configPDA })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("An address constraint was violated");
     });
 
     it("transferOwnership: successful by admin", async () => {
       await withBlockhashRetry(() =>
         program.methods
-        .transferOwnership(payer.publicKey)
-        .accounts({ payer: admin.publicKey, config: configPDA })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .transferOwnership(payer.publicKey)
+          .accounts({ payer: admin.publicKey, config: configPDA })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       const cfg = await program.account.config.fetch(configPDA);
@@ -388,23 +388,23 @@ describe("LBTC", () => {
 
     it("acceptOwnership: failure from unauthorized party", async () => {
       await expect(
-          withBlockhashRetry(() =>
-            program.methods
-          .acceptOwnership()
-          .accounts({ payer: user.publicKey, config: configPDA })
-          .signers([user])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("An address constraint was violated");
+        withBlockhashRetry(() =>
+          program.methods
+            .acceptOwnership()
+            .accounts({ payer: user.publicKey, config: configPDA })
+            .signers([user])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("An address constraint was violated");
     });
 
     it("acceptOwnership: successful by pending admin", async () => {
       await withBlockhashRetry(() =>
         program.methods
-        .acceptOwnership()
-        .accounts({ payer: payer.publicKey, config: configPDA })
-        .signers([payer])
-        .rpc({ commitment: "confirmed" })
+          .acceptOwnership()
+          .accounts({ payer: payer.publicKey, config: configPDA })
+          .signers([payer])
+          .rpc({ commitment: "confirmed" })
       );
 
       const cfg = await program.account.config.fetch(configPDA);
@@ -413,18 +413,18 @@ describe("LBTC", () => {
       // Reverse it for remainder of test.
       const tx2 = await withBlockhashRetry(() =>
         program.methods
-        .transferOwnership(admin.publicKey)
-        .accounts({ payer: payer.publicKey, config: configPDA })
-        .signers([payer])
-        .rpc({ commitment: "confirmed" })
+          .transferOwnership(admin.publicKey)
+          .accounts({ payer: payer.publicKey, config: configPDA })
+          .signers([payer])
+          .rpc({ commitment: "confirmed" })
       );
 
       const tx3 = await withBlockhashRetry(() =>
         program.methods
-        .acceptOwnership()
-        .accounts({ payer: admin.publicKey, config: configPDA })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .acceptOwnership()
+          .accounts({ payer: admin.publicKey, config: configPDA })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       const cfg2 = await program.account.config.fetch(configPDA);
@@ -434,17 +434,17 @@ describe("LBTC", () => {
     it("changeMintAuth: successful when called by admin", async () => {
       await withBlockhashRetry(() =>
         program.methods
-        .changeMintAuth(payer.publicKey)
-        .accounts({
-          payer: admin.publicKey,
-          config: configPDA,
-          mint,
-          currentAuth: tokenAuth,
-          tokenProgram: spl.TOKEN_PROGRAM_ID,
-          tokenAuthority: tokenAuth
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .changeMintAuth(payer.publicKey)
+          .accounts({
+            payer: admin.publicKey,
+            config: configPDA,
+            mint,
+            currentAuth: tokenAuth,
+            tokenProgram: spl.TOKEN_PROGRAM_ID,
+            tokenAuthority: tokenAuth
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       const info = await spl.getMint(provider.connection, mint);
@@ -469,23 +469,23 @@ describe("LBTC", () => {
     describe("Pause", function () {
       it("pause: rejects when called by not a pauser", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .pause()
-            .accounts({ payer: payer.publicKey, config: configPDA })
-            .signers([payer])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("Unauthorized function call");
+          withBlockhashRetry(() =>
+            program.methods
+              .pause()
+              .accounts({ payer: payer.publicKey, config: configPDA })
+              .signers([payer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("Unauthorized function call");
       });
 
       it("pause: successful by pauser", async () => {
         const tx2 = await withBlockhashRetry(() =>
           program.methods
-          .pause()
-          .accounts({ payer: pauser.publicKey, config: configPDA })
-          .signers([pauser])
-          .rpc({ commitment: "confirmed" })
+            .pause()
+            .accounts({ payer: pauser.publicKey, config: configPDA })
+            .signers([pauser])
+            .rpc({ commitment: "confirmed" })
         );
 
         const cfg = await program.account.config.fetch(configPDA);
@@ -503,32 +503,32 @@ describe("LBTC", () => {
         )[0] as PublicKey;
 
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .createMintPayload(mintPayload.hashAsBytes(), mintPayload.bytes())
-            .accounts({
-              payer: payer.publicKey,
-              config: configPDA,
-              payload: mintPayloadPDA
-            })
-            .signers([payer])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("LBTC contract is paused");
+          withBlockhashRetry(() =>
+            program.methods
+              .createMintPayload(mintPayload.hashAsBytes(), mintPayload.bytes())
+              .accounts({
+                payer: payer.publicKey,
+                config: configPDA,
+                payload: mintPayloadPDA
+              })
+              .signers([payer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("LBTC contract is paused");
       });
 
       it("unpause: rejects when called by admin", async () => {
         const cfg = await program.account.config.fetch(configPDA);
         expect(cfg.paused == true);
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .unpause()
-            .accounts({ payer: admin.publicKey, config: configPDA })
-            .signers([admin])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith(
+          withBlockhashRetry(() =>
+            program.methods
+              .unpause()
+              .accounts({ payer: admin.publicKey, config: configPDA })
+              .signers([admin])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith(
           "Error Code: Unauthorized. Error Number: 6000. Error Message: Unauthorized function call."
         );
       });
@@ -536,10 +536,10 @@ describe("LBTC", () => {
       it("unpause: successful by pauser", async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .unpause()
-          .accounts({ payer: pauser.publicKey, config: configPDA })
-          .signers([pauser])
-          .rpc({ commitment: "confirmed" })
+            .unpause()
+            .accounts({ payer: pauser.publicKey, config: configPDA })
+            .signers([pauser])
+            .rpc({ commitment: "confirmed" })
         );
 
         const cfg = await program.account.config.fetch(configPDA);
@@ -550,23 +550,23 @@ describe("LBTC", () => {
         const cfg = await program.account.config.fetch(configPDA);
         expect(cfg.paused == true);
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .unpause()
-            .accounts({ payer: pauser.publicKey, config: configPDA })
-            .signers([pauser])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("LBTC contract is not paused");
+          withBlockhashRetry(() =>
+            program.methods
+              .unpause()
+              .accounts({ payer: pauser.publicKey, config: configPDA })
+              .signers([pauser])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("LBTC contract is not paused");
       });
 
       it("disableWithdrawals: successful by admin", async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .disableWithdrawals()
-          .accounts({ payer: admin.publicKey, config: configPDA })
-          .signers([admin])
-          .rpc({ commitment: "confirmed" })
+            .disableWithdrawals()
+            .accounts({ payer: admin.publicKey, config: configPDA })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
         );
 
         const cfg = await program.account.config.fetch(configPDA);
@@ -576,10 +576,10 @@ describe("LBTC", () => {
       it("enableWithdrawals: successful by admin", async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .enableWithdrawals()
-          .accounts({ payer: admin.publicKey, config: configPDA })
-          .signers([admin])
-          .rpc({ commitment: "confirmed" })
+            .enableWithdrawals()
+            .accounts({ payer: admin.publicKey, config: configPDA })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
         );
 
         const cfg2 = await program.account.config.fetch(configPDA);
@@ -588,26 +588,26 @@ describe("LBTC", () => {
 
       it("enableWithdrawals: rejects when called by not admin", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .enableWithdrawals()
-            .accounts({ payer: payer.publicKey, config: configPDA })
-            .signers([payer])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("An address constraint was violated");
+          withBlockhashRetry(() =>
+            program.methods
+              .enableWithdrawals()
+              .accounts({ payer: payer.publicKey, config: configPDA })
+              .signers([payer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("An address constraint was violated");
       });
 
       it("disableWithdrawals: rejects when called by not admin", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .disableWithdrawals()
-            .accounts({ payer: payer.publicKey, config: configPDA })
-            .signers([payer])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("An address constraint was violated");
+          withBlockhashRetry(() =>
+            program.methods
+              .disableWithdrawals()
+              .accounts({ payer: payer.publicKey, config: configPDA })
+              .signers([payer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("An address constraint was violated");
       });
     });
 
@@ -616,10 +616,10 @@ describe("LBTC", () => {
       it("enableBascule: successful by admin", async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .enableBascule()
-          .accounts({ payer: admin.publicKey, config: configPDA })
-          .signers([admin])
-          .rpc({ commitment: "confirmed" })
+            .enableBascule()
+            .accounts({ payer: admin.publicKey, config: configPDA })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
         );
 
         const cfg = await program.account.config.fetch(configPDA);
@@ -629,10 +629,10 @@ describe("LBTC", () => {
       it("disableBascule: successful by admin", async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .disableBascule()
-          .accounts({ payer: admin.publicKey, config: configPDA })
-          .signers([admin])
-          .rpc({ commitment: "confirmed" })
+            .disableBascule()
+            .accounts({ payer: admin.publicKey, config: configPDA })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
         );
 
         const cfg = await program.account.config.fetch(configPDA);
@@ -641,137 +641,137 @@ describe("LBTC", () => {
 
       it("enableBascule: rejects when called by not admin", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .enableBascule()
-            .accounts({
-              payer: payer.publicKey,
-              config: configPDA
-            })
-            .signers([payer])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("An address constraint was violated");
+          withBlockhashRetry(() =>
+            program.methods
+              .enableBascule()
+              .accounts({
+                payer: payer.publicKey,
+                config: configPDA
+              })
+              .signers([payer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("An address constraint was violated");
       });
 
       it("disableBascule: rejects when called by not admin", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .disableBascule()
-            .accounts({
-              payer: payer.publicKey,
-              config: configPDA
-            })
-            .signers([payer])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("An address constraint was violated");
+          withBlockhashRetry(() =>
+            program.methods
+              .disableBascule()
+              .accounts({
+                payer: payer.publicKey,
+                config: configPDA
+              })
+              .signers([payer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("An address constraint was violated");
       });
     });
 
     describe("Setters negative cases", function () {
       it("setOperator: rejects when called by not an admin", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .setOperator(payer.publicKey)
-            .accounts({ payer: payer.publicKey, config: configPDA })
-            .signers([payer])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("An address constraint was violated");
+          withBlockhashRetry(() =>
+            program.methods
+              .setOperator(payer.publicKey)
+              .accounts({ payer: payer.publicKey, config: configPDA })
+              .signers([payer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("An address constraint was violated");
       });
 
       it("setMintFee: rejects when called by not an operator", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .setMintFee(new BN(10))
-            .accounts({ payer: payer.publicKey, config: configPDA })
-            .signers([payer])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("An address constraint was violated");
+          withBlockhashRetry(() =>
+            program.methods
+              .setMintFee(new BN(10))
+              .accounts({ payer: payer.publicKey, config: configPDA })
+              .signers([payer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("An address constraint was violated");
       });
 
       it("setBurnCommission: rejects when called by not admin", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .setBurnCommission(new BN(10))
-            .accounts({ payer: payer.publicKey, config: configPDA })
-            .signers([payer])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("An address constraint was violated");
+          withBlockhashRetry(() =>
+            program.methods
+              .setBurnCommission(new BN(10))
+              .accounts({ payer: payer.publicKey, config: configPDA })
+              .signers([payer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("An address constraint was violated");
       });
 
       it("setDustFeeRate: rejects when called by not admin", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .setDustFeeRate(new BN(3000))
-            .accounts({ payer: payer.publicKey, config: configPDA })
-            .signers([payer])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("An address constraint was violated");
+          withBlockhashRetry(() =>
+            program.methods
+              .setDustFeeRate(new BN(3000))
+              .accounts({ payer: payer.publicKey, config: configPDA })
+              .signers([payer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("An address constraint was violated");
       });
 
       it("setTreasury: rejects when called by not admin", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .setTreasury()
-            .accounts({ payer: payer.publicKey, config: configPDA, treasury })
-            .signers([payer])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("An address constraint was violated");
+          withBlockhashRetry(() =>
+            program.methods
+              .setTreasury()
+              .accounts({ payer: payer.publicKey, config: configPDA, treasury })
+              .signers([payer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("An address constraint was violated");
       });
 
       it("addClaimer: rejects when called by not admin", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .addClaimer(payer.publicKey)
-            .accounts({ payer: payer.publicKey, config: configPDA })
-            .signers([payer])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("An address constraint was violated");
+          withBlockhashRetry(() =>
+            program.methods
+              .addClaimer(payer.publicKey)
+              .accounts({ payer: payer.publicKey, config: configPDA })
+              .signers([payer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("An address constraint was violated");
       });
 
       it("addPauser: rejects when called by not admin", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .addPauser(payer.publicKey)
-            .accounts({ payer: payer.publicKey, config: configPDA })
-            .signers([payer])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("An address constraint was violated");
+          withBlockhashRetry(() =>
+            program.methods
+              .addPauser(payer.publicKey)
+              .accounts({ payer: payer.publicKey, config: configPDA })
+              .signers([payer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("An address constraint was violated");
       });
 
       it("changeMintAuth: rejects when called by not admin", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .changeMintAuth(payer.publicKey)
-            .accounts({
-              payer: payer.publicKey,
-              config: configPDA,
-              mint,
-              currentAuth: tokenAuth,
-              tokenProgram: spl.TOKEN_PROGRAM_ID,
-              tokenAuthority: tokenAuth
-            })
-            .signers([payer])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("An address constraint was violated");
+          withBlockhashRetry(() =>
+            program.methods
+              .changeMintAuth(payer.publicKey)
+              .accounts({
+                payer: payer.publicKey,
+                config: configPDA,
+                mint,
+                currentAuth: tokenAuth,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                tokenAuthority: tokenAuth
+              })
+              .signers([payer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("An address constraint was violated");
       });
     });
 
@@ -782,19 +782,19 @@ describe("LBTC", () => {
         newClaimer = Keypair.generate();
         await withBlockhashRetry(() =>
           program.methods
-          .addClaimer(newClaimer.publicKey)
-          .accounts({ payer: admin.publicKey, config: configPDA })
-          .signers([admin])
-          .rpc({ commitment: "confirmed" })
+            .addClaimer(newClaimer.publicKey)
+            .accounts({ payer: admin.publicKey, config: configPDA })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
         );
 
         newPauser = Keypair.generate();
         await withBlockhashRetry(() =>
           program.methods
-          .addPauser(newPauser.publicKey)
-          .accounts({ payer: admin.publicKey, config: configPDA })
-          .signers([admin])
-          .rpc({ commitment: "confirmed" })
+            .addPauser(newPauser.publicKey)
+            .accounts({ payer: admin.publicKey, config: configPDA })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
         );
 
         const cfg = await program.account.config.fetch(configPDA);
@@ -804,23 +804,23 @@ describe("LBTC", () => {
 
       it("removeClaimer: rejects when called by not admin", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .removeClaimer(newClaimer.publicKey)
-            .accounts({ payer: payer.publicKey, config: configPDA })
-            .signers([payer])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("An address constraint was violated");
+          withBlockhashRetry(() =>
+            program.methods
+              .removeClaimer(newClaimer.publicKey)
+              .accounts({ payer: payer.publicKey, config: configPDA })
+              .signers([payer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("An address constraint was violated");
       });
 
       it("removeClaimer: successfully by admin", async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .removeClaimer(newClaimer.publicKey)
-          .accounts({ payer: admin.publicKey, config: configPDA })
-          .signers([admin])
-          .rpc({ commitment: "confirmed" })
+            .removeClaimer(newClaimer.publicKey)
+            .accounts({ payer: admin.publicKey, config: configPDA })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
         );
 
         const cfg = await program.account.config.fetch(configPDA);
@@ -829,23 +829,23 @@ describe("LBTC", () => {
 
       it("removePauser: rejects when called by not admin", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .removePauser(newPauser.publicKey)
-            .accounts({ payer: payer.publicKey, config: configPDA })
-            .signers([payer])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("An address constraint was violated");
+          withBlockhashRetry(() =>
+            program.methods
+              .removePauser(newPauser.publicKey)
+              .accounts({ payer: payer.publicKey, config: configPDA })
+              .signers([payer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("An address constraint was violated");
       });
 
       it("removePauser: successfully by admin", async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .removePauser(newPauser.publicKey)
-          .accounts({ payer: admin.publicKey, config: configPDA })
-          .signers([admin])
-          .rpc({ commitment: "confirmed" })
+            .removePauser(newPauser.publicKey)
+            .accounts({ payer: admin.publicKey, config: configPDA })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
         );
 
         const cfg = await program.account.config.fetch(configPDA);
@@ -896,81 +896,65 @@ describe("LBTC", () => {
       it("createMetadataForValsetPayload: anyone can create", async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .createMetadataForValsetPayload(Buffer.from(initialValsetHash, "hex"))
-          .accounts({
-            payer: payer.publicKey,
-            metadata: metadataPDAPayer
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
+            .createMetadataForValsetPayload(Buffer.from(initialValsetHash, "hex"))
+            .accounts({
+              payer: payer.publicKey,
+              metadata: metadataPDAPayer
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
         );
       });
 
       it("postMetadataForValsetPayload: rejects when posted by not the creator", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .postMetadataForValsetPayload(initialValidators, initialWeights)
-            .accounts({
-              payer: admin.publicKey,
-              metadata: metadataPDAPayer
-            })
-            .signers([admin])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("A seeds constraint was violated");
+          withBlockhashRetry(() =>
+            program.methods
+              .postMetadataForValsetPayload(initialValidators, initialWeights)
+              .accounts({
+                payer: admin.publicKey,
+                metadata: metadataPDAPayer
+              })
+              .signers([admin])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("A seeds constraint was violated");
       });
 
       it("postMetadataForValsetPayload: successful by creator", async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .postMetadataForValsetPayload(initialValidators, initialWeights)
-          .accounts({
-            payer: payer.publicKey,
-            metadata: metadataPDAPayer
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
+            .postMetadataForValsetPayload(initialValidators, initialWeights)
+            .accounts({
+              payer: payer.publicKey,
+              metadata: metadataPDAPayer
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
         );
       });
 
       it("createValsetPayload: rejects when called by not the creator", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .createValsetPayload(new BN(1), new BN(1), new BN(1))
-            .accounts({
-              payer: admin.publicKey,
-              config: configPDA,
-              metadata: metadataPDAPayer,
-              payload: payloadPDAPayer
-            })
-            .signers([admin])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("A seeds constraint was violated");
+          withBlockhashRetry(() =>
+            program.methods
+              .createValsetPayload(new BN(1), new BN(1), new BN(1))
+              .accounts({
+                payer: admin.publicKey,
+                config: configPDA,
+                metadata: metadataPDAPayer,
+                payload: payloadPDAPayer
+              })
+              .signers([admin])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("A seeds constraint was violated");
       });
 
       it("createValsetPayload: successful by the creator", async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .createValsetPayload(new BN(1), initialThreshold, new BN(1))
-          .accounts({
-            payer: payer.publicKey,
-            config: configPDA,
-            metadata: metadataPDAPayer,
-            payload: payloadPDAPayer
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
-        );
-      });
-
-      it("setInitialValset: rejects when called by not admin", async () => {
-        await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .setInitialValset()
+            .createValsetPayload(new BN(1), initialThreshold, new BN(1))
             .accounts({
               payer: payer.publicKey,
               config: configPDA,
@@ -979,52 +963,68 @@ describe("LBTC", () => {
             })
             .signers([payer])
             .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("An address constraint was violated");
+        );
+      });
+
+      it("setInitialValset: rejects when called by not admin", async () => {
+        await expect(
+          withBlockhashRetry(() =>
+            program.methods
+              .setInitialValset()
+              .accounts({
+                payer: payer.publicKey,
+                config: configPDA,
+                metadata: metadataPDAPayer,
+                payload: payloadPDAPayer
+              })
+              .signers([payer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("An address constraint was violated");
       });
 
       it("setInitialValset: successful by admin", async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .createMetadataForValsetPayload(Buffer.from(initialValsetHash, "hex"))
-          .accounts({
-            payer: admin.publicKey,
-            metadata: metadataPDA
-          })
-          .signers([admin])
-          .rpc({ commitment: "confirmed" })
+            .createMetadataForValsetPayload(Buffer.from(initialValsetHash, "hex"))
+            .accounts({
+              payer: admin.publicKey,
+              metadata: metadataPDA
+            })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
         );
 
         await withBlockhashRetry(() =>
           program.methods
-          .postMetadataForValsetPayload(initialValidators, initialWeights)
-          .accounts({
-            payer: admin.publicKey,
-            metadata: metadataPDA
-          })
-          .signers([admin])
-          .rpc({ commitment: "confirmed" })
+            .postMetadataForValsetPayload(initialValidators, initialWeights)
+            .accounts({
+              payer: admin.publicKey,
+              metadata: metadataPDA
+            })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
         );
 
         await withBlockhashRetry(() =>
           program.methods
-          .createValsetPayload(new BN(1), initialThreshold, new BN(1))
-          .accounts({
-            payer: admin.publicKey,
-            config: configPDA,
-            metadata: metadataPDA,
-            payload: payloadPDA
-          })
-          .signers([admin])
-          .rpc({ commitment: "confirmed" })
+            .createValsetPayload(new BN(1), initialThreshold, new BN(1))
+            .accounts({
+              payer: admin.publicKey,
+              config: configPDA,
+              metadata: metadataPDA,
+              payload: payloadPDA
+            })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
         );
 
         await withBlockhashRetry(() =>
           program.methods
-          .setInitialValset()
-          .accounts({ payer: admin.publicKey, config: configPDA, metadata: metadataPDA, payload: payloadPDA })
-          .signers([admin])
-          .rpc({ commitment: "confirmed" })
+            .setInitialValset()
+            .accounts({ payer: admin.publicKey, config: configPDA, metadata: metadataPDA, payload: payloadPDA })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
         );
 
         const cfg = await program.account.config.fetch(configPDA);
@@ -1081,52 +1081,52 @@ describe("LBTC", () => {
 
         await withBlockhashRetry(() =>
           program.methods
-          .createMetadataForValsetPayload(Buffer.from(nextValsetHash, "hex"))
-          .accounts({
-            payer: user.publicKey,
-            metadata: metadataPDA2
-          })
-          .signers([user])
-          .rpc({ commitment: "confirmed" })
+            .createMetadataForValsetPayload(Buffer.from(nextValsetHash, "hex"))
+            .accounts({
+              payer: user.publicKey,
+              metadata: metadataPDA2
+            })
+            .signers([user])
+            .rpc({ commitment: "confirmed" })
         );
 
         await withBlockhashRetry(() =>
           program.methods
-          .postMetadataForValsetPayload(nextValidators, nextWeights)
-          .accounts({
-            payer: user.publicKey,
-            metadata: metadataPDA2
-          })
-          .signers([user])
-          .rpc({ commitment: "confirmed" })
+            .postMetadataForValsetPayload(nextValidators, nextWeights)
+            .accounts({
+              payer: user.publicKey,
+              metadata: metadataPDA2
+            })
+            .signers([user])
+            .rpc({ commitment: "confirmed" })
         );
 
         const validatorPubkeys = consortiumUtility.getPublicKeysAsBytes();
         await withBlockhashRetry(() =>
           program.methods
-          .postMetadataForValsetPayload([validatorPubkeys[3]], [new BN(1)])
-          .accounts({
-            payer: user.publicKey,
-            metadata: metadataPDA2
-          })
-          .signers([user])
-          .rpc({ commitment: "confirmed" })
-        );
-
-        await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .createValsetPayload(new BN(2), new BN(2), new BN(2))
+            .postMetadataForValsetPayload([validatorPubkeys[3]], [new BN(1)])
             .accounts({
               payer: user.publicKey,
-              config: configPDA,
-              metadata: metadataPDA2,
-              payload: payloadPDA2
+              metadata: metadataPDA2
             })
             .signers([user])
             .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("Passed valset payload hash does not match computed hash");
+        );
+
+        await expect(
+          withBlockhashRetry(() =>
+            program.methods
+              .createValsetPayload(new BN(2), new BN(2), new BN(2))
+              .accounts({
+                payer: user.publicKey,
+                config: configPDA,
+                metadata: metadataPDA2,
+                payload: payloadPDA2
+              })
+              .signers([user])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("Passed valset payload hash does not match computed hash");
       });
 
       it("setInitialValset: rejects for nextValset", async () => {
@@ -1141,109 +1141,78 @@ describe("LBTC", () => {
 
         await withBlockhashRetry(() =>
           program.methods
-          .createMetadataForValsetPayload(Buffer.from(nextValsetHash, "hex"))
-          .accounts({
-            payer: admin.publicKey,
-            metadata: metadataPDA2
-          })
-          .signers([admin])
-          .rpc({ commitment: "confirmed" })
+            .createMetadataForValsetPayload(Buffer.from(nextValsetHash, "hex"))
+            .accounts({
+              payer: admin.publicKey,
+              metadata: metadataPDA2
+            })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
         );
 
         await withBlockhashRetry(() =>
           program.methods
-          .postMetadataForValsetPayload(nextValidators, nextWeights)
-          .accounts({
-            payer: admin.publicKey,
-            metadata: metadataPDA2
-          })
-          .signers([admin])
-          .rpc({ commitment: "confirmed" })
+            .postMetadataForValsetPayload(nextValidators, nextWeights)
+            .accounts({
+              payer: admin.publicKey,
+              metadata: metadataPDA2
+            })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
         );
 
         await withBlockhashRetry(() =>
           program.methods
-          .createValsetPayload(new BN(2), new BN(2), new BN(2))
-          .accounts({
-            payer: admin.publicKey,
-            config: configPDA,
-            metadata: metadataPDA2,
-            payload: payloadPDA2
-          })
-          .signers([admin])
-          .rpc({ commitment: "confirmed" })
+            .createValsetPayload(new BN(2), new BN(2), new BN(2))
+            .accounts({
+              payer: admin.publicKey,
+              config: configPDA,
+              metadata: metadataPDA2,
+              payload: payloadPDA2
+            })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
         );
 
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .setInitialValset()
-            .accounts({ payer: admin.publicKey, config: configPDA, metadata: metadataPDA2, payload: payloadPDA2 })
-            .signers([admin])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("Validator set already set");
+          withBlockhashRetry(() =>
+            program.methods
+              .setInitialValset()
+              .accounts({ payer: admin.publicKey, config: configPDA, metadata: metadataPDA2, payload: payloadPDA2 })
+              .signers([admin])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("Validator set already set");
       });
 
       it("postMetadataForValsetPayload: post valid metadata", async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .createMetadataForValsetPayload(Buffer.from(nextValsetHash, "hex"))
-          .accounts({
-            payer: payer.publicKey,
-            metadata: metadataPDA2
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
+            .createMetadataForValsetPayload(Buffer.from(nextValsetHash, "hex"))
+            .accounts({
+              payer: payer.publicKey,
+              metadata: metadataPDA2
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
         );
 
         await withBlockhashRetry(() =>
           program.methods
-          .postMetadataForValsetPayload(nextValidators, nextWeights)
-          .accounts({
-            payer: payer.publicKey,
-            metadata: metadataPDA2
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
+            .postMetadataForValsetPayload(nextValidators, nextWeights)
+            .accounts({
+              payer: payer.publicKey,
+              metadata: metadataPDA2
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
         );
       });
 
       it("createValsetPayload: post valid payload", async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .createValsetPayload(new BN(2), new BN(2), new BN(2))
-          .accounts({
-            payer: payer.publicKey,
-            config: configPDA,
-            metadata: metadataPDA2,
-            payload: payloadPDA2
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
-        );
-      });
-
-      it("setNextValset: rejects when not enough signatures", async () => {
-        await withBlockhashRetry(() =>
-          program.methods
-          .postValsetSignatures([sigs[0]], [new BN(0)])
-          .accounts({
-            payer: payer.publicKey,
-            config: configPDA,
-            payload: payloadPDA2
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
-        );
-
-        const payload2 = await program.account.valsetPayload.fetch(payloadPDA2);
-        expect(payload2.weight.toBigInt()).to.be.eq(1n);
-
-        await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .setNextValset()
+            .createValsetPayload(new BN(2), new BN(2), new BN(2))
             .accounts({
               payer: payer.publicKey,
               config: configPDA,
@@ -1252,24 +1221,55 @@ describe("LBTC", () => {
             })
             .signers([payer])
             .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("Not enough valid signatures");
+        );
+      });
+
+      it("setNextValset: rejects when not enough signatures", async () => {
+        await withBlockhashRetry(() =>
+          program.methods
+            .postValsetSignatures([sigs[0]], [new BN(0)])
+            .accounts({
+              payer: payer.publicKey,
+              config: configPDA,
+              payload: payloadPDA2
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        );
+
+        const payload2 = await program.account.valsetPayload.fetch(payloadPDA2);
+        expect(payload2.weight.toBigInt()).to.be.eq(1n);
+
+        await expect(
+          withBlockhashRetry(() =>
+            program.methods
+              .setNextValset()
+              .accounts({
+                payer: payer.publicKey,
+                config: configPDA,
+                metadata: metadataPDA2,
+                payload: payloadPDA2
+              })
+              .signers([payer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("Not enough valid signatures");
       });
 
       it("postMetadataForValsetPayload: append unknown validator 2", async () => {
         const validatorPubkeys = consortiumUtility.getPublicKeysAsBytes();
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .postMetadataForValsetPayload([validatorPubkeys[4]], [new BN(1)])
-            .accounts({
-              payer: payer.publicKey,
-              metadata: metadataPDA2
-            })
-            .signers([payer])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("Metadata finalized already");
+          withBlockhashRetry(() =>
+            program.methods
+              .postMetadataForValsetPayload([validatorPubkeys[4]], [new BN(1)])
+              .accounts({
+                payer: payer.publicKey,
+                metadata: metadataPDA2
+              })
+              .signers([payer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("Metadata finalized already");
       });
 
       it("postValsetSignatures: ignores invalid signatures", async () => {
@@ -1286,14 +1286,14 @@ describe("LBTC", () => {
 
         await withBlockhashRetry(() =>
           program.methods
-          .postValsetSignatures(wrongSigs, [new BN(0), new BN(1)])
-          .accounts({
-            payer: payer.publicKey,
-            config: configPDA,
-            payload: payloadPDA2
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
+            .postValsetSignatures(wrongSigs, [new BN(0), new BN(1)])
+            .accounts({
+              payer: payer.publicKey,
+              config: configPDA,
+              payload: payloadPDA2
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
         );
 
         const payload2 = await program.account.valsetPayload.fetch(payloadPDA2);
@@ -1303,14 +1303,14 @@ describe("LBTC", () => {
       it("postValsetSignatures: ignores duplicates", async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .postValsetSignatures([sigs[0], sigs[0]], [new BN(0), new BN(0)])
-          .accounts({
-            payer: payer.publicKey,
-            config: configPDA,
-            payload: payloadPDA2
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
+            .postValsetSignatures([sigs[0], sigs[0]], [new BN(0), new BN(0)])
+            .accounts({
+              payer: payer.publicKey,
+              config: configPDA,
+              payload: payloadPDA2
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
         );
 
         const payload = await program.account.valsetPayload.fetch(payloadPDA2);
@@ -1318,14 +1318,14 @@ describe("LBTC", () => {
 
         await withBlockhashRetry(() =>
           program.methods
-          .postValsetSignatures([sigs[0]], [new BN(0)])
-          .accounts({
-            payer: payer.publicKey,
-            config: configPDA,
-            payload: payloadPDA2
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
+            .postValsetSignatures([sigs[0]], [new BN(0)])
+            .accounts({
+              payer: payer.publicKey,
+              config: configPDA,
+              payload: payloadPDA2
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
         );
 
         const payload2 = await program.account.valsetPayload.fetch(payloadPDA2);
@@ -1335,14 +1335,14 @@ describe("LBTC", () => {
       it("postValsetSignatures: post enough valid signatures", async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .postValsetSignatures([sigs[1]], [new BN(1)])
-          .accounts({
-            payer: payer.publicKey,
-            config: configPDA,
-            payload: payloadPDA2
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
+            .postValsetSignatures([sigs[1]], [new BN(1)])
+            .accounts({
+              payer: payer.publicKey,
+              config: configPDA,
+              payload: payloadPDA2
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
         );
 
         const payload2 = await program.account.valsetPayload.fetch(payloadPDA2);
@@ -1352,31 +1352,31 @@ describe("LBTC", () => {
       it("postMetadataForValsetPayload: append unknown validator 2", async () => {
         const validatorPubkeys = consortiumUtility.getPublicKeysAsBytes();
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .postMetadataForValsetPayload([validatorPubkeys[5]], [new BN(1)])
-            .accounts({
-              payer: payer.publicKey,
-              metadata: metadataPDA2
-            })
-            .signers([payer])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("Metadata finalized already");
+          withBlockhashRetry(() =>
+            program.methods
+              .postMetadataForValsetPayload([validatorPubkeys[5]], [new BN(1)])
+              .accounts({
+                payer: payer.publicKey,
+                metadata: metadataPDA2
+              })
+              .signers([payer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("Metadata finalized already");
       });
 
       it("setNextValset: successful", async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .setNextValset()
-          .accounts({
-            payer: payer.publicKey,
-            config: configPDA,
-            metadata: metadataPDA2,
-            payload: payloadPDA2
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
+            .setNextValset()
+            .accounts({
+              payer: payer.publicKey,
+              config: configPDA,
+              metadata: metadataPDA2,
+              payload: payloadPDA2
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
         );
 
         const cfg = await program.account.config.fetch(configPDA);
@@ -1490,32 +1490,32 @@ describe("LBTC", () => {
           );
           const pda = PublicKey.findProgramAddressSync([hash], program.programId)[0];
           await expect(
-              withBlockhashRetry(() =>
-                program.methods
-              .createMintPayload(hash, payload)
-              .accounts({
-                payer: payer.publicKey,
-                config: configPDA,
-                payload: pda
-              })
-              .signers([payer])
-              .rpc({ commitment: "confirmed" })
-              )
-            ).to.be.rejectedWith(arg.error);
+            withBlockhashRetry(() =>
+              program.methods
+                .createMintPayload(hash, payload)
+                .accounts({
+                  payer: payer.publicKey,
+                  config: configPDA,
+                  payload: pda
+                })
+                .signers([payer])
+                .rpc({ commitment: "confirmed" })
+            )
+          ).to.be.rejectedWith(arg.error);
         });
       });
 
       it("createMintPayload: successful", async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .createMintPayload(mintPayload.hashAsBytes(), mintPayload.bytes())
-          .accounts({
-            payer: payer.publicKey,
-            config: configPDA,
-            payload: mintPayloadPDA
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
+            .createMintPayload(mintPayload.hashAsBytes(), mintPayload.bytes())
+            .accounts({
+              payer: payer.publicKey,
+              config: configPDA,
+              payload: mintPayloadPDA
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
         );
 
         const payload = await program.account.mintPayload.fetch(mintPayloadPDA);
@@ -1527,18 +1527,18 @@ describe("LBTC", () => {
 
       it("createMintPayload: rejects when payload already submitted", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .createMintPayload(mintPayload.hashAsBytes(), mintPayload.bytes())
-            .accounts({
-              payer: payer.publicKey,
-              config: configPDA,
-              payload: mintPayloadPDA
-            })
-            .signers([payer])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith(
+          withBlockhashRetry(() =>
+            program.methods
+              .createMintPayload(mintPayload.hashAsBytes(), mintPayload.bytes())
+              .accounts({
+                payer: payer.publicKey,
+                config: configPDA,
+                payload: mintPayloadPDA
+              })
+              .signers([payer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith(
           "Transaction simulation failed: Error processing Instruction 0: custom program error: 0x0"
         );
       });
@@ -1553,34 +1553,34 @@ describe("LBTC", () => {
     describe("Add signatures and mint with payload", function () {
       it("mintFromPayload: rejects when there are no signatures", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .mintFromPayload(mintPayload.hashAsBytes())
-            .accounts({
-              config: configPDA,
-              tokenProgram: spl.TOKEN_PROGRAM_ID,
-              recipient: recipientTA,
-              mint: mint,
-              mintAuthority: tokenAuth,
-              tokenAuthority: tokenAuth,
-              payload: mintPayloadPDA,
-              bascule: null,
-              basculeData: null,
-              deposit: null,
-              systemProgram: null
-            })
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("NotEnoughSignatures");
+          withBlockhashRetry(() =>
+            program.methods
+              .mintFromPayload(mintPayload.hashAsBytes())
+              .accounts({
+                config: configPDA,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                recipient: recipientTA,
+                mint: mint,
+                mintAuthority: tokenAuth,
+                tokenAuthority: tokenAuth,
+                payload: mintPayloadPDA,
+                bascule: null,
+                basculeData: null,
+                deposit: null,
+                systemProgram: null
+              })
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("NotEnoughSignatures");
       });
 
       // Any account can add mint signatures
       it("postMintSignatures: successful", async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .postMintSignatures(mintPayload.hashAsBytes(), [mintSigs[0]], [new BN(0)])
-          .accounts({ config: configPDA, payload: mintPayloadPDA })
-          .rpc({ commitment: "confirmed" })
+            .postMintSignatures(mintPayload.hashAsBytes(), [mintSigs[0]], [new BN(0)])
+            .accounts({ config: configPDA, payload: mintPayloadPDA })
+            .rpc({ commitment: "confirmed" })
         );
 
         const payload = await program.account.mintPayload.fetch(mintPayloadPDA);
@@ -1592,25 +1592,25 @@ describe("LBTC", () => {
 
       it("mintFromPayload: rejects when not enough signatures", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .mintFromPayload(mintPayload.hashAsBytes())
-            .accounts({
-              config: configPDA,
-              tokenProgram: spl.TOKEN_PROGRAM_ID,
-              recipient: recipientTA,
-              mint: mint,
-              mintAuthority: tokenAuth,
-              tokenAuthority: tokenAuth,
-              payload: mintPayloadPDA,
-              bascule: null,
-              basculeData: null,
-              deposit: null,
-              systemProgram: null
-            })
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("NotEnoughSignatures");
+          withBlockhashRetry(() =>
+            program.methods
+              .mintFromPayload(mintPayload.hashAsBytes())
+              .accounts({
+                config: configPDA,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                recipient: recipientTA,
+                mint: mint,
+                mintAuthority: tokenAuth,
+                tokenAuthority: tokenAuth,
+                payload: mintPayloadPDA,
+                bascule: null,
+                basculeData: null,
+                deposit: null,
+                systemProgram: null
+              })
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("NotEnoughSignatures");
       });
 
       const rejected_signatures = [
@@ -1635,13 +1635,13 @@ describe("LBTC", () => {
       rejected_signatures.forEach(function (arg) {
         it(`postMintSignatures: rejects when ${arg.name}`, async () => {
           await expect(
-              withBlockhashRetry(() =>
-                program.methods
-              .postMintSignatures(arg.payload.hashAsBytes(), arg.signatures(), arg.indices)
-              .accounts({ config: configPDA, payload: arg.payloadPDA })
-              .rpc({ commitment: "confirmed" })
-              )
-            ).to.be.rejectedWith(arg.error);
+            withBlockhashRetry(() =>
+              program.methods
+                .postMintSignatures(arg.payload.hashAsBytes(), arg.signatures(), arg.indices)
+                .accounts({ config: configPDA, payload: arg.payloadPDA })
+                .rpc({ commitment: "confirmed" })
+            )
+          ).to.be.rejectedWith(arg.error);
         });
       });
 
@@ -1680,9 +1680,9 @@ describe("LBTC", () => {
         it(`postMintSignatures: ignores when ${arg.name}`, async () => {
           await withBlockhashRetry(() =>
             program.methods
-            .postMintSignatures(arg.payload.hashAsBytes(), arg.signatures(), arg.indices)
-            .accounts({ config: configPDA, payload: arg.payloadPDA })
-            .rpc({ commitment: "confirmed" })
+              .postMintSignatures(arg.payload.hashAsBytes(), arg.signatures(), arg.indices)
+              .accounts({ config: configPDA, payload: arg.payloadPDA })
+              .rpc({ commitment: "confirmed" })
           );
 
           const payload = await program.account.mintPayload.fetch(arg.payloadPDA);
@@ -1693,9 +1693,9 @@ describe("LBTC", () => {
       it("postMintSignatures: can add missing signatures to payload", async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .postMintSignatures(mintPayload.hashAsBytes(), mintSigs, [new BN(0), new BN(2)])
-          .accounts({ config: configPDA, payload: mintPayloadPDA, payer: payer.publicKey })
-          .rpc({ commitment: "confirmed" })
+            .postMintSignatures(mintPayload.hashAsBytes(), mintSigs, [new BN(0), new BN(2)])
+            .accounts({ config: configPDA, payload: mintPayloadPDA, payer: payer.publicKey })
+            .rpc({ commitment: "confirmed" })
         );
 
         const payload = await program.account.mintPayload.fetch(mintPayloadPDA);
@@ -1707,13 +1707,60 @@ describe("LBTC", () => {
 
       it("mintFromPayload: rejects when recipient does not match address in payload", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
+          withBlockhashRetry(() =>
+            program.methods
+              .mintFromPayload(mintPayload.hashAsBytes())
+              .accounts({
+                config: configPDA,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                recipient: minterTA,
+                mint: mint,
+                mintAuthority: tokenAuth,
+                tokenAuthority: tokenAuth,
+                payload: mintPayloadPDA,
+                bascule: null,
+                basculeData: null,
+                deposit: null,
+                systemProgram: null
+              })
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("Mismatch between mint payload and passed account");
+      });
+
+      it("mintFromPayload: rejects when mint authority is wrong", async () => {
+        await expect(
+          withBlockhashRetry(() =>
+            program.methods
+              .mintFromPayload(mintPayload.hashAsBytes())
+              .accounts({
+                config: configPDA,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                recipient: mintPayload.recipientPubKey(),
+                mint: mint,
+                mintAuthority: payer.publicKey,
+                tokenAuthority: tokenAuth,
+                payload: mintPayloadPDA,
+                bascule: null,
+                basculeData: null,
+                deposit: null,
+                systemProgram: null
+              })
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("owner does not match");
+      });
+
+      it("mintFromPayload: successful", async () => {
+        const balanceBefore = await spl.getAccount(provider.connection, mintPayload.recipientPubKey());
+
+        await withBlockhashRetry(() =>
+          program.methods
             .mintFromPayload(mintPayload.hashAsBytes())
             .accounts({
               config: configPDA,
               tokenProgram: spl.TOKEN_PROGRAM_ID,
-              recipient: minterTA,
+              recipient: mintPayload.recipientPubKey(),
               mint: mint,
               mintAuthority: tokenAuth,
               tokenAuthority: tokenAuth,
@@ -1724,53 +1771,6 @@ describe("LBTC", () => {
               systemProgram: null
             })
             .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("Mismatch between mint payload and passed account");
-      });
-
-      it("mintFromPayload: rejects when mint authority is wrong", async () => {
-        await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .mintFromPayload(mintPayload.hashAsBytes())
-            .accounts({
-              config: configPDA,
-              tokenProgram: spl.TOKEN_PROGRAM_ID,
-              recipient: mintPayload.recipientPubKey(),
-              mint: mint,
-              mintAuthority: payer.publicKey,
-              tokenAuthority: tokenAuth,
-              payload: mintPayloadPDA,
-              bascule: null,
-              basculeData: null,
-              deposit: null,
-              systemProgram: null
-            })
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("owner does not match");
-      });
-
-      it("mintFromPayload: successful", async () => {
-        const balanceBefore = await spl.getAccount(provider.connection, mintPayload.recipientPubKey());
-
-        await withBlockhashRetry(() =>
-          program.methods
-          .mintFromPayload(mintPayload.hashAsBytes())
-          .accounts({
-            config: configPDA,
-            tokenProgram: spl.TOKEN_PROGRAM_ID,
-            recipient: mintPayload.recipientPubKey(),
-            mint: mint,
-            mintAuthority: tokenAuth,
-            tokenAuthority: tokenAuth,
-            payload: mintPayloadPDA,
-            bascule: null,
-            basculeData: null,
-            deposit: null,
-            systemProgram: null
-          })
-          .rpc({ commitment: "confirmed" })
         );
 
         const payload = await program.account.mintPayload.fetch(mintPayloadPDA);
@@ -1791,33 +1791,33 @@ describe("LBTC", () => {
 
       it("mintFromPayload: rejects when already minted", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .mintFromPayload(mintPayload.hashAsBytes())
-            .accounts({
-              config: configPDA,
-              tokenProgram: spl.TOKEN_PROGRAM_ID,
-              recipient: mintPayload.recipientPubKey(),
-              mint: mint,
-              mintAuthority: tokenAuth,
-              tokenAuthority: tokenAuth,
-              payload: mintPayloadPDA,
-              bascule: null,
-              basculeData: null,
-              deposit: null,
-              systemProgram: null
-            })
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("Mint payload already used");
+          withBlockhashRetry(() =>
+            program.methods
+              .mintFromPayload(mintPayload.hashAsBytes())
+              .accounts({
+                config: configPDA,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                recipient: mintPayload.recipientPubKey(),
+                mint: mint,
+                mintAuthority: tokenAuth,
+                tokenAuthority: tokenAuth,
+                payload: mintPayloadPDA,
+                bascule: null,
+                basculeData: null,
+                deposit: null,
+                systemProgram: null
+              })
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("Mint payload already used");
       });
 
       it("postMintSignatures: after mint does not change the status", async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .postMintSignatures(mintPayload.hashAsBytes(), mintSigs, [new BN(0), new BN(2)])
-          .accounts({ config: configPDA, payload: mintPayloadPDA, payer: payer.publicKey })
-          .rpc({ commitment: "confirmed" })
+            .postMintSignatures(mintPayload.hashAsBytes(), mintSigs, [new BN(0), new BN(2)])
+            .accounts({ config: configPDA, payload: mintPayloadPDA, payer: payer.publicKey })
+            .rpc({ commitment: "confirmed" })
         );
 
         const payload = await program.account.mintPayload.fetch(mintPayloadPDA);
@@ -1833,202 +1833,202 @@ describe("LBTC", () => {
       before(async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .createMintPayload(mintPayload2.hashAsBytes(), mintPayload2.bytes())
-          .accounts({
-            payer: payer.publicKey,
-            config: configPDA,
-            payload: mintPayloadPDA2
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
+            .createMintPayload(mintPayload2.hashAsBytes(), mintPayload2.bytes())
+            .accounts({
+              payer: payer.publicKey,
+              config: configPDA,
+              payload: mintPayloadPDA2
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
         );
 
         await withBlockhashRetry(() =>
           program.methods
-          .postMintSignatures(mintPayload2.hashAsBytes(), [mintSigs2[0]], [new BN(0)])
-          .accounts({ config: configPDA, payload: mintPayloadPDA2 })
-          .rpc({ commitment: "confirmed" })
+            .postMintSignatures(mintPayload2.hashAsBytes(), [mintSigs2[0]], [new BN(0)])
+            .accounts({ config: configPDA, payload: mintPayloadPDA2 })
+            .rpc({ commitment: "confirmed" })
         );
       });
 
       it("mintWithFee: rejects when not enough signatures", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .mintWithFee(mintPayload2.hashAsBytes(), feePermit.bytes(), feePermit.signature(recipient.secretKey))
-            .accounts({
-              payer: claimer.publicKey,
-              config: configPDA,
-              tokenProgram: spl.TOKEN_PROGRAM_ID,
-              recipientAuth: recipient.publicKey,
-              recipient: mintPayload2.recipientPubKey(),
-              mint: mint,
-              mintAuthority: tokenAuth,
-              tokenAuthority: tokenAuth,
-              treasury: treasury,
-              payload: mintPayloadPDA2,
-              bascule: null,
-              basculeData: null,
-              deposit: null,
-              systemProgram: null
-            })
-            .signers([claimer])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("Not enough valid signatures");
+          withBlockhashRetry(() =>
+            program.methods
+              .mintWithFee(mintPayload2.hashAsBytes(), feePermit.bytes(), feePermit.signature(recipient.secretKey))
+              .accounts({
+                payer: claimer.publicKey,
+                config: configPDA,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                recipientAuth: recipient.publicKey,
+                recipient: mintPayload2.recipientPubKey(),
+                mint: mint,
+                mintAuthority: tokenAuth,
+                tokenAuthority: tokenAuth,
+                treasury: treasury,
+                payload: mintPayloadPDA2,
+                bascule: null,
+                basculeData: null,
+                deposit: null,
+                systemProgram: null
+              })
+              .signers([claimer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("Not enough valid signatures");
       });
 
       it("mintWithFee: rejects when called by not a claimer", async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .postMintSignatures(mintPayload2.hashAsBytes(), mintSigs2, [new BN(0), new BN(2)])
-          .accounts({ config: configPDA, payload: mintPayloadPDA2 })
-          .rpc({ commitment: "confirmed" })
+            .postMintSignatures(mintPayload2.hashAsBytes(), mintSigs2, [new BN(0), new BN(2)])
+            .accounts({ config: configPDA, payload: mintPayloadPDA2 })
+            .rpc({ commitment: "confirmed" })
         );
 
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .mintWithFee(mintPayload2.hashAsBytes(), feePermit.bytes(), feePermit.signature(recipient.secretKey))
-            .accounts({
-              payer: payer.publicKey,
-              config: configPDA,
-              tokenProgram: spl.TOKEN_PROGRAM_ID,
-              recipientAuth: recipient.publicKey,
-              recipient: mintPayload2.recipientPubKey(),
-              mint: mint,
-              mintAuthority: tokenAuth,
-              tokenAuthority: tokenAuth,
-              treasury: treasury,
-              payload: mintPayloadPDA2,
-              bascule: null,
-              basculeData: null,
-              deposit: null,
-              systemProgram: null
-            })
-            .signers([payer])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("Unauthorized function call");
+          withBlockhashRetry(() =>
+            program.methods
+              .mintWithFee(mintPayload2.hashAsBytes(), feePermit.bytes(), feePermit.signature(recipient.secretKey))
+              .accounts({
+                payer: payer.publicKey,
+                config: configPDA,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                recipientAuth: recipient.publicKey,
+                recipient: mintPayload2.recipientPubKey(),
+                mint: mint,
+                mintAuthority: tokenAuth,
+                tokenAuthority: tokenAuth,
+                treasury: treasury,
+                payload: mintPayloadPDA2,
+                bascule: null,
+                basculeData: null,
+                deposit: null,
+                systemProgram: null
+              })
+              .signers([payer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("Unauthorized function call");
       });
 
       it("mintWithFee: rejects when treasury is invalid", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .mintWithFee(mintPayload2.hashAsBytes(), feePermit.bytes(), feePermit.signature(recipient.secretKey))
-            .accounts({
-              payer: claimer.publicKey,
-              config: configPDA,
-              tokenProgram: spl.TOKEN_PROGRAM_ID,
-              recipientAuth: recipient.publicKey,
-              recipient: mintPayload2.recipientPubKey(),
-              mint: mint,
-              mintAuthority: tokenAuth,
-              tokenAuthority: tokenAuth,
-              treasury: payer.publicKey,
-              payload: mintPayloadPDA2,
-              bascule: null,
-              basculeData: null,
-              deposit: null,
-              systemProgram: null
-            })
-            .signers([claimer])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("The given account is owned by a different program than expected");
+          withBlockhashRetry(() =>
+            program.methods
+              .mintWithFee(mintPayload2.hashAsBytes(), feePermit.bytes(), feePermit.signature(recipient.secretKey))
+              .accounts({
+                payer: claimer.publicKey,
+                config: configPDA,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                recipientAuth: recipient.publicKey,
+                recipient: mintPayload2.recipientPubKey(),
+                mint: mint,
+                mintAuthority: tokenAuth,
+                tokenAuthority: tokenAuth,
+                treasury: payer.publicKey,
+                payload: mintPayloadPDA2,
+                bascule: null,
+                basculeData: null,
+                deposit: null,
+                systemProgram: null
+              })
+              .signers([claimer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("The given account is owned by a different program than expected");
       });
 
       it("mintWithFee: rejects when recipient does not match address in payload", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .mintWithFee(mintPayload2.hashAsBytes(), feePermit.bytes(), feePermit.signature(recipient.secretKey))
-            .accounts({
-              payer: claimer.publicKey,
-              config: configPDA,
-              tokenProgram: spl.TOKEN_PROGRAM_ID,
-              recipientAuth: user.publicKey,
-              recipient: userTA,
-              mint: mint,
-              mintAuthority: tokenAuth,
-              tokenAuthority: tokenAuth,
-              treasury: treasury,
-              payload: mintPayloadPDA2,
-              bascule: null,
-              basculeData: null,
-              deposit: null,
-              systemProgram: null
-            })
-            .signers([claimer])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("Mismatch between mint payload and passed account");
+          withBlockhashRetry(() =>
+            program.methods
+              .mintWithFee(mintPayload2.hashAsBytes(), feePermit.bytes(), feePermit.signature(recipient.secretKey))
+              .accounts({
+                payer: claimer.publicKey,
+                config: configPDA,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                recipientAuth: user.publicKey,
+                recipient: userTA,
+                mint: mint,
+                mintAuthority: tokenAuth,
+                tokenAuthority: tokenAuth,
+                treasury: treasury,
+                payload: mintPayloadPDA2,
+                bascule: null,
+                basculeData: null,
+                deposit: null,
+                systemProgram: null
+              })
+              .signers([claimer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("Mismatch between mint payload and passed account");
       });
 
       it("mintWithFee: rejects when mint authority is wrong", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .mintWithFee(mintPayload2.hashAsBytes(), feePermit.bytes(), feePermit.signature(recipient.secretKey))
-            .accounts({
-              payer: claimer.publicKey,
-              config: configPDA,
-              tokenProgram: spl.TOKEN_PROGRAM_ID,
-              recipientAuth: recipient.publicKey,
-              recipient: mintPayload2.recipientPubKey(),
-              mint: mint,
-              mintAuthority: recipient.publicKey,
-              tokenAuthority: tokenAuth,
-              treasury: treasury,
-              payload: mintPayloadPDA2,
-              bascule: null,
-              basculeData: null,
-              deposit: null,
-              systemProgram: null
-            })
-            .signers([claimer])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("owner does not match");
+          withBlockhashRetry(() =>
+            program.methods
+              .mintWithFee(mintPayload2.hashAsBytes(), feePermit.bytes(), feePermit.signature(recipient.secretKey))
+              .accounts({
+                payer: claimer.publicKey,
+                config: configPDA,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                recipientAuth: recipient.publicKey,
+                recipient: mintPayload2.recipientPubKey(),
+                mint: mint,
+                mintAuthority: recipient.publicKey,
+                tokenAuthority: tokenAuth,
+                treasury: treasury,
+                payload: mintPayloadPDA2,
+                bascule: null,
+                basculeData: null,
+                deposit: null,
+                systemProgram: null
+              })
+              .signers([claimer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("owner does not match");
       });
 
       it("mintWithFee: rejects when amount < fee", async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .setMintFee(new BN(100_000))
-          .accounts({ payer: operator.publicKey, config: configPDA })
-          .signers([operator])
-          .rpc({ commitment: "confirmed" })
+            .setMintFee(new BN(100_000))
+            .accounts({ payer: operator.publicKey, config: configPDA })
+            .signers([operator])
+            .rpc({ commitment: "confirmed" })
         );
 
         const feePermit = new FeePermit(program.programId.toBuffer().toString("hex"), 3);
         feePermit.maxFees = "0000000000000000000000000000000000000000000000000000000000989680";
 
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .mintWithFee(mintPayload2.hashAsBytes(), feePermit.bytes(), feePermit.signature(recipient.secretKey))
-            .accounts({
-              payer: claimer.publicKey,
-              config: configPDA,
-              tokenProgram: spl.TOKEN_PROGRAM_ID,
-              recipientAuth: recipient.publicKey,
-              recipient: mintPayload2.recipientPubKey(),
-              mint: mint,
-              mintAuthority: tokenAuth,
-              tokenAuthority: tokenAuth,
-              treasury: treasury,
-              payload: mintPayloadPDA2,
-              bascule: null,
-              basculeData: null,
-              deposit: null,
-              systemProgram: null
-            })
-            .signers([claimer])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("Fee is greater than or equal to amount");
+          withBlockhashRetry(() =>
+            program.methods
+              .mintWithFee(mintPayload2.hashAsBytes(), feePermit.bytes(), feePermit.signature(recipient.secretKey))
+              .accounts({
+                payer: claimer.publicKey,
+                config: configPDA,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                recipientAuth: recipient.publicKey,
+                recipient: mintPayload2.recipientPubKey(),
+                mint: mint,
+                mintAuthority: tokenAuth,
+                tokenAuthority: tokenAuth,
+                treasury: treasury,
+                payload: mintPayloadPDA2,
+                bascule: null,
+                basculeData: null,
+                deposit: null,
+                systemProgram: null
+              })
+              .signers([claimer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("Fee is greater than or equal to amount");
       });
 
       const invalid_permits = [
@@ -2087,39 +2087,39 @@ describe("LBTC", () => {
           const [permit, signature] = arg.modifier(feePermit);
 
           await expect(
-              withBlockhashRetry(() =>
-                program.methods
-              .mintWithFee(mintPayload2.hashAsBytes(), permit, signature)
-              .accounts({
-                payer: claimer.publicKey,
-                config: configPDA,
-                tokenProgram: spl.TOKEN_PROGRAM_ID,
-                recipientAuth: recipient.publicKey,
-                recipient: mintPayload2.recipientPubKey(),
-                mint: mint,
-                mintAuthority: tokenAuth,
-                tokenAuthority: tokenAuth,
-                treasury: treasury,
-                payload: mintPayloadPDA2,
-                bascule: null,
-                basculeData: null,
-                deposit: null,
-                systemProgram: null
-              })
-              .signers([claimer])
-              .rpc({ commitment: "confirmed" })
-              )
-            ).to.be.rejectedWith(arg.error);
+            withBlockhashRetry(() =>
+              program.methods
+                .mintWithFee(mintPayload2.hashAsBytes(), permit, signature)
+                .accounts({
+                  payer: claimer.publicKey,
+                  config: configPDA,
+                  tokenProgram: spl.TOKEN_PROGRAM_ID,
+                  recipientAuth: recipient.publicKey,
+                  recipient: mintPayload2.recipientPubKey(),
+                  mint: mint,
+                  mintAuthority: tokenAuth,
+                  tokenAuthority: tokenAuth,
+                  treasury: treasury,
+                  payload: mintPayloadPDA2,
+                  bascule: null,
+                  basculeData: null,
+                  deposit: null,
+                  systemProgram: null
+                })
+                .signers([claimer])
+                .rpc({ commitment: "confirmed" })
+            )
+          ).to.be.rejectedWith(arg.error);
         });
       });
 
       it("mintWithFee: successful", async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .setMintFee(new BN(10))
-          .accounts({ payer: operator.publicKey, config: configPDA })
-          .signers([operator])
-          .rpc({ commitment: "confirmed" })
+            .setMintFee(new BN(10))
+            .accounts({ payer: operator.publicKey, config: configPDA })
+            .signers([operator])
+            .rpc({ commitment: "confirmed" })
         );
 
         const recipientBalanceBefore = await spl.getAccount(provider.connection, mintPayload2.recipientPubKey());
@@ -2127,25 +2127,25 @@ describe("LBTC", () => {
 
         await withBlockhashRetry(() =>
           program.methods
-          .mintWithFee(mintPayload2.hashAsBytes(), feePermit.bytes(), feePermit.signature(recipient.secretKey))
-          .accounts({
-            payer: claimer.publicKey,
-            config: configPDA,
-            tokenProgram: spl.TOKEN_PROGRAM_ID,
-            recipientAuth: recipient.publicKey,
-            recipient: mintPayload2.recipientPubKey(),
-            mint: mint,
-            mintAuthority: tokenAuth,
-            tokenAuthority: tokenAuth,
-            treasury: treasury,
-            payload: mintPayloadPDA2,
-            bascule: null,
-            basculeData: null,
-            deposit: null,
-            systemProgram: null
-          })
-          .signers([claimer])
-          .rpc({ commitment: "confirmed" })
+            .mintWithFee(mintPayload2.hashAsBytes(), feePermit.bytes(), feePermit.signature(recipient.secretKey))
+            .accounts({
+              payer: claimer.publicKey,
+              config: configPDA,
+              tokenProgram: spl.TOKEN_PROGRAM_ID,
+              recipientAuth: recipient.publicKey,
+              recipient: mintPayload2.recipientPubKey(),
+              mint: mint,
+              mintAuthority: tokenAuth,
+              tokenAuthority: tokenAuth,
+              treasury: treasury,
+              payload: mintPayloadPDA2,
+              bascule: null,
+              basculeData: null,
+              deposit: null,
+              systemProgram: null
+            })
+            .signers([claimer])
+            .rpc({ commitment: "confirmed" })
         );
 
         const recipientBalanceAfter = await spl.getAccount(provider.connection, mintPayload2.recipientPubKey());
@@ -2170,29 +2170,29 @@ describe("LBTC", () => {
 
       it("mintWithFee: rejects when already minted", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .mintWithFee(mintPayload2.hashAsBytes(), feePermit.bytes(), feePermit.signature(recipient.secretKey))
-            .accounts({
-              payer: claimer.publicKey,
-              config: configPDA,
-              tokenProgram: spl.TOKEN_PROGRAM_ID,
-              recipientAuth: recipient.publicKey,
-              recipient: mintPayload2.recipientPubKey(),
-              mint: mint,
-              mintAuthority: tokenAuth,
-              tokenAuthority: tokenAuth,
-              treasury: treasury,
-              payload: mintPayloadPDA2,
-              bascule: null,
-              basculeData: null,
-              deposit: null,
-              systemProgram: null
-            })
-            .signers([claimer])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("Mint payload already used");
+          withBlockhashRetry(() =>
+            program.methods
+              .mintWithFee(mintPayload2.hashAsBytes(), feePermit.bytes(), feePermit.signature(recipient.secretKey))
+              .accounts({
+                payer: claimer.publicKey,
+                config: configPDA,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                recipientAuth: recipient.publicKey,
+                recipient: mintPayload2.recipientPubKey(),
+                mint: mint,
+                mintAuthority: tokenAuth,
+                tokenAuthority: tokenAuth,
+                treasury: treasury,
+                payload: mintPayloadPDA2,
+                bascule: null,
+                basculeData: null,
+                deposit: null,
+                systemProgram: null
+              })
+              .signers([claimer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("Mint payload already used");
       });
     });
 
@@ -2201,10 +2201,10 @@ describe("LBTC", () => {
       before(async () => {
         const tx2 = await withBlockhashRetry(() =>
           program.methods
-          .pause()
-          .accounts({ payer: pauser.publicKey, config: configPDA })
-          .signers([pauser])
-          .rpc({ commitment: "confirmed" })
+            .pause()
+            .accounts({ payer: pauser.publicKey, config: configPDA })
+            .signers([pauser])
+            .rpc({ commitment: "confirmed" })
         );
 
         const cfg = await program.account.config.fetch(configPDA);
@@ -2214,10 +2214,10 @@ describe("LBTC", () => {
       after(async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .unpause()
-          .accounts({ payer: pauser.publicKey, config: configPDA })
-          .signers([pauser])
-          .rpc({ commitment: "confirmed" })
+            .unpause()
+            .accounts({ payer: pauser.publicKey, config: configPDA })
+            .signers([pauser])
+            .rpc({ commitment: "confirmed" })
         );
 
         const cfg = await program.account.config.fetch(configPDA);
@@ -2226,82 +2226,82 @@ describe("LBTC", () => {
 
       it("postMintSignatures: rejects when paused", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .postMintSignatures(mintPayload2.hashAsBytes(), [mintSigs[0]], [new BN(0)])
-            .accounts({ config: configPDA, payload: mintPayloadPDA2 })
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("LBTC contract is paused");
+          withBlockhashRetry(() =>
+            program.methods
+              .postMintSignatures(mintPayload2.hashAsBytes(), [mintSigs[0]], [new BN(0)])
+              .accounts({ config: configPDA, payload: mintPayloadPDA2 })
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("LBTC contract is paused");
       });
 
       it("mintFromPayload: rejects when paused", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .mintFromPayload(mintPayload2.hashAsBytes())
-            .accounts({
-              config: configPDA,
-              tokenProgram: spl.TOKEN_PROGRAM_ID,
-              recipient: mintPayload2.recipientPubKey(),
-              mint: mint,
-              mintAuthority: tokenAuth,
-              tokenAuthority: tokenAuth,
-              payload: mintPayloadPDA2,
-              bascule: null,
-              basculeData: null,
-              deposit: null,
-              systemProgram: null
-            })
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("LBTC contract is paused");
+          withBlockhashRetry(() =>
+            program.methods
+              .mintFromPayload(mintPayload2.hashAsBytes())
+              .accounts({
+                config: configPDA,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                recipient: mintPayload2.recipientPubKey(),
+                mint: mint,
+                mintAuthority: tokenAuth,
+                tokenAuthority: tokenAuth,
+                payload: mintPayloadPDA2,
+                bascule: null,
+                basculeData: null,
+                deposit: null,
+                systemProgram: null
+              })
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("LBTC contract is paused");
       });
 
       it("mintWithFee: rejects when paused", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .mintWithFee(mintPayload2.hashAsBytes(), feePermit.bytes(), feePermit.signature(recipient.secretKey))
-            .accounts({
-              payer: claimer.publicKey,
-              config: configPDA,
-              tokenProgram: spl.TOKEN_PROGRAM_ID,
-              recipientAuth: recipient.publicKey,
-              recipient: mintPayload2.recipientPubKey(),
-              mint: mint,
-              mintAuthority: tokenAuth,
-              tokenAuthority: tokenAuth,
-              treasury: treasury,
-              payload: mintPayloadPDA2,
-              bascule: null,
-              basculeData: null,
-              deposit: null,
-              systemProgram: null
-            })
-            .signers([claimer])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("LBTC contract is paused");
+          withBlockhashRetry(() =>
+            program.methods
+              .mintWithFee(mintPayload2.hashAsBytes(), feePermit.bytes(), feePermit.signature(recipient.secretKey))
+              .accounts({
+                payer: claimer.publicKey,
+                config: configPDA,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                recipientAuth: recipient.publicKey,
+                recipient: mintPayload2.recipientPubKey(),
+                mint: mint,
+                mintAuthority: tokenAuth,
+                tokenAuthority: tokenAuth,
+                treasury: treasury,
+                payload: mintPayloadPDA2,
+                bascule: null,
+                basculeData: null,
+                deposit: null,
+                systemProgram: null
+              })
+              .signers([claimer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("LBTC contract is paused");
       });
 
       it("redeem: rejects when paused", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .redeem(Buffer.from(scriptPubkey), new BN(1000))
-            .accounts({
-              payer: user.publicKey,
-              holder: userTA,
-              config: configPDA,
-              tokenProgram: spl.TOKEN_PROGRAM_ID,
-              mint: mint,
-              treasury: treasury
-            })
-            .signers([user])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("LBTC contract is paused");
+          withBlockhashRetry(() =>
+            program.methods
+              .redeem(Buffer.from(scriptPubkey), new BN(1000))
+              .accounts({
+                payer: user.publicKey,
+                holder: userTA,
+                config: configPDA,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                mint: mint,
+                treasury: treasury
+              })
+              .signers([user])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("LBTC contract is paused");
       });
     });
 
@@ -2309,131 +2309,131 @@ describe("LBTC", () => {
       it("redeem: rejects when withdrawals are disabled", async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .disableWithdrawals()
-          .accounts({ payer: admin.publicKey, config: configPDA })
-          .signers([admin])
-          .rpc({ commitment: "confirmed" })
+            .disableWithdrawals()
+            .accounts({ payer: admin.publicKey, config: configPDA })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
         );
 
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .redeem(Buffer.from(scriptPubkey), new BN(1000))
-            .accounts({
-              payer: user.publicKey,
-              holder: userTA,
-              config: configPDA,
-              tokenProgram: spl.TOKEN_PROGRAM_ID,
-              mint: mint,
-              treasury: treasury
-            })
-            .signers([user])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("Withdrawals are disabled");
+          withBlockhashRetry(() =>
+            program.methods
+              .redeem(Buffer.from(scriptPubkey), new BN(1000))
+              .accounts({
+                payer: user.publicKey,
+                holder: userTA,
+                config: configPDA,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                mint: mint,
+                treasury: treasury
+              })
+              .signers([user])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("Withdrawals are disabled");
 
         await withBlockhashRetry(() =>
           program.methods
-          .enableWithdrawals()
-          .accounts({ payer: admin.publicKey, config: configPDA })
-          .signers([admin])
-          .rpc({ commitment: "confirmed" })
+            .enableWithdrawals()
+            .accounts({ payer: admin.publicKey, config: configPDA })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
         );
       });
 
       it("redeem: rejects when insufficient funds", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .redeem(Buffer.from(scriptPubkey), new BN(2000))
-            .accounts({
-              payer: user.publicKey,
-              holder: userTA,
-              config: configPDA,
-              tokenProgram: spl.TOKEN_PROGRAM_ID,
-              mint: mint,
-              treasury: treasury
-            })
-            .signers([user])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("insufficient funds");
+          withBlockhashRetry(() =>
+            program.methods
+              .redeem(Buffer.from(scriptPubkey), new BN(2000))
+              .accounts({
+                payer: user.publicKey,
+                holder: userTA,
+                config: configPDA,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                mint: mint,
+                treasury: treasury
+              })
+              .signers([user])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("insufficient funds");
       });
 
       it("redeem: rejects when amount < burn fee", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .redeem(Buffer.from(scriptPubkey), new BN(10))
-            .accounts({
-              payer: user.publicKey,
-              holder: userTA,
-              config: configPDA,
-              tokenProgram: spl.TOKEN_PROGRAM_ID,
-              mint: mint,
-              treasury: treasury
-            })
-            .signers([user])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("Fee is greater than or equal to amount");
+          withBlockhashRetry(() =>
+            program.methods
+              .redeem(Buffer.from(scriptPubkey), new BN(10))
+              .accounts({
+                payer: user.publicKey,
+                holder: userTA,
+                config: configPDA,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                mint: mint,
+                treasury: treasury
+              })
+              .signers([user])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("Fee is greater than or equal to amount");
       });
 
       it("redeem: rejects when amount < dust limit", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .redeem(Buffer.from(scriptPubkey), new BN(304))
-            .accounts({
-              payer: user.publicKey,
-              holder: userTA,
-              config: configPDA,
-              tokenProgram: spl.TOKEN_PROGRAM_ID,
-              mint: mint,
-              treasury: treasury
-            })
-            .signers([user])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("Redeemed amount is below the BTC dust limit");
+          withBlockhashRetry(() =>
+            program.methods
+              .redeem(Buffer.from(scriptPubkey), new BN(304))
+              .accounts({
+                payer: user.publicKey,
+                holder: userTA,
+                config: configPDA,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                mint: mint,
+                treasury: treasury
+              })
+              .signers([user])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("Redeemed amount is below the BTC dust limit");
       });
 
       it("redeem: rejects when script pubkey is invalid", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .redeem(Buffer.from([0, 1, 2]), new BN(1000))
-            .accounts({
-              payer: user.publicKey,
-              holder: userTA,
-              config: configPDA,
-              tokenProgram: spl.TOKEN_PROGRAM_ID,
-              mint: mint,
-              treasury: treasury
-            })
-            .signers([user])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("Script pubkey is unsupported");
+          withBlockhashRetry(() =>
+            program.methods
+              .redeem(Buffer.from([0, 1, 2]), new BN(1000))
+              .accounts({
+                payer: user.publicKey,
+                holder: userTA,
+                config: configPDA,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                mint: mint,
+                treasury: treasury
+              })
+              .signers([user])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("Script pubkey is unsupported");
       });
 
       it("redeem: rejects when treasury is invalid", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .redeem(Buffer.from(scriptPubkey), new BN(1000))
-            .accounts({
-              payer: user.publicKey,
-              holder: userTA,
-              config: configPDA,
-              tokenProgram: spl.TOKEN_PROGRAM_ID,
-              mint: mint,
-              treasury: userTA
-            })
-            .signers([user])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("An address constraint was violated");
+          withBlockhashRetry(() =>
+            program.methods
+              .redeem(Buffer.from(scriptPubkey), new BN(1000))
+              .accounts({
+                payer: user.publicKey,
+                holder: userTA,
+                config: configPDA,
+                tokenProgram: spl.TOKEN_PROGRAM_ID,
+                mint: mint,
+                treasury: userTA
+              })
+              .signers([user])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("An address constraint was violated");
       });
 
       it("redeem: successful", async () => {
@@ -2442,17 +2442,17 @@ describe("LBTC", () => {
         const treasuryBalanceBefore = await spl.getAccount(provider.connection, treasury);
         await withBlockhashRetry(() =>
           program.methods
-          .redeem(Buffer.from(scriptPubkey), amount)
-          .accounts({
-            payer: recipient.publicKey,
-            holder: recipientTA,
-            config: configPDA,
-            tokenProgram: spl.TOKEN_PROGRAM_ID,
-            mint: mint,
-            treasury: treasury
-          })
-          .signers([recipient])
-          .rpc({ commitment: "confirmed" })
+            .redeem(Buffer.from(scriptPubkey), amount)
+            .accounts({
+              payer: recipient.publicKey,
+              holder: recipientTA,
+              config: configPDA,
+              tokenProgram: spl.TOKEN_PROGRAM_ID,
+              mint: mint,
+              treasury: treasury
+            })
+            .signers([recipient])
+            .rpc({ commitment: "confirmed" })
         );
 
         const userBalanceAfter = await spl.getAccount(provider.connection, recipientTA);

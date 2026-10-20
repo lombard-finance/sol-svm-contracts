@@ -24,7 +24,10 @@ if (!process.env.PROGRAM_ID) {
   process.exit(1);
 }
 const programId = new PublicKey(process.env.PROGRAM_ID);
-const program = new anchor.Program(require("../../target/idl/asset_router.json"), provider) as anchor.Program<AssetRouter>;
+const program = new anchor.Program(
+  require("../../target/idl/asset_router.json"),
+  provider
+) as anchor.Program<AssetRouter>;
 
 if (!program.programId.equals(programId)) {
   console.error("the program id in the idl does not match the program id passed as env variable");
@@ -34,10 +37,7 @@ const bridgeIdl = require("../../target/idl/bridge.json");
 const bridgeProgramId = process.env.BRIDGE_PROGRAM_ID
   ? new PublicKey(process.env.BRIDGE_PROGRAM_ID)
   : new PublicKey(bridgeIdl.address);
-const mailboxProgram = new anchor.Program(
-  require("../../target/idl/bridge.json"),
-  provider,
-) as anchor.Program<Bridge>;
+const mailboxProgram = new anchor.Program(require("../../target/idl/bridge.json"), provider) as anchor.Program<Bridge>;
 if (!mailboxProgram.programId.equals(bridgeProgramId)) {
   console.error("the bridge program id in the idl does not match the program id passed as env variable");
   process.exit(1);
@@ -51,11 +51,9 @@ if (!mailboxProgram.programId.equals(bridgeProgramId)) {
     console.log(`Asset Router config PDA: ${configPDA.toBase58()}`);
 
     const config = await program.account.config.fetch(configPDA);
-    console.log(`config contents: ${JSON.stringify(config)}`)
-    
-    const assetRouterConfig = await program.account.config.fetch(
-        getAssetRouterConfigPDA(programId),
-      );
+    console.log(`config contents: ${JSON.stringify(config)}`);
+
+    const assetRouterConfig = await program.account.config.fetch(getAssetRouterConfigPDA(programId));
     const mint = assetRouterConfig.nativeMint as PublicKey;
 
     const mintAccountInfo = await provider.connection.getAccountInfo(mint);
@@ -77,8 +75,8 @@ if (!mailboxProgram.programId.equals(bridgeProgramId)) {
   } catch (err) {
     console.error("Error getting configuration data:", err);
   }
-  const arTokenAuthority = getTokenAuthority(programId)
-  const bTokenAuthority = getTokenAuthority(bridgeProgramId)
+  const arTokenAuthority = getTokenAuthority(programId);
+  const bTokenAuthority = getTokenAuthority(bridgeProgramId);
   console.log("Asset Router token authority:", arTokenAuthority.toBase58());
   console.log("Bridge token authority:", bTokenAuthority.toBase58());
 

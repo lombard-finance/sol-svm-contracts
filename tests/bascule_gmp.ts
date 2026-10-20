@@ -107,10 +107,7 @@ describe("Bascule GMP", () => {
     await fundWallet(pauser, 25);
     await fundWallet(other, 25);
 
-    [configPDA] = PublicKey.findProgramAddressSync(
-      [Buffer.from("bascule_gmp_config")],
-      program.programId
-    );
+    [configPDA] = PublicKey.findProgramAddressSync([Buffer.from("bascule_gmp_config")], program.programId);
 
     const keypairs = generateSecp256k1Keypairs(1);
     trustedSignerKeypair = keypairs[0];
@@ -120,27 +117,27 @@ describe("Bascule GMP", () => {
   describe("Initialize and admin", () => {
     it("initialize: fails when payer is not deployer", async () => {
       await expect(
-          withBlockhashRetry(() =>
-            program.methods
-          .initialize(admin.publicKey, new BN(1000), trustedSignerBytes)
-          .accounts({
-            deployer: admin.publicKey,
-          })
-          .signers([admin])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejected;
+        withBlockhashRetry(() =>
+          program.methods
+            .initialize(admin.publicKey, new BN(1000), trustedSignerBytes)
+            .accounts({
+              deployer: admin.publicKey
+            })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejected;
     });
 
     it("initialize: successful", async () => {
       await withBlockhashRetry(() =>
         program.methods
-        .initialize(admin.publicKey, new BN(1000), trustedSignerBytes)
-        .accounts({
-          deployer: provider.wallet.publicKey,
-        })
-        .signers([Keypair.fromSecretKey(provider.wallet.payer.secretKey)])
-        .rpc({ commitment: "confirmed" })
+          .initialize(admin.publicKey, new BN(1000), trustedSignerBytes)
+          .accounts({
+            deployer: provider.wallet.publicKey
+          })
+          .signers([Keypair.fromSecretKey(provider.wallet.payer.secretKey)])
+          .rpc({ commitment: "confirmed" })
       );
 
       const cfg = await program.account.config.fetch(configPDA);
@@ -152,31 +149,31 @@ describe("Bascule GMP", () => {
 
     it("transferOwnership: failure from unauthorized party", async () => {
       await expect(
-          withBlockhashRetry(() =>
-            program.methods
-          .transferOwnership(other.publicKey)
-          .accounts({ admin: other.publicKey })
-          .signers([other])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Unauthorized");
+        withBlockhashRetry(() =>
+          program.methods
+            .transferOwnership(other.publicKey)
+            .accounts({ admin: other.publicKey })
+            .signers([other])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Unauthorized");
     });
 
     it("transferOwnership and acceptOwnership: successful", async () => {
       await withBlockhashRetry(() =>
         program.methods
-        .transferOwnership(other.publicKey)
-        .accounts({ admin: admin.publicKey })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .transferOwnership(other.publicKey)
+          .accounts({ admin: admin.publicKey })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       await withBlockhashRetry(() =>
         program.methods
-        .acceptOwnership()
-        .accounts({ acceptAdmin: other.publicKey })
-        .signers([other])
-        .rpc({ commitment: "confirmed" })
+          .acceptOwnership()
+          .accounts({ acceptAdmin: other.publicKey })
+          .signers([other])
+          .rpc({ commitment: "confirmed" })
       );
 
       const cfg = await program.account.config.fetch(configPDA);
@@ -185,17 +182,17 @@ describe("Bascule GMP", () => {
       // transfer back for rest of tests
       await withBlockhashRetry(() =>
         program.methods
-        .transferOwnership(admin.publicKey)
-        .accounts({ admin: other.publicKey })
-        .signers([other])
-        .rpc({ commitment: "confirmed" })
+          .transferOwnership(admin.publicKey)
+          .accounts({ admin: other.publicKey })
+          .signers([other])
+          .rpc({ commitment: "confirmed" })
       );
       await withBlockhashRetry(() =>
         program.methods
-        .acceptOwnership()
-        .accounts({ acceptAdmin: admin.publicKey })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .acceptOwnership()
+          .accounts({ acceptAdmin: admin.publicKey })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
     });
   });
@@ -204,78 +201,78 @@ describe("Bascule GMP", () => {
     it("grantAccountRole: successful by admin (MintReporter, MintValidator, ValidationGuardian, Pauser)", async () => {
       await withBlockhashRetry(() =>
         program.methods
-        .grantAccountRole(reporter.publicKey, { mintReporter: {} })
-        .accounts({
-          admin: admin.publicKey,
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .grantAccountRole(reporter.publicKey, { mintReporter: {} })
+          .accounts({
+            admin: admin.publicKey
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       await withBlockhashRetry(() =>
         program.methods
-        .grantAccountRole(validator.publicKey, { mintValidator: {} })
-        .accounts({
-          admin: admin.publicKey,
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .grantAccountRole(validator.publicKey, { mintValidator: {} })
+          .accounts({
+            admin: admin.publicKey
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       await withBlockhashRetry(() =>
         program.methods
-        .grantAccountRole(guardian.publicKey, { validationGuardian: {} })
-        .accounts({
-          admin: admin.publicKey,
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .grantAccountRole(guardian.publicKey, { validationGuardian: {} })
+          .accounts({
+            admin: admin.publicKey
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       await withBlockhashRetry(() =>
         program.methods
-        .grantAccountRole(pauser.publicKey, { pauser: {} })
-        .accounts({
-          admin: admin.publicKey,
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .grantAccountRole(pauser.publicKey, { pauser: {} })
+          .accounts({
+            admin: admin.publicKey
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
     });
 
     it("grantAccountRole: rejects when called by not admin", async () => {
       await expect(
-          withBlockhashRetry(() =>
-            program.methods
-          .grantAccountRole(other.publicKey, { mintReporter: {} })
-          .accounts({
-            admin: other.publicKey,
-          })
-          .signers([other])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Unauthorized");
+        withBlockhashRetry(() =>
+          program.methods
+            .grantAccountRole(other.publicKey, { mintReporter: {} })
+            .accounts({
+              admin: other.publicKey
+            })
+            .signers([other])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Unauthorized");
     });
 
     it("revokeAccountRoles: successful by admin", async () => {
       await withBlockhashRetry(() =>
         program.methods
-        .grantAccountRole(other.publicKey, { mintReporter: {} })
-        .accounts({
-          admin: admin.publicKey,
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .grantAccountRole(other.publicKey, { mintReporter: {} })
+          .accounts({
+            admin: admin.publicKey
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       await withBlockhashRetry(() =>
         program.methods
-        .revokeAccountRoles(other.publicKey)
-        .accounts({
-          admin: admin.publicKey,
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .revokeAccountRoles(other.publicKey)
+          .accounts({
+            admin: admin.publicKey
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
     });
   });
@@ -321,20 +318,20 @@ describe("Bascule GMP", () => {
       );
 
       await expect(
-          withBlockhashRetry(() =>
-            program.methods
-          .reportMint(mintMessage, {
-            signature: wrongProof.signature,
-            recoveryId: wrongProof.recoveryId
-          })
-          .accountsPartial({
-            reporter: reporter.publicKey,
-            mintPayload: mintPayloadPDA,
-          })
-          .signers([reporter])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("InvalidProof");
+        withBlockhashRetry(() =>
+          program.methods
+            .reportMint(mintMessage, {
+              signature: wrongProof.signature,
+              recoveryId: wrongProof.recoveryId
+            })
+            .accountsPartial({
+              reporter: reporter.publicKey,
+              mintPayload: mintPayloadPDA
+            })
+            .signers([reporter])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("InvalidProof");
     });
 
     it("reportMint: rejects when chain id is invalid", async () => {
@@ -354,17 +351,17 @@ describe("Bascule GMP", () => {
       );
 
       await expect(
-          withBlockhashRetry(() =>
-            program.methods
-          .reportMint(invalidChainMintMessage, proof)
-          .accountsPartial({
-            reporter: reporter.publicKey,
-            mintPayload: mintPayloadPDA,
-          })
-          .signers([reporter])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("InvalidChainId");
+        withBlockhashRetry(() =>
+          program.methods
+            .reportMint(invalidChainMintMessage, proof)
+            .accountsPartial({
+              reporter: reporter.publicKey,
+              mintPayload: mintPayloadPDA
+            })
+            .signers([reporter])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("InvalidChainId");
     });
 
     it("reportMint: successful with valid proof", async () => {
@@ -375,13 +372,13 @@ describe("Bascule GMP", () => {
 
       await withBlockhashRetry(() =>
         program.methods
-        .reportMint(mintMessage, proof)
-        .accountsPartial({
-          reporter: reporter.publicKey,
-          mintPayload: mintPayloadPDA,
-        })
-        .signers([reporter])
-        .rpc({ commitment: "confirmed" })
+          .reportMint(mintMessage, proof)
+          .accountsPartial({
+            reporter: reporter.publicKey,
+            mintPayload: mintPayloadPDA
+          })
+          .signers([reporter])
+          .rpc({ commitment: "confirmed" })
       );
 
       const mintPayload = await program.account.mintPayload.fetch(mintPayloadPDA);
@@ -396,17 +393,17 @@ describe("Bascule GMP", () => {
       );
 
       await expect(
-          withBlockhashRetry(() =>
-            program.methods
-          .reportMint(mintMessage, proof)
-          .accountsPartial({
-            reporter: reporter.publicKey,
-            mintPayload: mintPayloadPDA,
-          })
-          .signers([reporter])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejected;
+        withBlockhashRetry(() =>
+          program.methods
+            .reportMint(mintMessage, proof)
+            .accountsPartial({
+              reporter: reporter.publicKey,
+              mintPayload: mintPayloadPDA
+            })
+            .signers([reporter])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejected;
     });
 
     it("validateMint: successful (Reported -> Minted, amount >= threshold)", async () => {
@@ -417,13 +414,13 @@ describe("Bascule GMP", () => {
 
       await withBlockhashRetry(() =>
         program.methods
-        .validateMint(mintMessage)
-        .accountsPartial({
-          validator: validator.publicKey,
-          mintPayload: mintPayloadPDA,
-        })
-        .signers([validator])
-        .rpc({ commitment: "confirmed" })
+          .validateMint(mintMessage)
+          .accountsPartial({
+            validator: validator.publicKey,
+            mintPayload: mintPayloadPDA
+          })
+          .signers([validator])
+          .rpc({ commitment: "confirmed" })
       );
 
       const mintPayload = await program.account.mintPayload.fetch(mintPayloadPDA);
@@ -437,17 +434,17 @@ describe("Bascule GMP", () => {
       );
 
       await expect(
-          withBlockhashRetry(() =>
-            program.methods
-          .validateMint(mintMessage)
-          .accountsPartial({
-            validator: validator.publicKey,
-            mintPayload: mintPayloadPDA,
-          })
-          .signers([validator])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("AlreadyMinted");
+        withBlockhashRetry(() =>
+          program.methods
+            .validateMint(mintMessage)
+            .accountsPartial({
+              validator: validator.publicKey,
+              mintPayload: mintPayloadPDA
+            })
+            .signers([validator])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("AlreadyMinted");
     });
 
     it("validateMint: direct Minted when amount < threshold", async () => {
@@ -468,13 +465,13 @@ describe("Bascule GMP", () => {
 
       await withBlockhashRetry(() =>
         program.methods
-        .validateMint(mintMessage2)
-        .accountsPartial({
-          validator: validator.publicKey,
-          mintPayload: mintPayloadPDA2,
-        })
-        .signers([validator])
-        .rpc({ commitment: "confirmed" })
+          .validateMint(mintMessage2)
+          .accountsPartial({
+            validator: validator.publicKey,
+            mintPayload: mintPayloadPDA2
+          })
+          .signers([validator])
+          .rpc({ commitment: "confirmed" })
       );
 
       const mintPayload = await program.account.mintPayload.fetch(mintPayloadPDA2);
@@ -494,57 +491,51 @@ describe("Bascule GMP", () => {
         recipient: Array.from(recipient),
         amount: new BN(amount3)
       };
-      const invalidChainMintMessageId = mintMessageId(
-        nonce3,
-        wrongChainId,
-        tokenAddress,
-        recipient,
-        amount3
-      );
+      const invalidChainMintMessageId = mintMessageId(nonce3, wrongChainId, tokenAddress, recipient, amount3);
       const [mintPayloadPDA] = PublicKey.findProgramAddressSync(
         [Buffer.from("mint_payload"), invalidChainMintMessageId],
         program.programId
       );
 
       await expect(
-          withBlockhashRetry(() =>
-            program.methods
-          .validateMint(invalidChainMintMessage)
-          .accountsPartial({
-            validator: validator.publicKey,
-            mintPayload: mintPayloadPDA,
-          })
-          .signers([validator])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("InvalidChainId");
+        withBlockhashRetry(() =>
+          program.methods
+            .validateMint(invalidChainMintMessage)
+            .accountsPartial({
+              validator: validator.publicKey,
+              mintPayload: mintPayloadPDA
+            })
+            .signers([validator])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("InvalidChainId");
     });
   });
 
   describe("Pause and unpause", () => {
     it("pause: rejects when called by not pauser", async () => {
       await expect(
-          withBlockhashRetry(() =>
-            program.methods
-          .pause()
-          .accounts({
-            pauser: other.publicKey,
-          })
-          .signers([other])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejected;
+        withBlockhashRetry(() =>
+          program.methods
+            .pause()
+            .accounts({
+              pauser: other.publicKey
+            })
+            .signers([other])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejected;
     });
 
     it("pause: successful by pauser", async () => {
       await withBlockhashRetry(() =>
         program.methods
-        .pause()
-        .accounts({
-          pauser: pauser.publicKey,
-        })
-        .signers([pauser])
-        .rpc({ commitment: "confirmed" })
+          .pause()
+          .accounts({
+            pauser: pauser.publicKey
+          })
+          .signers([pauser])
+          .rpc({ commitment: "confirmed" })
       );
 
       const cfg = await program.account.config.fetch(configPDA);
@@ -553,23 +544,19 @@ describe("Bascule GMP", () => {
 
     it("unpause: rejects when called by not admin", async () => {
       await expect(
-          withBlockhashRetry(() =>
-            program.methods
-          .unpause()
-          .accounts({ admin: pauser.publicKey })
-          .signers([pauser])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Unauthorized");
+        withBlockhashRetry(() =>
+          program.methods
+            .unpause()
+            .accounts({ admin: pauser.publicKey })
+            .signers([pauser])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Unauthorized");
     });
 
     it("unpause: successful by admin", async () => {
       await withBlockhashRetry(() =>
-        program.methods
-        .unpause()
-        .accounts({ admin: admin.publicKey })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+        program.methods.unpause().accounts({ admin: admin.publicKey }).signers([admin]).rpc({ commitment: "confirmed" })
       );
 
       const cfg = await program.account.config.fetch(configPDA);
@@ -580,27 +567,27 @@ describe("Bascule GMP", () => {
   describe("Update validate threshold", () => {
     it("updateValidateThreshold: rejects when called by not ValidationGuardian", async () => {
       await expect(
-          withBlockhashRetry(() =>
-            program.methods
-          .updateValidateThreshold(new BN(500))
-          .accounts({
-            guardian: reporter.publicKey,
-          })
-          .signers([reporter])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Unauthorized");
+        withBlockhashRetry(() =>
+          program.methods
+            .updateValidateThreshold(new BN(500))
+            .accounts({
+              guardian: reporter.publicKey
+            })
+            .signers([reporter])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Unauthorized");
     });
 
     it("updateValidateThreshold: successful by ValidationGuardian", async () => {
       await withBlockhashRetry(() =>
         program.methods
-        .updateValidateThreshold(new BN(2000))
-        .accounts({
-          guardian: guardian.publicKey,
-        })
-        .signers([guardian])
-        .rpc({ commitment: "confirmed" })
+          .updateValidateThreshold(new BN(2000))
+          .accounts({
+            guardian: guardian.publicKey
+          })
+          .signers([guardian])
+          .rpc({ commitment: "confirmed" })
       );
 
       const cfg = await program.account.config.fetch(configPDA);

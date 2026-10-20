@@ -21,7 +21,10 @@ if (!process.env.PROGRAM_ID) {
   process.exit(1);
 }
 const programId = new PublicKey(process.env.PROGRAM_ID);
-const program = new anchor.Program(require("../../target/idl/lombard_token_pool.json"), provider) as anchor.Program<LombardTokenPool>;
+const program = new anchor.Program(
+  require("../../target/idl/lombard_token_pool.json"),
+  provider
+) as anchor.Program<LombardTokenPool>;
 
 if (!program.programId.equals(programId)) {
   console.error("the program id in the idl does not match the program id passed as env variable");
@@ -36,24 +39,22 @@ const mint = new PublicKey(process.argv[3]);
 const alt = new PublicKey(process.argv[4]);
 
 const programData = PublicKey.findProgramAddressSync(
-        [program.programId.toBuffer()],
-        new PublicKey("BPFLoaderUpgradeab1e11111111111111111111111")
-      )[0];
+  [program.programId.toBuffer()],
+  new PublicKey("BPFLoaderUpgradeab1e11111111111111111111111")
+)[0];
 
 (async () => {
   try {
     // const configPDA = getConfigPDA(programId);
     const statePDA = getTokenPoolState(mint, programId);
 
-    const tx = await program.methods
-      .setAlt(alt)
-      .accounts({
-        authority: admin,
-        // config: configPDA,
-        mint: mint,
-        state: statePDA,
-        programData: programData
-      });
+    const tx = await program.methods.setAlt(alt).accounts({
+      authority: admin,
+      // config: configPDA,
+      mint: mint,
+      state: statePDA,
+      programData: programData
+    });
 
     if (populate) {
       console.log("Transaction bytes:", await getBase58EncodedTxBytes(await tx.instruction(), provider.connection));

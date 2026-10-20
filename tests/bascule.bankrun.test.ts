@@ -35,11 +35,11 @@ describe("bascule", () => {
   const callInit = async (wallet: anchor.Wallet) =>
     withBlockhashRetry(() =>
       program.methods
-      .initialize()
-      // bankrun can only deploy non-upgradeable programs, hence the program data is null
-      .accounts({ payer: wallet.publicKey, programData: null })
-      .signers([wallet.payer])
-      .rpc({ commitment: "confirmed" })
+        .initialize()
+        // bankrun can only deploy non-upgradeable programs, hence the program data is null
+        .accounts({ payer: wallet.publicKey, programData: null })
+        .signers([wallet.payer])
+        .rpc({ commitment: "confirmed" })
     );
 
   // Waits until the blockhash changes
@@ -129,17 +129,18 @@ describe("bascule", () => {
           .updateValidateThreshold(newThreshold)
           .accounts({ admin: ts.acc.other.publicKey })
           .signers([ts.acc.other.payer])
-          .rpc({ commitment: "confirmed" })),
+          .rpc({ commitment: "confirmed" })
+      ),
       ENotAdmin
     );
 
     // allowed by admin
     await withBlockhashRetry(() =>
       program.methods
-      .updateValidateThreshold(newThreshold)
-      .accounts({ admin: ts.acc.admin.publicKey })
-      .signers([ts.acc.admin.payer])
-      .rpc({ commitment: "confirmed" })
+        .updateValidateThreshold(newThreshold)
+        .accounts({ admin: ts.acc.admin.publicKey })
+        .signers([ts.acc.admin.payer])
+        .rpc({ commitment: "confirmed" })
     );
 
     // assert update worked
@@ -151,13 +152,17 @@ describe("bascule", () => {
     const pauser = ts.acc.pauser;
     await withBlockhashRetry(() =>
       program.methods
-      .grantPauser(pauser.publicKey)
-      .accounts({ admin: ts.acc.admin.publicKey })
-      .signers([ts.acc.admin.payer])
-      .rpc({ commitment: "confirmed" })
+        .grantPauser(pauser.publicKey)
+        .accounts({ admin: ts.acc.admin.publicKey })
+        .signers([ts.acc.admin.payer])
+        .rpc({ commitment: "confirmed" })
     );
     await withBlockhashRetry(() =>
-      program.methods.pause().accounts({ pauser: pauser.publicKey }).signers([pauser.payer]).rpc({ commitment: "confirmed" })
+      program.methods
+        .pause()
+        .accounts({ pauser: pauser.publicKey })
+        .signers([pauser.payer])
+        .rpc({ commitment: "confirmed" })
     );
 
     // not allowed even by admin while paused
@@ -165,7 +170,11 @@ describe("bascule", () => {
 
     // unpause and try again
     await withBlockhashRetry(() =>
-      program.methods.unpause().accounts({ pauser: pauser.publicKey }).signers([pauser.payer]).rpc({ commitment: "confirmed" })
+      program.methods
+        .unpause()
+        .accounts({ pauser: pauser.publicKey })
+        .signers([pauser.payer])
+        .rpc({ commitment: "confirmed" })
     );
 
     // allowed after unpausing paused
@@ -219,10 +228,10 @@ describe("bascule", () => {
     // grant pauser to 'ts.acc.pauser'
     await withBlockhashRetry(() =>
       program.methods
-      .grantPauser(ts.acc.pauser.publicKey)
-      .accounts({ admin: ts.acc.admin.publicKey })
-      .signers([ts.acc.admin.payer])
-      .rpc({ commitment: "confirmed" })
+        .grantPauser(ts.acc.pauser.publicKey)
+        .accounts({ admin: ts.acc.admin.publicKey })
+        .signers([ts.acc.admin.payer])
+        .rpc({ commitment: "confirmed" })
     );
 
     // the pauser account cannot grant pauser to someone else
@@ -232,37 +241,48 @@ describe("bascule", () => {
           .grantPauser(ts.acc.other.publicKey)
           .accounts({ admin: ts.acc.pauser.publicKey })
           .signers([ts.acc.pauser.payer])
-          .rpc({ commitment: "confirmed" })),
+          .rpc({ commitment: "confirmed" })
+      ),
       ENotAdmin
     );
 
     // the admin cannot pause/unpause
     await assertError(
       withBlockhashRetry(() =>
-        program.methods.pause().accounts({ pauser: ts.acc.admin.publicKey }).signers([ts.acc.admin.payer]).rpc({ commitment: "confirmed" })),
+        program.methods
+          .pause()
+          .accounts({ pauser: ts.acc.admin.publicKey })
+          .signers([ts.acc.admin.payer])
+          .rpc({ commitment: "confirmed" })
+      ),
       ENotPauser
     );
     await assertError(
       withBlockhashRetry(() =>
-        program.methods.unpause().accounts({ pauser: ts.acc.admin.publicKey }).signers([ts.acc.admin.payer]).rpc({ commitment: "confirmed" })),
+        program.methods
+          .unpause()
+          .accounts({ pauser: ts.acc.admin.publicKey })
+          .signers([ts.acc.admin.payer])
+          .rpc({ commitment: "confirmed" })
+      ),
       ENotPauser
     );
 
     // the pauser can pause and unpause
     await withBlockhashRetry(() =>
       program.methods
-      .pause()
-      .accounts({ pauser: ts.acc.pauser.publicKey })
-      .signers([ts.acc.pauser.payer])
-      .rpc({ commitment: "confirmed" })
+        .pause()
+        .accounts({ pauser: ts.acc.pauser.publicKey })
+        .signers([ts.acc.pauser.payer])
+        .rpc({ commitment: "confirmed" })
     );
     expect(await ts.fetchData().then(bd => bd.isPaused)).to.be.true;
     await withBlockhashRetry(() =>
       program.methods
-      .unpause()
-      .accounts({ pauser: ts.acc.pauser.publicKey })
-      .signers([ts.acc.pauser.payer])
-      .rpc({ commitment: "confirmed" })
+        .unpause()
+        .accounts({ pauser: ts.acc.pauser.publicKey })
+        .signers([ts.acc.pauser.payer])
+        .rpc({ commitment: "confirmed" })
     );
     expect(await ts.fetchData().then(bd => bd.isPaused)).to.be.false;
   });
@@ -278,10 +298,10 @@ describe("bascule", () => {
     // pause
     await withBlockhashRetry(() =>
       program.methods
-      .pause()
-      .accounts({ pauser: ts.acc.pauser.publicKey })
-      .signers([ts.acc.pauser.payer])
-      .rpc({ commitment: "confirmed" })
+        .pause()
+        .accounts({ pauser: ts.acc.pauser.publicKey })
+        .signers([ts.acc.pauser.payer])
+        .rpc({ commitment: "confirmed" })
     );
 
     const d = DepositId.randomForAmount(10);
@@ -293,7 +313,8 @@ describe("bascule", () => {
           .reportDeposit(d.depositId)
           .accounts({ reporter: ts.acc.reporter.publicKey })
           .signers([ts.acc.reporter.payer])
-          .rpc({ commitment: "confirmed" })),
+          .rpc({ commitment: "confirmed" })
+      ),
       EPaused
     );
 
@@ -314,10 +335,10 @@ describe("bascule", () => {
     // grant reporter
     await withBlockhashRetry(() =>
       program.methods
-      .grantReporter(ts.acc.reporter.publicKey)
-      .accounts({ admin: ts.acc.admin.publicKey })
-      .signers([ts.acc.admin.payer])
-      .rpc({ commitment: "confirmed" })
+        .grantReporter(ts.acc.reporter.publicKey)
+        .accounts({ admin: ts.acc.admin.publicKey })
+        .signers([ts.acc.admin.payer])
+        .rpc({ commitment: "confirmed" })
     );
 
     // cannot be called by anyone else
@@ -327,7 +348,8 @@ describe("bascule", () => {
           .reportDeposit(depositId)
           .accounts({ reporter: ts.acc.admin.publicKey })
           .signers([ts.acc.admin.payer])
-          .rpc({ commitment: "confirmed" })),
+          .rpc({ commitment: "confirmed" })
+      ),
       ENotReporter
     );
 
@@ -338,10 +360,10 @@ describe("bascule", () => {
 
       await withBlockhashRetry(() =>
         program.methods
-        .reportDeposit(depositId)
-        .accounts({ reporter: ts.acc.reporter.publicKey })
-        .signers([ts.acc.reporter.payer])
-        .rpc({ commitment: "confirmed" })
+          .reportDeposit(depositId)
+          .accounts({ reporter: ts.acc.reporter.publicKey })
+          .signers([ts.acc.reporter.payer])
+          .rpc({ commitment: "confirmed" })
       );
 
       // retrieve the account info and assert the status
@@ -362,7 +384,8 @@ describe("bascule", () => {
           .reportDeposit([0, 1, 2, 3])
           .accounts({ reporter: ts.acc.reporter.publicKey })
           .signers([ts.acc.reporter.payer])
-          .rpc({ commitment: "confirmed" })),
+          .rpc({ commitment: "confirmed" })
+      ),
       "InstructionDidNotDeserialize"
     );
   });
@@ -383,7 +406,8 @@ describe("bascule", () => {
             .validateWithdrawal(d.depositId, d.recipient, d.amount, [...d.txId], d.txVout)
             .accounts({ validator: v.publicKey, payer: v.publicKey })
             .signers([v.payer])
-            .rpc({ commitment: "confirmed" })),
+            .rpc({ commitment: "confirmed" })
+        ),
         ENotValidator
       );
     }
@@ -393,10 +417,10 @@ describe("bascule", () => {
     for (const validator of validators) {
       await withBlockhashRetry(() =>
         program.methods
-        .addWithdrawalValidator(validator.publicKey)
-        .accounts({ admin: admin.publicKey })
-        .signers([admin.payer])
-        .rpc({ commitment: "confirmed" })
+          .addWithdrawalValidator(validator.publicKey)
+          .accounts({ admin: admin.publicKey })
+          .signers([admin.payer])
+          .rpc({ commitment: "confirmed" })
       );
     }
 
@@ -411,7 +435,8 @@ describe("bascule", () => {
               payer: validator.publicKey
             })
             .signers([validator.payer])
-            .rpc({ commitment: "confirmed" })),
+            .rpc({ commitment: "confirmed" })
+        ),
         "EWithdrawalFailedValidation"
       );
     }
@@ -422,10 +447,10 @@ describe("bascule", () => {
     // remove admin from validators
     await withBlockhashRetry(() =>
       program.methods
-      .removeWithdrawalValidator(admin.publicKey)
-      .accounts({ admin: admin.publicKey })
-      .signers([admin.payer])
-      .rpc({ commitment: "confirmed" })
+        .removeWithdrawalValidator(admin.publicKey)
+        .accounts({ admin: admin.publicKey })
+        .signers([admin.payer])
+        .rpc({ commitment: "confirmed" })
     );
 
     // admin is not allowed to validate but validator is

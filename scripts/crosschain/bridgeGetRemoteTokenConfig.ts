@@ -44,8 +44,7 @@ const remoteChainId = Buffer.from(process.argv[3], "hex");
     console.log(`Bridge remote token config PDA: ${remoteTokenConfigPDA.toBase58()}`);
 
     const remoteTokenConfig = await program.account.remoteTokenConfig.fetch(remoteTokenConfigPDA);
-    console.log(`remote token config contents: ${JSON.stringify(remoteTokenConfig)}`)
-    
+    console.log(`remote token config contents: ${JSON.stringify(remoteTokenConfig)}`);
   } catch (err) {
     console.error("Error getting configs:", err);
   }

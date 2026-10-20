@@ -42,7 +42,7 @@ const nonce = Number(process.argv[3]);
 
     const tx = await program.methods.postMessage(message, nonce).accounts({
       payer: payer,
-      message: mesageDataPDA,
+      message: mesageDataPDA
     });
 
     if (populate) {
@@ -56,5 +56,8 @@ const nonce = Number(process.argv[3]);
 })();
 
 function getRegistryMessageDataPDA(program: PublicKey, payer: PublicKey, nonce: number) {
-  return PublicKey.findProgramAddressSync([Buffer.from("user_message"), payer.toBuffer(), new anchor.BN(nonce).toBuffer("be", 4)], program)[0];
+  return PublicKey.findProgramAddressSync(
+    [Buffer.from("user_message"), payer.toBuffer(), new anchor.BN(nonce).toBuffer("be", 4)],
+    program
+  )[0];
 }

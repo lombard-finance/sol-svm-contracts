@@ -21,7 +21,10 @@ if (!process.env.PROGRAM_ID) {
   process.exit(1);
 }
 const programId = new PublicKey(process.env.PROGRAM_ID);
-const program = new anchor.Program(require("../../target/idl/asset_router.json"), provider) as anchor.Program<AssetRouter>;
+const program = new anchor.Program(
+  require("../../target/idl/asset_router.json"),
+  provider
+) as anchor.Program<AssetRouter>;
 
 if (!program.programId.equals(programId)) {
   console.error("the program id in the idl does not match the program id passed as env variable");
@@ -35,8 +38,13 @@ const fromChainId = Buffer.from(process.argv[2], "hex");
 const toChainId = Buffer.from(process.argv[4], "hex");
 const depositPathType = { deposit: {} };
 const redeemPathType = { redeem: {} };
-if (process.argv[6] != "deposit" && process.argv[6] != "deposit-local" && process.argv[6] != "redeem" && process.argv[6] != "redeem-local") {
-  throw Error("unexpected path type")
+if (
+  process.argv[6] != "deposit" &&
+  process.argv[6] != "deposit-local" &&
+  process.argv[6] != "redeem" &&
+  process.argv[6] != "redeem-local"
+) {
+  throw Error("unexpected path type");
 }
 let pathType: any;
 let fromToken: Buffer<ArrayBuffer>;
@@ -44,36 +52,30 @@ let toToken: Buffer<ArrayBuffer>;
 if (process.argv[6] == "deposit") {
   pathType = depositPathType;
   fromToken = Buffer.from(Buffer.from(process.argv[3], "hex"));
-  toToken = Buffer.from((new PublicKey(process.argv[5])).toBytes());
-} else if (process.argv[6] == "deposit-local")  {
+  toToken = Buffer.from(new PublicKey(process.argv[5]).toBytes());
+} else if (process.argv[6] == "deposit-local") {
   pathType = depositPathType;
-  fromToken = Buffer.from((new PublicKey(process.argv[3])).toBytes());
-  toToken = Buffer.from((new PublicKey(process.argv[5])).toBytes());
-} else if (process.argv[6] == "redeem")  {
+  fromToken = Buffer.from(new PublicKey(process.argv[3]).toBytes());
+  toToken = Buffer.from(new PublicKey(process.argv[5]).toBytes());
+} else if (process.argv[6] == "redeem") {
   pathType = redeemPathType;
-  fromToken = Buffer.from((new PublicKey(process.argv[3])).toBytes());
+  fromToken = Buffer.from(new PublicKey(process.argv[3]).toBytes());
   toToken = Buffer.from(process.argv[5], "hex");
-} else if (process.argv[6] == "redeem-local")  {
+} else if (process.argv[6] == "redeem-local") {
   pathType = redeemPathType;
-  fromToken = Buffer.from((new PublicKey(process.argv[3])).toBytes());
-  toToken = Buffer.from((new PublicKey(process.argv[5])).toBytes());
+  fromToken = Buffer.from(new PublicKey(process.argv[3]).toBytes());
+  toToken = Buffer.from(new PublicKey(process.argv[5]).toBytes());
 } else {
-  throw Error("unkown route type")
+  throw Error("unkown route type");
 }
 
 (async () => {
   try {
-    const tokenRoutePDA = getAssetRouterTokenRoutePDA(
-      programId, 
-      fromChainId, 
-      fromToken, 
-      toChainId, 
-      toToken
-    );
+    const tokenRoutePDA = getAssetRouterTokenRoutePDA(programId, fromChainId, fromToken, toChainId, toToken);
     console.log("Token route PDA:", tokenRoutePDA.toBase58());
 
     const data = await program.account.tokenRoute.fetch(tokenRoutePDA);
-    console.log(`Token config: ${JSON.stringify(data)}`)
+    console.log(`Token config: ${JSON.stringify(data)}`);
   } catch (err) {
     console.error("Error setting initial validator set:", err);
   }

@@ -36,18 +36,20 @@ const treasury = new PublicKey(process.argv[4]);
 const defaultMaxPayloadSize = Number(process.argv[5]);
 const feePerByte = new anchor.BN(process.argv[6]);
 const programData = PublicKey.findProgramAddressSync(
-        [program.programId.toBuffer()],
-        new PublicKey("BPFLoaderUpgradeab1e11111111111111111111111")
-      )[0];
+  [program.programId.toBuffer()],
+  new PublicKey("BPFLoaderUpgradeab1e11111111111111111111111")
+)[0];
 
 (async () => {
   try {
     const deployer = provider.wallet.publicKey; // Get wallet address
 
-    const tx = await program.methods.initialize(admin, consortium, treasury, defaultMaxPayloadSize, feePerByte).accounts({
-      deployer: deployer,
-      programData: programData,
-    });
+    const tx = await program.methods
+      .initialize(admin, consortium, treasury, defaultMaxPayloadSize, feePerByte)
+      .accounts({
+        deployer: deployer,
+        programData: programData
+      });
 
     if (populate) {
       console.log("Transaction bytes:", await getBase58EncodedTxBytes(await tx.instruction(), provider.connection));

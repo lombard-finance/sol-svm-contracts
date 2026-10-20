@@ -4,7 +4,14 @@ import { PublicKey, SystemProgram } from "@solana/web3.js";
 import { getBase58EncodedTxBytes, getTokenAuthority } from "../utils";
 import { Mailbox } from "../../target/types/mailbox";
 import { sha256 } from "js-sha256";
-import { convertToBuf, getAssetRouterConfigPDA, getConsortiumSessionPayloadPDA, getConsortiumValidatedPayloadPDA, getInboundMessagePathPDA, getMesageHandledPDA } from "./utils";
+import {
+  convertToBuf,
+  getAssetRouterConfigPDA,
+  getConsortiumSessionPayloadPDA,
+  getConsortiumValidatedPayloadPDA,
+  getInboundMessagePathPDA,
+  getMesageHandledPDA
+} from "./utils";
 
 // Provide instructions.
 if (process.argv.indexOf("--help") > -1) {
@@ -74,82 +81,84 @@ const payloadHash = Array.from(Uint8Array.from(payloadHashBuf));
     console.log("token authority:", tokenAuthority.toBase58());
     console.log("Mint:", mint.toBase58());
 
-    const tx = await program.methods.handleMessage(payloadHash).accounts({
-      handler: payer,
-      recipientProgram: msgRecipient,
-    })
-    .remainingAccounts([
-      {
-        pubkey: payer,
-        isWritable: true,
-        isSigner: true
-      },
-      {
-        pubkey: assetRouterConfigPDA,
-        isWritable: false,
-        isSigner: false
-      },
-      {
-        pubkey: messageHandledPDA,
-        isWritable: true,
-        isSigner: false
-      },
-      {
-        pubkey: tokenProgram,
-        isWritable: false,
-        isSigner: false
-      },
-      {
-        pubkey: tokenRecipient,
-        isWritable: true,
-        isSigner: false
-      },
-      {
-        pubkey: mint,
-        isWritable: true,
-        isSigner: false
-      },
-      {
-        pubkey: mintAuthority,
-        isWritable: false,
-        isSigner: false
-      },
-      {
-        pubkey: tokenAuthority,
-        isWritable: false,
-        isSigner: false
-      },
-      {
-        pubkey: SystemProgram.programId,
-        isWritable: false,
-        isSigner: false
-      },
-      {
-        pubkey: assetRouterProgramId,
-        isWritable: false,
-        isSigner: false
-      },
-      {
-        pubkey: assetRouterProgramId,
-        isWritable: false,
-        isSigner: false
-      },
-      {
-        pubkey: assetRouterProgramId,
-        isWritable: false,
-        isSigner: false
-      },
-      {
-        pubkey: assetRouterProgramId,
-        isWritable: false,
-        isSigner: false
-      },
-      {
-        pubkey: assetRouterProgramId,
-        isWritable: false,
-        isSigner: false
-      }
-    ]);
+    const tx = await program.methods
+      .handleMessage(payloadHash)
+      .accounts({
+        handler: payer,
+        recipientProgram: msgRecipient
+      })
+      .remainingAccounts([
+        {
+          pubkey: payer,
+          isWritable: true,
+          isSigner: true
+        },
+        {
+          pubkey: assetRouterConfigPDA,
+          isWritable: false,
+          isSigner: false
+        },
+        {
+          pubkey: messageHandledPDA,
+          isWritable: true,
+          isSigner: false
+        },
+        {
+          pubkey: tokenProgram,
+          isWritable: false,
+          isSigner: false
+        },
+        {
+          pubkey: tokenRecipient,
+          isWritable: true,
+          isSigner: false
+        },
+        {
+          pubkey: mint,
+          isWritable: true,
+          isSigner: false
+        },
+        {
+          pubkey: mintAuthority,
+          isWritable: false,
+          isSigner: false
+        },
+        {
+          pubkey: tokenAuthority,
+          isWritable: false,
+          isSigner: false
+        },
+        {
+          pubkey: SystemProgram.programId,
+          isWritable: false,
+          isSigner: false
+        },
+        {
+          pubkey: assetRouterProgramId,
+          isWritable: false,
+          isSigner: false
+        },
+        {
+          pubkey: assetRouterProgramId,
+          isWritable: false,
+          isSigner: false
+        },
+        {
+          pubkey: assetRouterProgramId,
+          isWritable: false,
+          isSigner: false
+        },
+        {
+          pubkey: assetRouterProgramId,
+          isWritable: false,
+          isSigner: false
+        },
+        {
+          pubkey: assetRouterProgramId,
+          isWritable: false,
+          isSigner: false
+        }
+      ]);
 
     if (populate) {
       console.log("Transaction bytes:", await getBase58EncodedTxBytes(await tx.instruction(), provider.connection));

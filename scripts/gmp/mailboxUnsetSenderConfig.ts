@@ -37,10 +37,10 @@ const senderAuthority = new PublicKey(process.argv[3]);
 (async () => {
   try {
     // const admin = provider.wallet.publicKey; // Get wallet address
-    const senderConfigPDA = getMailboxSenderConfigPDA(program.programId, senderAuthority)
+    const senderConfigPDA = getMailboxSenderConfigPDA(program.programId, senderAuthority);
 
     const tx = await program.methods.unsetSenderConfig(senderAuthority).accounts({
-      admin: admin,
+      admin: admin
     });
 
     if (populate) {

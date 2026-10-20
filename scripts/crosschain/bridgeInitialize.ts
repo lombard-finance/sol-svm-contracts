@@ -35,21 +35,19 @@ const mailbox = new PublicKey(process.argv[3]);
 const mint = new PublicKey(process.argv[4]);
 
 const programData = PublicKey.findProgramAddressSync(
-        [program.programId.toBuffer()],
-        new PublicKey("BPFLoaderUpgradeab1e11111111111111111111111")
-      )[0];
+  [program.programId.toBuffer()],
+  new PublicKey("BPFLoaderUpgradeab1e11111111111111111111111")
+)[0];
 
 (async () => {
   try {
     const deployer = provider.wallet.publicKey; // Get wallet address
 
-    const tx = await program.methods
-			.initialize(admin, mailbox)
-			.accounts({
-				deployer: deployer,
-        programData: programData,
-				mint
-			});
+    const tx = await program.methods.initialize(admin, mailbox).accounts({
+      deployer: deployer,
+      programData: programData,
+      mint
+    });
 
     if (populate) {
       console.log("Transaction bytes:", await getBase58EncodedTxBytes(await tx.instruction(), provider.connection));

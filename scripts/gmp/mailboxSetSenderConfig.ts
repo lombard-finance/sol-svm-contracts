@@ -34,8 +34,8 @@ let feeDisabled = process.argv.at(-2) === "--disable-fee";
 
 const admin = new PublicKey(process.argv[2]);
 const senderAuthority = new PublicKey(process.argv[3]);
-const maxPayload =  Number(process.argv[4]);
-const sender =  new PublicKey(process.argv[5]);
+const maxPayload = Number(process.argv[4]);
+const sender = new PublicKey(process.argv[5]);
 
 (async () => {
   try {
@@ -43,7 +43,7 @@ const sender =  new PublicKey(process.argv[5]);
     const senderConfigPDA = getMailboxSenderConfigPDA(program.programId, senderAuthority);
 
     const tx = await program.methods.setSenderConfig(senderAuthority, maxPayload, feeDisabled, sender).accounts({
-      admin: admin,
+      admin: admin
     });
 
     if (populate) {

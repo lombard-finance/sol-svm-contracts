@@ -3,7 +3,12 @@ import { PublicKey } from "@solana/web3.js";
 import { getBase58EncodedTxBytes } from "../utils";
 import { Mailbox } from "../../target/types/mailbox";
 import { sha256 } from "js-sha256";
-import { convertToBuf, getConsortiumSessionPayloadPDA, getConsortiumValidatedPayloadPDA, getInboundMessagePathPDA } from "./utils";
+import {
+  convertToBuf,
+  getConsortiumSessionPayloadPDA,
+  getConsortiumValidatedPayloadPDA,
+  getInboundMessagePathPDA
+} from "./utils";
 
 // Provide instructions.
 if (process.argv.indexOf("--help") > -1) {
@@ -57,7 +62,7 @@ const fromChainId = Buffer.from(process.argv[3], "hex");
       deliverer: payer,
       inboundMessagePath: msgPathPDA,
       consortiumPayload: consortiumPayloadPDA,
-      consortiumValidatedPayload: consortiumValidatedPayloadPDA,
+      consortiumValidatedPayload: consortiumValidatedPayloadPDA
     });
 
     if (populate) {

@@ -34,7 +34,7 @@ let populate = process.argv.at(-1) === "--populate";
 const admin = new PublicKey(process.argv[2]);
 const mint = new PublicKey(process.argv[3]);
 const remoteChainId = Buffer.from(process.argv[4], "hex");
-const enabled = process.argv[5].toLocaleLowerCase() === 'true';
+const enabled = process.argv[5].toLocaleLowerCase() === "true";
 const capacity = new anchor.BN(process.argv[6]);
 const rate = new anchor.BN(process.argv[7]);
 
@@ -45,15 +45,15 @@ const remoteChainIdBytes = Array.from(Uint8Array.from(remoteChainId));
     const remoteTokenConfigPDA = getBridgeRemoteTokenConfigPDA(mint, remoteChainId, programId);
 
     const tx = await program.methods
-			.setRateLimit(mint, remoteChainIdBytes, {
+      .setRateLimit(mint, remoteChainIdBytes, {
         enabled,
         capacity,
-        rate 
+        rate
       })
-			.accounts({
-        admin: admin,
+      .accounts({
+        admin: admin
         // remoteTokenConfig: remoteTokenConfigPDA,
-			});
+      });
 
     if (populate) {
       console.log("Transaction bytes:", await getBase58EncodedTxBytes(await tx.instruction(), provider.connection));

@@ -22,8 +22,7 @@ const admin = new PublicKey(process.argv[2]);
     const deployer = provider.wallet.publicKey; // Get wallet address
 
     const slot = await provider.connection.getSlot();
-    const [ix, lookupTableAddress] =
-    AddressLookupTableProgram.createLookupTable({
+    const [ix, lookupTableAddress] = AddressLookupTableProgram.createLookupTable({
       authority: admin,
       payer: deployer,
       recentSlot: slot
@@ -34,7 +33,6 @@ const admin = new PublicKey(process.argv[2]);
     const tx = new anchor.web3.Transaction().add(ix);
     const txSig = await provider.sendAndConfirm(tx);
     console.log("Transaction Signature:", txSig);
-
   } catch (err) {
     console.error("Error creating ALT:", err);
   }

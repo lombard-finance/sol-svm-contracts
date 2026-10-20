@@ -31,12 +31,12 @@ export class MailboxUtilities {
     const feePerByte = new BN(1000);
     const tx = await withBlockhashRetry(() =>
       mailbox.methods
-      .initialize(this.admin.publicKey, consortium.programId, this.treasury, defaultMaxPayloadSize, feePerByte)
-      .accounts({
-        deployer: consortium.provider.wallet.publicKey
-      })
-      .signers([Keypair.fromSecretKey(consortium.provider.wallet.payer.secretKey)])
-      .rpc({ commitment: "confirmed" })
+        .initialize(this.admin.publicKey, consortium.programId, this.treasury, defaultMaxPayloadSize, feePerByte)
+        .accounts({
+          deployer: consortium.provider.wallet.publicKey
+        })
+        .signers([Keypair.fromSecretKey(consortium.provider.wallet.payer.secretKey)])
+        .rpc({ commitment: "confirmed" })
     );
     await consortium.provider.connection.confirmTransaction(tx);
   }
@@ -44,15 +44,15 @@ export class MailboxUtilities {
   async enableInboundMessagePath(foreignMailboxAddress: Buffer, foreignLchainId: Buffer) {
     const tx = await withBlockhashRetry(() =>
       mailbox.methods
-      .enableInboundMessagePath(
-        Array.from(Uint8Array.from(foreignLchainId)),
-        Array.from(Uint8Array.from(foreignMailboxAddress))
-      )
-      .accounts({
-        admin: this.admin.publicKey,
-      })
-      .signers([this.admin])
-      .rpc({ commitment: "confirmed" })
+        .enableInboundMessagePath(
+          Array.from(Uint8Array.from(foreignLchainId)),
+          Array.from(Uint8Array.from(foreignMailboxAddress))
+        )
+        .accounts({
+          admin: this.admin.publicKey
+        })
+        .signers([this.admin])
+        .rpc({ commitment: "confirmed" })
     );
     await consortium.provider.connection.confirmTransaction(tx);
   }
@@ -60,12 +60,12 @@ export class MailboxUtilities {
   async enableOutboundMessagePath(targetChainId: Buffer) {
     const tx = await withBlockhashRetry(() =>
       mailbox.methods
-      .enableOutboundMessagePath(Array.from(Uint8Array.from(targetChainId)))
-      .accounts({
-        admin: this.admin.publicKey,
-      })
-      .signers([this.admin])
-      .rpc({ commitment: "confirmed" })
+        .enableOutboundMessagePath(Array.from(Uint8Array.from(targetChainId)))
+        .accounts({
+          admin: this.admin.publicKey
+        })
+        .signers([this.admin])
+        .rpc({ commitment: "confirmed" })
     );
     await consortium.provider.connection.confirmTransaction(tx);
   }
@@ -85,24 +85,23 @@ export class MailboxUtilities {
   }
 
   getSenderConfigPDA(sender: PublicKey): PublicKey {
-    return PublicKey.findProgramAddressSync(
-      [
-        Buffer.from("sender_config"), 
-        sender.toBuffer()  
-      ],
-      mailbox.programId
-    )[0];
+    return PublicKey.findProgramAddressSync([Buffer.from("sender_config"), sender.toBuffer()], mailbox.programId)[0];
   }
 
-  async setSenderConfig(sender_authority: PublicKey, maxPayload: number, feeDisabled: boolean, sender: PublicKey = sender_authority) {
+  async setSenderConfig(
+    sender_authority: PublicKey,
+    maxPayload: number,
+    feeDisabled: boolean,
+    sender: PublicKey = sender_authority
+  ) {
     const tx = await withBlockhashRetry(() =>
       mailbox.methods
-      .setSenderConfig(sender_authority, maxPayload, feeDisabled, sender)
-      .accounts({
-        admin: this.admin.publicKey,
-      })
-      .signers([this.admin])
-      .rpc({ commitment: "confirmed" })
+        .setSenderConfig(sender_authority, maxPayload, feeDisabled, sender)
+        .accounts({
+          admin: this.admin.publicKey
+        })
+        .signers([this.admin])
+        .rpc({ commitment: "confirmed" })
     );
     await consortium.provider.connection.confirmTransaction(tx);
   }
@@ -122,30 +121,30 @@ export class MailboxUtilities {
     )[0];
     const postSessionPayloadTx = await withBlockhashRetry(() =>
       consortium.methods
-      .postSessionPayload(payloadHashBytes, message, message.length)
-      .accounts({
-        payer: payer.publicKey,
-        sessionPayload: sessionPayloadPDA
-      })
-      .signers([payer])
-      .rpc({ commitment: "confirmed" })
+        .postSessionPayload(payloadHashBytes, message, message.length)
+        .accounts({
+          payer: payer.publicKey,
+          sessionPayload: sessionPayloadPDA
+        })
+        .signers([payer])
+        .rpc({ commitment: "confirmed" })
     );
     await consortium.provider.connection.confirmTransaction(postSessionPayloadTx);
 
     const deliverMessageTx = await withBlockhashRetry(() =>
       mailbox.methods
-      .deliverMessage(payloadHashBytes)
-      .accounts({
-        deliverer: payer.publicKey,
-        inboundMessagePath: this.getInboundMessagePathPDA(fromLchainId),
-        consortiumPayload: sessionPayloadPDA,
-        consortiumValidatedPayload: this.consortiumUtility.getValidatedPayloadPDA(payloadHash)
-      })
-      .signers([payer])
-      .rpc({ commitment: "confirmed" })
+        .deliverMessage(payloadHashBytes)
+        .accounts({
+          deliverer: payer.publicKey,
+          inboundMessagePath: this.getInboundMessagePathPDA(fromLchainId),
+          consortiumPayload: sessionPayloadPDA,
+          consortiumValidatedPayload: this.consortiumUtility.getValidatedPayloadPDA(payloadHash)
+        })
+        .signers([payer])
+        .rpc({ commitment: "confirmed" })
     );
     await mailbox.provider.connection.confirmTransaction(deliverMessageTx);
-    return {payloadHash, payloadHashBytes};
+    return { payloadHash, payloadHashBytes };
   }
 
   static getMailboxConfigPDA() {

@@ -21,7 +21,10 @@ if (!process.env.PROGRAM_ID) {
   process.exit(1);
 }
 const programId = new PublicKey(process.env.PROGRAM_ID);
-const program = new anchor.Program(require("../../target/idl/asset_router.json"), provider) as anchor.Program<AssetRouter>;
+const program = new anchor.Program(
+  require("../../target/idl/asset_router.json"),
+  provider
+) as anchor.Program<AssetRouter>;
 
 if (!program.programId.equals(programId)) {
   console.error("the program id in the idl does not match the program id passed as env variable");
@@ -44,7 +47,7 @@ const authority = new PublicKey(process.argv[3]);
     console.log("Bascule Validator PDA:", basculeValidatorPDA.toBase58());
 
     const tx = await program.methods.setBasculeGmp(basculeGmp).accounts({
-      payer: authority,
+      payer: authority
     });
 
     if (populate) {

@@ -22,7 +22,10 @@ if (!process.env.PROGRAM_ID) {
   process.exit(1);
 }
 const programId = new PublicKey(process.env.PROGRAM_ID);
-const program = new anchor.Program(require("../../target/idl/bascule_gmp.json"), provider) as anchor.Program<BasculeGmp>;
+const program = new anchor.Program(
+  require("../../target/idl/bascule_gmp.json"),
+  provider
+) as anchor.Program<BasculeGmp>;
 
 if (!program.programId.equals(programId)) {
   console.error("the program id in the idl does not match the program id passed as env variable");
@@ -34,7 +37,7 @@ let populate = process.argv.at(-1) === "--populate";
 
 const admin = new PublicKey(process.argv[2]);
 const acc = new PublicKey(process.argv[3]);
-let role = {}
+let role = {};
 switch (process.argv[4]) {
   case "mintReporter":
     role = { mintReporter: {} };

@@ -35,10 +35,8 @@ if (!program.programId.equals(programId)) {
     console.log(`Mailbox config PDA: ${configPDA.toBase58()}`);
 
     const config = await program.account.config.fetch(configPDA);
-    console.log(`config contents: ${JSON.stringify(config)}`)
-
+    console.log(`config contents: ${JSON.stringify(config)}`);
   } catch (err) {
     console.error("Error setting initial validator set:", err);
   }
-
 })();
