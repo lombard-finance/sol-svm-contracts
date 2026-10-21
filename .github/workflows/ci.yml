@@ -100,7 +100,15 @@ jobs:
       - name: Make Anchor.toml compatible with runner
         run: sed -i 's:/user/:/runner/:' Anchor.toml
       - name: Run tests
+        id: current_tests
         run: bash scripts/anchor-test-each.sh --provider.wallet "$ANCHOR_WALLET"
+      - name: Run legacy LBTC tests
+        if: success() || (failure() && steps.current_tests.outcome == 'failure')
+        env:
+          ANCHOR_MOCHA_FILES: tests/lbtc.ts
+        run: >-
+          "$ANCHOR_BIN" test -p lbtc --provider.cluster localnet --provider.wallet "$ANCHOR_WALLET"
+          -- --no-default-features --features devnet
 
   fmt:
     if: github.event.pull_request.draft == false

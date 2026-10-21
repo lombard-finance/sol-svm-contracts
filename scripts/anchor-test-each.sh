@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Run every TS test file outside tests/utils in a fresh validator.
+
+# Run TS test files outside tests/utils in fresh validators; legacy LBTC runs separately.
 # Continue after failures and return nonzero if any file failed.
 
 set -uo pipefail
@@ -19,6 +20,10 @@ failed_files=()
 first=1
 
 for f in "${files[@]}"; do
+  case "$(basename "$f")" in
+    lbtc.ts) continue ;;
+  esac
+
   if [[ "$first" -eq 0 ]] && [[ -n "${sleep_between}" && "${sleep_between}" != "0" ]]; then
     echo "Sleeping ${sleep_between}s before next anchor test (prior validator / port 8899)..."
     sleep "${sleep_between}"

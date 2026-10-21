@@ -92,9 +92,17 @@ anchor build
 
 ### 4. Run tests
 
+CI runs each current suite in a fresh local validator, then runs legacy LBTC separately:
+
 ```bash
-anchor test
+bash scripts/anchor-test-each.sh
+ANCHOR_MOCHA_FILES=tests/lbtc.ts anchor test -p lbtc --provider.cluster localnet -- --no-default-features --features devnet
 ```
+
+The LBTC command follows `test:lbtc` in package.json and selects only `tests/lbtc.ts`.
+Its `devnet` Cargo feature selects the non-mainnet chain ID; the validator still runs on localnet.
+It rebuilds LBTC with those features instead of reusing the loop's localnet build.
+Both commands use Anchor.toml's upgradeable deployment and need no preloaded accounts.
 
 ## Audit
 

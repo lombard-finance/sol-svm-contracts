@@ -37,8 +37,8 @@ const bridgeIdl = require("../../target/idl/bridge.json");
 const bridgeProgramId = process.env.BRIDGE_PROGRAM_ID
   ? new PublicKey(process.env.BRIDGE_PROGRAM_ID)
   : new PublicKey(bridgeIdl.address);
-const mailboxProgram = new anchor.Program(require("../../target/idl/bridge.json"), provider) as anchor.Program<Bridge>;
-if (!mailboxProgram.programId.equals(bridgeProgramId)) {
+const bridgeProgram = new anchor.Program(require("../../target/idl/bridge.json"), provider) as anchor.Program<Bridge>;
+if (!bridgeProgram.programId.equals(bridgeProgramId)) {
   console.error("the bridge program id in the idl does not match the program id passed as env variable");
   process.exit(1);
 }
