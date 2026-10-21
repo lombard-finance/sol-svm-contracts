@@ -162,7 +162,10 @@ export const LEDGER_MAILBOX_ADDRESS = Buffer.from(
 );
 export const LEDGER_MAILBOX_ADDRESS_BZ = Array.from(Uint8Array.from(LEDGER_MAILBOX_ADDRESS));
 export const BITCOIN_LCHAIN_ID = Buffer.from(sha256("bitcoin-lchain-id"), "hex");
-export const BITCOIN_TOKEN_ADDRESS = Buffer.from("0000000000000000000000000000000000000000000000000000000000000001", "hex");
+export const BITCOIN_TOKEN_ADDRESS = Buffer.from(
+  "0000000000000000000000000000000000000000000000000000000000000001",
+  "hex"
+);
 export const BITCOIN_LCHAIN_ID_BZ = Array.from(Uint8Array.from(BITCOIN_LCHAIN_ID));
 export const ASSETS_MODULE_ADDRESS = Array.from(
   Uint8Array.from(Buffer.from("0000000000000000000000008bf729ffe074caee622c02928173467e658e19e2", "hex"))

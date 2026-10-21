@@ -35,11 +35,9 @@ const mint = new PublicKey(process.argv[3]);
 
 (async () => {
   try {
-    const tx = await program.methods
-			.setLocalTokenConfig(mint)
-			.accounts({
-        admin: admin,
-			});
+    const tx = await program.methods.setLocalTokenConfig(mint).accounts({
+      admin: admin
+    });
 
     if (populate) {
       console.log("Transaction bytes:", await getBase58EncodedTxBytes(await tx.instruction(), provider.connection));

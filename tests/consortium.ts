@@ -50,7 +50,6 @@ describe("Consortium", () => {
     await fundWallet(t, 25 * LAMPORTS_PER_SOL);
 
     [configPDA] = PublicKey.findProgramAddressSync([Buffer.from("consortium_config")], program.programId);
-
   });
 
   describe("Initialize and set roles", function () {
@@ -60,16 +59,16 @@ describe("Consortium", () => {
         new PublicKey("BPFLoaderUpgradeab1e11111111111111111111111")
       )[0];
       await expect(
-          withBlockhashRetry(() =>
-            program.methods
-          .initialize(admin.publicKey)
-          .accounts({
-            deployer: payer.publicKey,
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Unauthorized function call");
+        withBlockhashRetry(() =>
+          program.methods
+            .initialize(admin.publicKey)
+            .accounts({
+              deployer: payer.publicKey
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Unauthorized function call");
     });
 
     it("initialize: successful", async () => {
@@ -79,39 +78,39 @@ describe("Consortium", () => {
       )[0];
       await withBlockhashRetry(() =>
         program.methods
-        .initialize(admin.publicKey)
-        .accounts({
-          deployer: provider.wallet.publicKey,
-        })
-        .signers([Keypair.fromSecretKey(provider.wallet.payer.secretKey)])
-        .rpc({ commitment: "confirmed" })
+          .initialize(admin.publicKey)
+          .accounts({
+            deployer: provider.wallet.publicKey
+          })
+          .signers([Keypair.fromSecretKey(provider.wallet.payer.secretKey)])
+          .rpc({ commitment: "confirmed" })
       );
-      
+
       const cfg = await program.account.config.fetch(configPDA);
       expect(cfg.admin.toBase58()).to.be.eq(admin.publicKey.toBase58());
     });
 
     it("transferOwnership: failure from unauthorized party", async () => {
       await expect(
-          withBlockhashRetry(() =>
-            program.methods
-          .transferOwnership(payer.publicKey)
-          .accounts({ payer: payer.publicKey})
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Unauthorized function call");
+        withBlockhashRetry(() =>
+          program.methods
+            .transferOwnership(payer.publicKey)
+            .accounts({ payer: payer.publicKey })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Unauthorized function call");
     });
 
     it("transferOwnership: successful by admin", async () => {
       await withBlockhashRetry(() =>
         program.methods
-        .transferOwnership(payer.publicKey)
-        .accounts({ payer: admin.publicKey})
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .transferOwnership(payer.publicKey)
+          .accounts({ payer: admin.publicKey })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
-      
+
       const cfg = await program.account.config.fetch(configPDA);
       expect(cfg.admin.toBase58()).to.be.equal(admin.publicKey.toBase58());
       expect(cfg.pendingAdmin.toBase58()).to.be.equal(payer.publicKey.toBase58());
@@ -119,45 +118,48 @@ describe("Consortium", () => {
 
     it("acceptOwnership: failure from unauthorized party", async () => {
       await expect(
-          withBlockhashRetry(() =>
-            program.methods.acceptOwnership().accounts({ payer: user.publicKey}).signers([user]).rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Unauthorized function call");
+        withBlockhashRetry(() =>
+          program.methods
+            .acceptOwnership()
+            .accounts({ payer: user.publicKey })
+            .signers([user])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Unauthorized function call");
     });
 
     it("acceptOwnership: successful by pending admin", async () => {
       await withBlockhashRetry(() =>
         program.methods
-        .acceptOwnership()
-        .accounts({ payer: payer.publicKey})
-        .signers([payer])
-        .rpc({ commitment: "confirmed" })
+          .acceptOwnership()
+          .accounts({ payer: payer.publicKey })
+          .signers([payer])
+          .rpc({ commitment: "confirmed" })
       );
-      
+
       const cfg = await program.account.config.fetch(configPDA);
       expect(cfg.admin.toBase58()).to.be.equal(payer.publicKey.toBase58());
 
       // Reverse it for remainder of test.
       const tx2 = await withBlockhashRetry(() =>
         program.methods
-        .transferOwnership(admin.publicKey)
-        .accounts({ payer: payer.publicKey})
-        .signers([payer])
-        .rpc({ commitment: "confirmed" })
+          .transferOwnership(admin.publicKey)
+          .accounts({ payer: payer.publicKey })
+          .signers([payer])
+          .rpc({ commitment: "confirmed" })
       );
       await provider.connection.confirmTransaction(tx2);
       const tx3 = await withBlockhashRetry(() =>
         program.methods
-        .acceptOwnership()
-        .accounts({ payer: admin.publicKey})
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .acceptOwnership()
+          .accounts({ payer: admin.publicKey })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
       await provider.connection.confirmTransaction(tx3);
       const cfg2 = await program.account.config.fetch(configPDA);
       expect(cfg2.admin.toBase58()).to.be.equal(admin.publicKey.toBase58());
     });
-
   });
 
   describe("Consortium actions", () => {
@@ -202,14 +204,22 @@ describe("Consortium", () => {
     const nextWeights = [new BN(1), new BN(1), new BN(1)];
 
     const sigs = [
-      Array.from(Uint8Array.from(Buffer.from(
-        "dd9cbefb2570d94d82095766a142e7f3eb115313f364db7c0fa01ac246aca5ff3654b5f6dbcdbfe086c86e5e7ae8e5178986944dafb077303a99e2bd75663c86",
-        "hex"
-      ))),
-      Array.from(Uint8Array.from(Buffer.from(
-        "7474df436d805d9bce1ae640e7802c88e655496f008f428fd953f623a054d7782841f70a5c4ffa6da53ea661762967eb628b81ad6a8d6321f83fb66884855e3a",
-        "hex"
-      ))),
+      Array.from(
+        Uint8Array.from(
+          Buffer.from(
+            "dd9cbefb2570d94d82095766a142e7f3eb115313f364db7c0fa01ac246aca5ff3654b5f6dbcdbfe086c86e5e7ae8e5178986944dafb077303a99e2bd75663c86",
+            "hex"
+          )
+        )
+      ),
+      Array.from(
+        Uint8Array.from(
+          Buffer.from(
+            "7474df436d805d9bce1ae640e7802c88e655496f008f428fd953f623a054d7782841f70a5c4ffa6da53ea661762967eb628b81ad6a8d6321f83fb66884855e3a",
+            "hex"
+          )
+        )
+      )
     ];
 
     // todo: add test with wrong sigs
@@ -228,16 +238,16 @@ describe("Consortium", () => {
     describe("Initial valset by admin", function () {
       it("setInitialValset: rejects when called by not admin", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .setInitialValset(initialValset)
-            .accounts({
-              admin: payer.publicKey,
-            })
-            .signers([payer])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("An address constraint was violated");
+          withBlockhashRetry(() =>
+            program.methods
+              .setInitialValset(initialValset)
+              .accounts({
+                admin: payer.publicKey
+              })
+              .signers([payer])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("An address constraint was violated");
       });
 
       it("setInitialValset: successful by admin", async () => {
@@ -245,12 +255,11 @@ describe("Consortium", () => {
           program.methods
             .setInitialValset(initialValset)
             .accounts({
-                admin: admin.publicKey,
+              admin: admin.publicKey
             })
-          .signers([admin])
-          .rpc({ commitment: "confirmed" })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
         );
-        
 
         const cfg = await program.account.config.fetch(configPDA);
         expect(cfg.currentEpoch.toString()).to.be.eq("1");
@@ -261,20 +270,19 @@ describe("Consortium", () => {
 
       it("setInitialValset: rejects when already set", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .setInitialValset(initialValset)
-            .accounts({ admin: admin.publicKey})
-            .signers([admin])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("Validator set already set");
+          withBlockhashRetry(() =>
+            program.methods
+              .setInitialValset(initialValset)
+              .accounts({ admin: admin.publicKey })
+              .signers([admin])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("Validator set already set");
       });
     });
 
     //Any other account can set next valset with valid signatures
     describe("Next valset by anyone with valid signatures", function () {
-
       let sessionPDA: PublicKey;
       const sessionPayloadPDA = PublicKey.findProgramAddressSync(
         [Buffer.from("session_payload"), payer.publicKey.toBuffer(), Buffer.from(nextValsetHash, "hex")],
@@ -286,12 +294,16 @@ describe("Consortium", () => {
         program.programId
       )[0];
 
-
       before(async function () {
         const cfg = await program.account.config.fetch(configPDA);
-        const currentEpoch = cfg.currentEpoch
+        const currentEpoch = cfg.currentEpoch;
         sessionPDA = PublicKey.findProgramAddressSync(
-          [Buffer.from("session"), currentEpoch.toBuffer("be", 8), payer.publicKey.toBuffer(), Buffer.from(nextValsetHash, "hex")],
+          [
+            Buffer.from("session"),
+            currentEpoch.toBuffer("be", 8),
+            payer.publicKey.toBuffer(),
+            Buffer.from(nextValsetHash, "hex")
+          ],
           program.programId
         )[0];
       });
@@ -302,27 +314,26 @@ describe("Consortium", () => {
             .createSession(nextValsetHashBz)
             .accounts({
               payer: payer.publicKey,
-              session: sessionPDA,
+              session: sessionPDA
             })
             .signers([payer])
             .rpc({ commitment: "confirmed" })
         );
-        
+
         // TODO: check session is created
       });
 
       it("post session signatures", async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .postSessionSignatures(nextValsetHashBz, sigs, [new BN(0), new BN(1)])
-          .accounts({
-            payer: payer.publicKey,
-            session: sessionPDA
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
+            .postSessionSignatures(nextValsetHashBz, sigs, [new BN(0), new BN(1)])
+            .accounts({
+              payer: payer.publicKey,
+              session: sessionPDA
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
         );
-        
 
         // TODO: check session is signed
       });
@@ -330,17 +341,16 @@ describe("Consortium", () => {
       it("finalize session", async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .finalizeSession(nextValsetHashBz)
-          .accounts({
-            payer: payer.publicKey,
-            session: sessionPDA,
-            validatedPayload: validatedPayloadPDA,
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
+            .finalizeSession(nextValsetHashBz)
+            .accounts({
+              payer: payer.publicKey,
+              session: sessionPDA,
+              validatedPayload: validatedPayloadPDA
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
         );
-        
-      
+
         // TODO: check session account is closed
         // TODO: check validated payload account is created
       });
@@ -351,40 +361,40 @@ describe("Consortium", () => {
         let nextValsetSecondChunk = Buffer.from(nextValset.subarray(nextValset.length / 2, nextValset.length));
         await withBlockhashRetry(() =>
           program.methods
-          .postSessionPayload(nextValsetHashBz, nextValsetFirstChunk, nextValset.length)
-          .accounts({
-            payer: payer.publicKey,
-            sessionPayload: sessionPayloadPDA,
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
+            .postSessionPayload(nextValsetHashBz, nextValsetFirstChunk, nextValset.length)
+            .accounts({
+              payer: payer.publicKey,
+              sessionPayload: sessionPayloadPDA
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
         );
-        
+
         await withBlockhashRetry(() =>
           program.methods
-          .postSessionPayload(nextValsetHashBz, nextValsetSecondChunk, nextValset.length)
-          .accounts({
-            payer: payer.publicKey,
-            sessionPayload: sessionPayloadPDA,
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
+            .postSessionPayload(nextValsetHashBz, nextValsetSecondChunk, nextValset.length)
+            .accounts({
+              payer: payer.publicKey,
+              sessionPayload: sessionPayloadPDA
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
         );
       });
 
       it("update valset", async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .updateValset(nextValsetHashBz)
-          .accounts({
-            payer: payer.publicKey,
-            validatedPayload: validatedPayloadPDA,
-            sessionPayload: sessionPayloadPDA,
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
+            .updateValset(nextValsetHashBz)
+            .accounts({
+              payer: payer.publicKey,
+              validatedPayload: validatedPayloadPDA,
+              sessionPayload: sessionPayloadPDA
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
         );
-        
+
         const cfg = await program.account.config.fetch(configPDA);
         expect(cfg.currentEpoch.toString()).to.be.eq("2");
         expect(cfg.currentWeights.map(w => w.toString())).to.have.deep.members(nextWeights.map(w => w.toString()));
@@ -422,13 +432,13 @@ describe("Consortium", () => {
       before("Admin posts a session payload to be deleted", async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .postSessionPayload(dummyPayloadHashBytes, dummyPayload, dummyPayload.length)
-          .accounts({
-            payer: admin.publicKey,
-            sessionPayload: adminPostedSessionPayloadPDA,
-          })
-          .signers([admin])
-          .rpc({ commitment: "confirmed" })
+            .postSessionPayload(dummyPayloadHashBytes, dummyPayload, dummyPayload.length)
+            .accounts({
+              payer: admin.publicKey,
+              sessionPayload: adminPostedSessionPayloadPDA
+            })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
         );
 
         const info = await provider.connection.getAccountInfo(adminPostedSessionPayloadPDA);
@@ -437,17 +447,17 @@ describe("Consortium", () => {
 
       it("deleteSessionPayload rejects when called NOT by payload creator 1", async () => {
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .deleteSessionPayload(dummyPayloadHashBytes)
-            .accounts({
-              payer: user.publicKey,
-              sessionPayload: adminPostedSessionPayloadPDA,
-            })
-            .signers([user])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("A seeds constraint was violated");
+          withBlockhashRetry(() =>
+            program.methods
+              .deleteSessionPayload(dummyPayloadHashBytes)
+              .accounts({
+                payer: user.publicKey,
+                sessionPayload: adminPostedSessionPayloadPDA
+              })
+              .signers([user])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("A seeds constraint was violated");
 
         // PDA must still exist
         expect(await provider.connection.getAccountInfo(adminPostedSessionPayloadPDA)).to.be.not.null;
@@ -456,27 +466,27 @@ describe("Consortium", () => {
       it("deleteSessionPayload rejects when called NOT by payload creator 2", async () => {
         await withBlockhashRetry(() =>
           program.methods
-          .postSessionPayload(dummyPayloadHashBytes2, dummyPayload2, dummyPayload2.length)
-          .accounts({
-            payer: user.publicKey,
-            sessionPayload: userPostedSessionPayloadPDA,
-          })
-          .signers([user])
-          .rpc({ commitment: "confirmed" })
+            .postSessionPayload(dummyPayloadHashBytes2, dummyPayload2, dummyPayload2.length)
+            .accounts({
+              payer: user.publicKey,
+              sessionPayload: userPostedSessionPayloadPDA
+            })
+            .signers([user])
+            .rpc({ commitment: "confirmed" })
         );
 
         await expect(
-            withBlockhashRetry(() =>
-              program.methods
-            .deleteSessionPayload(dummyPayloadHashBytes2)
-            .accounts({
-              payer: admin.publicKey,
-              sessionPayload: adminPostedSessionPayloadPDA,
-            })
-            .signers([admin])
-            .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("A seeds constraint was violated");
+          withBlockhashRetry(() =>
+            program.methods
+              .deleteSessionPayload(dummyPayloadHashBytes2)
+              .accounts({
+                payer: admin.publicKey,
+                sessionPayload: adminPostedSessionPayloadPDA
+              })
+              .signers([admin])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("A seeds constraint was violated");
 
         // PDA must still exist
         expect(await provider.connection.getAccountInfo(adminPostedSessionPayloadPDA)).to.be.not.null;
@@ -490,13 +500,13 @@ describe("Consortium", () => {
 
         await withBlockhashRetry(() =>
           program.methods
-          .deleteSessionPayload(dummyPayloadHashBytes)
-          .accounts({
-            payer: admin.publicKey,
-            sessionPayload: adminPostedSessionPayloadPDA,
-          })
-          .signers([admin])
-          .rpc({ commitment: "confirmed" })
+            .deleteSessionPayload(dummyPayloadHashBytes)
+            .accounts({
+              payer: admin.publicKey,
+              sessionPayload: adminPostedSessionPayloadPDA
+            })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
         );
 
         // Account must be closed

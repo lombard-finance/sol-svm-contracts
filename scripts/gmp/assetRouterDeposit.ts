@@ -3,7 +3,16 @@ import * as spl from "@solana/spl-token";
 import { PublicKey } from "@solana/web3.js";
 import { AssetRouter } from "../../target/types/asset_router";
 import { getBase58EncodedTxBytes, getConfigPDA } from "../utils";
-import { getAssetRouterConfigPDA, getAssetRouterMessagingAuthorityPDA, getAssetRouterTokenBtcRoutePDA, getAssetRouterTokenLocalRoutePDA, getMailboxConfigPDA, getMailboxOutboundMessagePDA, getMailboxSenderConfigPDA, getOutboundMessagePathPDA } from "./utils";
+import {
+  getAssetRouterConfigPDA,
+  getAssetRouterMessagingAuthorityPDA,
+  getAssetRouterTokenBtcRoutePDA,
+  getAssetRouterTokenLocalRoutePDA,
+  getMailboxConfigPDA,
+  getMailboxOutboundMessagePDA,
+  getMailboxSenderConfigPDA,
+  getOutboundMessagePathPDA
+} from "./utils";
 import { Mailbox } from "../../target/types/mailbox";
 
 // Provide instructions.
@@ -23,7 +32,10 @@ if (!process.env.PROGRAM_ID) {
   process.exit(1);
 }
 const programId = new PublicKey(process.env.PROGRAM_ID);
-const program = new anchor.Program(require("../../target/idl/asset_router.json"), provider) as anchor.Program<AssetRouter>;
+const program = new anchor.Program(
+  require("../../target/idl/asset_router.json"),
+  provider
+) as anchor.Program<AssetRouter>;
 if (!program.programId.equals(programId)) {
   console.error("the program id in the idl does not match the program id passed as env variable");
   process.exit(1);
@@ -35,7 +47,7 @@ const mailboxProgramId = process.env.CONSORTIUM_PROGRAM_ID
   : new PublicKey(mailboxIdl.address);
 const mailboxProgram = new anchor.Program(
   require("../../target/idl/mailbox.json"),
-  provider,
+  provider
 ) as anchor.Program<Mailbox>;
 if (!mailboxProgram.programId.equals(mailboxProgramId)) {
   console.error("the mailbox program id in the idl does not match the program id passed as env variable");
@@ -65,7 +77,12 @@ const ledgerChainID = Buffer.from(process.argv[6], "hex");
     console.log("Using Mailbox config PDA:", mailboxConfigPDA.toBase58());
     const mailboxConfig = await mailboxProgram.account.config.fetch(mailboxConfigPDA);
 
-    const tokenRoutePDA = getAssetRouterTokenLocalRoutePDA(programId, solanaChainID, assetRouterConfig.nativeMint, destinationMint);
+    const tokenRoutePDA = getAssetRouterTokenLocalRoutePDA(
+      programId,
+      solanaChainID,
+      assetRouterConfig.nativeMint,
+      destinationMint
+    );
     console.log("Token route PDA:", tokenRoutePDA.toBase58());
     const outboundMessagePathPDA = getOutboundMessagePathPDA(mailboxProgramId, ledgerChainID);
     const senderAuthority = getAssetRouterMessagingAuthorityPDA(programId);
@@ -85,26 +102,36 @@ const ledgerChainID = Buffer.from(process.argv[6], "hex");
     }
     const dstTokenProgram = dstMintAccountInfo.owner;
 
-    const depositorTA = await spl.getAssociatedTokenAddress(assetRouterConfig.nativeMint, payer, false, srcTokenProgram);
+    const depositorTA = await spl.getAssociatedTokenAddress(
+      assetRouterConfig.nativeMint,
+      payer,
+      false,
+      srcTokenProgram
+    );
     const recipientTA = await spl.getAssociatedTokenAddress(destinationMint, recipient, false, dstTokenProgram);
 
     console.log(`Depositor Token Account: ${depositorTA.toBase58()}`);
     console.log(`Recipient Token Account: ${recipientTA.toBase58()}`);
 
-    const tx = await program.methods.deposit(
-      Array.from(Uint8Array.from(solanaChainID)), Array.from(Uint8Array.from(destinationMint.toBytes())), Array.from(Uint8Array.from(recipientTA.toBytes())), amount
-    ).accounts({
-      payer: payer,
-      tokenRoute: tokenRoutePDA,
-      payerTokenAccount: depositorTA,
-      tokenProgram: srcTokenProgram,
-      mint: assetRouterConfig.nativeMint,
-      mailboxConfig: mailboxConfigPDA,
-      outboundMessagePath: outboundMessagePathPDA,
-      outboundMessage: outboundMessagePDA,
-      senderConfig: senderConfigPDA,
-      treasury: assetRouterConfig.treasury
-    });
+    const tx = await program.methods
+      .deposit(
+        Array.from(Uint8Array.from(solanaChainID)),
+        Array.from(Uint8Array.from(destinationMint.toBytes())),
+        Array.from(Uint8Array.from(recipientTA.toBytes())),
+        amount
+      )
+      .accounts({
+        payer: payer,
+        tokenRoute: tokenRoutePDA,
+        payerTokenAccount: depositorTA,
+        tokenProgram: srcTokenProgram,
+        mint: assetRouterConfig.nativeMint,
+        mailboxConfig: mailboxConfigPDA,
+        outboundMessagePath: outboundMessagePathPDA,
+        outboundMessage: outboundMessagePDA,
+        senderConfig: senderConfigPDA,
+        treasury: assetRouterConfig.treasury
+      });
 
     if (populate) {
       console.log("Transaction bytes:", await getBase58EncodedTxBytes(await tx.instruction(), provider.connection));

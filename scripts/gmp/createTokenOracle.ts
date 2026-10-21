@@ -21,7 +21,10 @@ if (!process.env.PROGRAM_ID) {
   process.exit(1);
 }
 const programId = new PublicKey(process.env.PROGRAM_ID);
-const program = new anchor.Program(require("../../target/idl/ratio_oracle.json"), provider) as anchor.Program<RatioOracle>;
+const program = new anchor.Program(
+  require("../../target/idl/ratio_oracle.json"),
+  provider
+) as anchor.Program<RatioOracle>;
 
 if (!program.programId.equals(programId)) {
   console.error("the program id in the idl does not match the program id passed as env variable");
@@ -46,10 +49,12 @@ const ratioThreshold = new anchor.BN(process.argv[7]);
     const oraclePDA = getOraclePDA(programId, denom);
     console.log("Using config PDA:", oraclePDA.toBase58());
 
-    const tx = await program.methods.initializeOracle(denom, mint, initalRatio, switchTime, maxAheadInterval, ratioThreshold).accounts({
-      payer: admin,
-      oracle: oraclePDA,
-    });
+    const tx = await program.methods
+      .initializeOracle(denom, mint, initalRatio, switchTime, maxAheadInterval, ratioThreshold)
+      .accounts({
+        payer: admin,
+        oracle: oraclePDA
+      });
 
     if (populate) {
       console.log("Transaction bytes:", await getBase58EncodedTxBytes(await tx.instruction(), provider.connection));

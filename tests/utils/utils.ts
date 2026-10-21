@@ -33,7 +33,7 @@ export async function withBlockhashRetry<T>(
       last = e;
       const msg = e instanceof Error ? e.message : String(e);
       if (!msg.includes("Blockhash not found") || i === retries - 1) throw e;
-      await new Promise<void>((r) => setTimeout(r, delayMs));
+      await new Promise<void>(r => setTimeout(r, delayMs));
     }
   }
   throw last;
@@ -153,13 +153,13 @@ export class TestSetup {
     payer ??= this.acc.deployer;
     await withBlockhashRetry(() =>
       this.program.methods
-      .initialize()
-      .accounts({
-        payer: payer.publicKey,
-        programData: findInitialProgramAddress(this.program.programId)
-      })
-      .signers([payer.payer])
-      .rpc({ commitment: "confirmed" })
+        .initialize()
+        .accounts({
+          payer: payer.publicKey,
+          programData: findInitialProgramAddress(this.program.programId)
+        })
+        .signers([payer.payer])
+        .rpc({ commitment: "confirmed" })
     );
 
     // grant permissions to accounts
@@ -173,10 +173,10 @@ export class TestSetup {
     console.log("transferring admin to", newAdmin.toBase58());
     await withBlockhashRetry(() =>
       this.program.methods
-      .transferAdminInit(newAdmin)
-      .accounts({ admin: currentAdmin.publicKey })
-      .signers([currentAdmin.payer])
-      .rpc({ commitment: "confirmed" })
+        .transferAdminInit(newAdmin)
+        .accounts({ admin: currentAdmin.publicKey })
+        .signers([currentAdmin.payer])
+        .rpc({ commitment: "confirmed" })
     );
   }
 
@@ -187,10 +187,10 @@ export class TestSetup {
     console.log("accepting admin transfer", pendingAdmin.publicKey.toBase58());
     await withBlockhashRetry(() =>
       this.program.methods
-      .transferAdminAccept()
-      .accounts({ pendingAdmin: pendingAdmin.publicKey })
-      .signers([pendingAdmin.payer])
-      .rpc({ commitment: "confirmed" })
+        .transferAdminAccept()
+        .accounts({ pendingAdmin: pendingAdmin.publicKey })
+        .signers([pendingAdmin.payer])
+        .rpc({ commitment: "confirmed" })
     );
   }
 
@@ -201,7 +201,11 @@ export class TestSetup {
     console.log("grant pauser to", pauser.toBase58());
     w ??= this.acc.admin;
     await withBlockhashRetry(() =>
-      this.program.methods.grantPauser(pauser).accounts({ admin: w.publicKey }).signers([w.payer]).rpc({ commitment: "confirmed" })
+      this.program.methods
+        .grantPauser(pauser)
+        .accounts({ admin: w.publicKey })
+        .signers([w.payer])
+        .rpc({ commitment: "confirmed" })
     );
   }
 
@@ -212,7 +216,11 @@ export class TestSetup {
     console.log("grant reporter to", reporter.toBase58());
     w ??= this.acc.admin;
     await withBlockhashRetry(() =>
-      this.program.methods.grantReporter(reporter).accounts({ admin: w.publicKey }).signers([w.payer]).rpc({ commitment: "confirmed" })
+      this.program.methods
+        .grantReporter(reporter)
+        .accounts({ admin: w.publicKey })
+        .signers([w.payer])
+        .rpc({ commitment: "confirmed" })
     );
   }
 
@@ -224,10 +232,10 @@ export class TestSetup {
     w ??= this.acc.admin;
     await withBlockhashRetry(() =>
       this.program.methods
-      .addWithdrawalValidator(validator)
-      .accounts({ admin: w.publicKey })
-      .signers([w.payer])
-      .rpc({ commitment: "confirmed" })
+        .addWithdrawalValidator(validator)
+        .accounts({ admin: w.publicKey })
+        .signers([w.payer])
+        .rpc({ commitment: "confirmed" })
     );
   }
 
@@ -254,10 +262,10 @@ export class TestSetup {
     w ??= this.acc.admin;
     return await withBlockhashRetry(() =>
       this.program.methods
-      .updateValidateThreshold(new anchor.BN(amount))
-      .accounts({ admin: w.publicKey })
-      .signers([w.payer])
-      .rpc({ commitment: "confirmed" })
+        .updateValidateThreshold(new anchor.BN(amount))
+        .accounts({ admin: w.publicKey })
+        .signers([w.payer])
+        .rpc({ commitment: "confirmed" })
     );
   }
 
@@ -277,7 +285,11 @@ export class TestSetup {
   async unpause(w?: anchor.Wallet) {
     w ??= this.acc.pauser;
     return await withBlockhashRetry(() =>
-      this.program.methods.unpause().accounts({ pauser: w.publicKey }).signers([w.payer]).rpc({ commitment: "confirmed" })
+      this.program.methods
+        .unpause()
+        .accounts({ pauser: w.publicKey })
+        .signers([w.payer])
+        .rpc({ commitment: "confirmed" })
     );
   }
 
@@ -288,10 +300,10 @@ export class TestSetup {
     w ??= this.acc.reporter;
     return await withBlockhashRetry(() =>
       this.program.methods
-      .reportDeposit(depositId instanceof DepositId ? depositId.depositId : depositId)
-      .accounts({ reporter: w.publicKey })
-      .signers([w.payer])
-      .rpc({ commitment: "confirmed" })
+        .reportDeposit(depositId instanceof DepositId ? depositId.depositId : depositId)
+        .accounts({ reporter: w.publicKey })
+        .signers([w.payer])
+        .rpc({ commitment: "confirmed" })
     );
   }
 
@@ -303,10 +315,10 @@ export class TestSetup {
     payer ??= validator;
     return await withBlockhashRetry(() =>
       this.program.methods
-      .validateWithdrawal(d.depositId, d.recipient, d.amount, [...d.txId], d.txVout)
-      .accounts({ validator: validator.publicKey, payer: payer.publicKey })
-      .signers([validator.payer, payer.payer])
-      .rpc({ commitment: "confirmed" })
+        .validateWithdrawal(d.depositId, d.recipient, d.amount, [...d.txId], d.txVout)
+        .accounts({ validator: validator.publicKey, payer: payer.publicKey })
+        .signers([validator.payer, payer.payer])
+        .rpc({ commitment: "confirmed" })
     );
   }
 

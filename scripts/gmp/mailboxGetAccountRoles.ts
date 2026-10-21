@@ -32,14 +32,12 @@ const acc = new PublicKey(process.argv[2]);
 
 (async () => {
   try {
-    console.log(`account ${acc.toBase58()}`)
+    console.log(`account ${acc.toBase58()}`);
     const accountRolesPDA = PublicKey.findProgramAddressSync([ACCOUNT_ROLES_SEED, acc.toBytes()], programId)[0];
-    console.log(`roles PDA: ${accountRolesPDA.toBase58()}`)
+    console.log(`roles PDA: ${accountRolesPDA.toBase58()}`);
 
     const accountRoles = await program.account.accountRoles.fetch(accountRolesPDA);
-    console.log(`roles: ${JSON.stringify(accountRoles)}`)
-
-
+    console.log(`roles: ${JSON.stringify(accountRoles)}`);
   } catch (err) {
     console.error("Error pausing Mailbox:", err);
     process.exit(1);

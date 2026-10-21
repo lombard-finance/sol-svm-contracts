@@ -116,33 +116,33 @@ describe("Mailbox", () => {
   describe("Initialize and set roles", function () {
     it("initialize: fails when payer is not deployer", async () => {
       await expect(
-          withBlockhashRetry(() =>
-            mailbox.methods
-          .initialize(payer.publicKey, consortium.programId, treasury.publicKey, defaultMaxPayloadSize, feePerByte)
-          .accounts({
-            deployer: payer.publicKey
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Unauthorized function call");
+        withBlockhashRetry(() =>
+          mailbox.methods
+            .initialize(payer.publicKey, consortium.programId, treasury.publicKey, defaultMaxPayloadSize, feePerByte)
+            .accounts({
+              deployer: payer.publicKey
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Unauthorized function call");
     });
 
     it("initialize: successful", async () => {
       await withBlockhashRetry(() =>
         mailbox.methods
-        .initialize(
-          provider.wallet.publicKey,
-          consortium.programId,
-          treasury.publicKey,
-          defaultMaxPayloadSize,
-          feePerByte
-        )
-        .accounts({
-          deployer: provider.wallet.publicKey
-        })
-        .signers([Keypair.fromSecretKey(provider.wallet.payer.secretKey)])
-        .rpc({ commitment: "confirmed" })
+          .initialize(
+            provider.wallet.publicKey,
+            consortium.programId,
+            treasury.publicKey,
+            defaultMaxPayloadSize,
+            feePerByte
+          )
+          .accounts({
+            deployer: provider.wallet.publicKey
+          })
+          .signers([Keypair.fromSecretKey(provider.wallet.payer.secretKey)])
+          .rpc({ commitment: "confirmed" })
       );
 
       const cfg = await mailbox.account.config.fetch(configPDA);
@@ -157,27 +157,27 @@ describe("Mailbox", () => {
   describe("Ownership", function () {
     it("transferOwnership: failure from unauthorized party", async () => {
       await expect(
-          withBlockhashRetry(() =>
-            mailbox.methods
-          .transferOwnership(admin.publicKey)
-          .accounts({
-            admin: admin.publicKey
-          })
-          .signers([admin])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Unauthorized");
+        withBlockhashRetry(() =>
+          mailbox.methods
+            .transferOwnership(admin.publicKey)
+            .accounts({
+              admin: admin.publicKey
+            })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Unauthorized");
     });
 
     it("transferOwnership: successful by admin", async () => {
       await withBlockhashRetry(() =>
         mailbox.methods
-        .transferOwnership(admin.publicKey)
-        .accounts({
-          admin: provider.wallet.publicKey
-        })
-        .signers([Keypair.fromSecretKey(provider.wallet.payer.secretKey)])
-        .rpc({ commitment: "confirmed" })
+          .transferOwnership(admin.publicKey)
+          .accounts({
+            admin: provider.wallet.publicKey
+          })
+          .signers([Keypair.fromSecretKey(provider.wallet.payer.secretKey)])
+          .rpc({ commitment: "confirmed" })
       );
 
       const cfg = await mailbox.account.config.fetch(configPDA);
@@ -187,23 +187,23 @@ describe("Mailbox", () => {
 
     it("acceptOwnership: failure from unauthorized party", async () => {
       await expect(
-          withBlockhashRetry(() =>
-            mailbox.methods
-          .acceptOwnership()
-          .accounts({ payer: provider.wallet.publicKey })
-          .signers([Keypair.fromSecretKey(provider.wallet.payer.secretKey)])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Unauthorized");
+        withBlockhashRetry(() =>
+          mailbox.methods
+            .acceptOwnership()
+            .accounts({ payer: provider.wallet.publicKey })
+            .signers([Keypair.fromSecretKey(provider.wallet.payer.secretKey)])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Unauthorized");
     });
 
     it("acceptOwnership: successful by pending admin", async () => {
       await withBlockhashRetry(() =>
         mailbox.methods
-        .acceptOwnership()
-        .accounts({ payer: admin.publicKey })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .acceptOwnership()
+          .accounts({ payer: admin.publicKey })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       const cfg = await mailbox.account.config.fetch(configPDA);
@@ -216,12 +216,12 @@ describe("Mailbox", () => {
     it("Grant role", async () => {
       await withBlockhashRetry(() =>
         mailbox.methods
-        .grantAccountRole(pauser.publicKey, { pauser: {} })
-        .accounts({
-          admin: admin.publicKey
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .grantAccountRole(pauser.publicKey, { pauser: {} })
+          .accounts({
+            admin: admin.publicKey
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
       const accountRoles = await mailbox.account.accountRoles.fetch(accountRolesPauserPDA);
       expect(accountRoles.roles).to.be.deep.eq([{ pauser: {} }]);
@@ -229,12 +229,12 @@ describe("Mailbox", () => {
     it("Revoke role", async () => {
       await withBlockhashRetry(() =>
         mailbox.methods
-        .revokeAccountRoles(pauser.publicKey)
-        .accounts({
-          admin: admin.publicKey
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .revokeAccountRoles(pauser.publicKey)
+          .accounts({
+            admin: admin.publicKey
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
       // Check that the account roles PDA was closed (account no longer exists)
       await expect(mailbox.account.accountRoles.fetch(accountRolesPauserPDA)).to.be.rejectedWith(
@@ -276,27 +276,27 @@ describe("Mailbox", () => {
 
     it("enableInboundMessagePath rejects when called by not admin", async () => {
       await expect(
-          withBlockhashRetry(() =>
-            mailbox.methods
-          .enableInboundMessagePath(LEDGER_LCHAIN_ID_BZ, LEDGER_MAILBOX_ADDRESS_BZ)
-          .accounts({
-            admin: payer.publicKey,
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Unauthorized");
+        withBlockhashRetry(() =>
+          mailbox.methods
+            .enableInboundMessagePath(LEDGER_LCHAIN_ID_BZ, LEDGER_MAILBOX_ADDRESS_BZ)
+            .accounts({
+              admin: payer.publicKey
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Unauthorized");
     });
 
     it("enableInboundMessagePath successful by admin", async () => {
       await withBlockhashRetry(() =>
         mailbox.methods
-        .enableInboundMessagePath(LEDGER_LCHAIN_ID_BZ, LEDGER_MAILBOX_ADDRESS_BZ)
-        .accounts({
-          admin: admin.publicKey,
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .enableInboundMessagePath(LEDGER_LCHAIN_ID_BZ, LEDGER_MAILBOX_ADDRESS_BZ)
+          .accounts({
+            admin: admin.publicKey
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       const inboundMessagePathAccount = await mailbox.account.inboundMessagePath.fetch(inboundMessagePathPDA);
@@ -321,41 +321,41 @@ describe("Mailbox", () => {
       );
 
       await expect(
-          withBlockhashRetry(() =>
-            mailbox.methods
-          .enableInboundMessagePath(LEDGER_LCHAIN_ID_BZ, anotherMailboxBytes)
-          .accounts({
-            admin: admin.publicKey,
-          })
-          .signers([admin])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("already in use");
+        withBlockhashRetry(() =>
+          mailbox.methods
+            .enableInboundMessagePath(LEDGER_LCHAIN_ID_BZ, anotherMailboxBytes)
+            .accounts({
+              admin: admin.publicKey
+            })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("already in use");
     });
 
     it("enableOutboundMessagePath rejects when called by not admin", async () => {
       await expect(
-          withBlockhashRetry(() =>
-            mailbox.methods
-          .enableOutboundMessagePath(LEDGER_LCHAIN_ID_BZ)
-          .accounts({
-            admin: payer.publicKey,
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Unauthorized");
+        withBlockhashRetry(() =>
+          mailbox.methods
+            .enableOutboundMessagePath(LEDGER_LCHAIN_ID_BZ)
+            .accounts({
+              admin: payer.publicKey
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Unauthorized");
     });
 
     it("enableOutboundMessagePath successful by admin", async () => {
       await withBlockhashRetry(() =>
         mailbox.methods
-        .enableOutboundMessagePath(LEDGER_LCHAIN_ID_BZ)
-        .accounts({
-          admin: admin.publicKey,
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .enableOutboundMessagePath(LEDGER_LCHAIN_ID_BZ)
+          .accounts({
+            admin: admin.publicKey
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       const outboundMessagePathAccount = await mailbox.account.outboundMessagePath.fetch(outboundMessagePathPDA);
@@ -385,12 +385,12 @@ describe("Mailbox", () => {
 
       await withBlockhashRetry(() =>
         mailbox.methods
-        .enableOutboundMessagePath(anotherChainIdBytes)
-        .accounts({
-          admin: admin.publicKey,
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .enableOutboundMessagePath(anotherChainIdBytes)
+          .accounts({
+            admin: admin.publicKey
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       //New one is set
@@ -414,27 +414,27 @@ describe("Mailbox", () => {
 
     it("disableInboundMessagePath rejects when called by not admin", async () => {
       await expect(
-          withBlockhashRetry(() =>
-            mailbox.methods
-          .disableInboundMessagePath(LEDGER_LCHAIN_ID_BZ)
-          .accounts({
-            admin: payer.publicKey,
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Unauthorized");
+        withBlockhashRetry(() =>
+          mailbox.methods
+            .disableInboundMessagePath(LEDGER_LCHAIN_ID_BZ)
+            .accounts({
+              admin: payer.publicKey
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Unauthorized");
     });
 
     it("disableInboundMessagePath successful by admin", async () => {
       await withBlockhashRetry(() =>
         mailbox.methods
-        .disableInboundMessagePath(LEDGER_LCHAIN_ID_BZ)
-        .accounts({
-          admin: admin.publicKey,
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .disableInboundMessagePath(LEDGER_LCHAIN_ID_BZ)
+          .accounts({
+            admin: admin.publicKey
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       expect(await provider.connection.getAccountInfo(inboundMessagePathPDA)).to.be.null;
@@ -449,27 +449,27 @@ describe("Mailbox", () => {
 
     it("disableOutboundMessagePath rejects when called by not admin", async () => {
       await expect(
-          withBlockhashRetry(() =>
-            mailbox.methods
-          .disableOutboundMessagePath(LEDGER_LCHAIN_ID_BZ)
-          .accounts({
-            admin: payer.publicKey,
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Unauthorized");
+        withBlockhashRetry(() =>
+          mailbox.methods
+            .disableOutboundMessagePath(LEDGER_LCHAIN_ID_BZ)
+            .accounts({
+              admin: payer.publicKey
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Unauthorized");
     });
 
     it("disableOutboundMessagePath successful by admin", async () => {
       await withBlockhashRetry(() =>
         mailbox.methods
-        .disableOutboundMessagePath(LEDGER_LCHAIN_ID_BZ)
-        .accounts({
-          admin: admin.publicKey,
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .disableOutboundMessagePath(LEDGER_LCHAIN_ID_BZ)
+          .accounts({
+            admin: admin.publicKey
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       expect(await provider.connection.getAccountInfo(outboundMessagePathPDA)).to.be.null;
@@ -504,22 +504,22 @@ describe("Mailbox", () => {
 
       await withBlockhashRetry(() =>
         mailbox.methods
-        .enableInboundMessagePath(LEDGER_LCHAIN_ID_BZ, LEDGER_MAILBOX_ADDRESS_BZ)
-        .accounts({
-          admin: admin.publicKey,
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .enableInboundMessagePath(LEDGER_LCHAIN_ID_BZ, LEDGER_MAILBOX_ADDRESS_BZ)
+          .accounts({
+            admin: admin.publicKey
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       await withBlockhashRetry(() =>
         mailboxReceiver.methods
-        .initialize(mailbox.programId)
-        .accounts({
-          deployer: provider.wallet.publicKey
-        })
-        .signers([Keypair.fromSecretKey(provider.wallet.payer.secretKey)])
-        .rpc({ commitment: "confirmed" })
+          .initialize(mailbox.programId)
+          .accounts({
+            deployer: provider.wallet.publicKey
+          })
+          .signers([Keypair.fromSecretKey(provider.wallet.payer.secretKey)])
+          .rpc({ commitment: "confirmed" })
       );
     });
 
@@ -582,26 +582,26 @@ describe("Mailbox", () => {
 
         await withBlockhashRetry(() =>
           consortium.methods
-          .postSessionPayload(payloadHashBytes, message.toBuffer(), message.toBuffer().length)
-          .accounts({
-            payer: payer.publicKey,
-            sessionPayload: sessionPayloadPDA
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
+            .postSessionPayload(payloadHashBytes, message.toBuffer(), message.toBuffer().length)
+            .accounts({
+              payer: payer.publicKey,
+              sessionPayload: sessionPayloadPDA
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
         );
 
         await withBlockhashRetry(() =>
           mailbox.methods
-          .deliverMessage(payloadHashBytes)
-          .accounts({
-            deliverer: payer.publicKey,
-            inboundMessagePath: inboundMessagePathPDA,
-            consortiumPayload: sessionPayloadPDA,
-            consortiumValidatedPayload: validatedPayloadPDA
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
+            .deliverMessage(payloadHashBytes)
+            .accounts({
+              deliverer: payer.publicKey,
+              inboundMessagePath: inboundMessagePathPDA,
+              consortiumPayload: sessionPayloadPDA,
+              consortiumValidatedPayload: validatedPayloadPDA
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
         );
 
         const messageInfo = await mailbox.account.messageV1Info.fetch(messageInfoPDA);
@@ -623,57 +623,6 @@ describe("Mailbox", () => {
       it(`handleMessage when dCaller is ${dCaller.name}`, async () => {
         await withBlockhashRetry(() =>
           mailbox.methods
-          .handleMessage(payloadHashBytes)
-          .accounts({
-            handler: user.publicKey,
-            recipientProgram: mailboxReceiver.programId
-          })
-          .remainingAccounts([
-            {
-              pubkey: user.publicKey,
-              isWritable: true,
-              isSigner: true
-            },
-            {
-              pubkey: receiverConfigPDA,
-              isWritable: false,
-              isSigner: false
-            },
-            {
-              pubkey: receiverMessageHandledPDA,
-              isWritable: true,
-              isSigner: false
-            },
-            {
-              pubkey: SystemProgram.programId,
-              isWritable: false,
-              isSigner: false
-            }
-          ])
-          .signers([user])
-          .rpc({ commitment: "confirmed" })
-        );
-
-        const messageInfo = await mailbox.account.messageV1Info.fetch(messageInfoPDA);
-        expect(messageInfo.message.messagePathIdentifier).to.be.deep.eq(inboundMessagePathBytes);
-        expect(messageInfo.message.nonce.toNumber()).to.be.eq(message.nonce);
-        expect(messageInfo.message.sender).to.be.deep.eq(Array.from(message.sender));
-        expect(messageInfo.message.recipient).to.be.deep.eq(Array.from(message.recipient));
-        expect(messageInfo.message.destinationCaller).to.be.deep.eq(dCaller.expectedDCallerAddress);
-        expect(messageInfo.message.body).to.be.deep.eq(message.body);
-        expect(messageInfo.status).to.deep.eq({ handled: {} });
-
-        expect(await mailboxReceiver.account.messageHandled.fetch(receiverMessageHandledPDA)).to.be.deep.eq({});
-
-        //Event
-        expect(MsgHandledEvents[0]).to.be.not.undefined;
-        expect(MsgHandledEvents[0].payloadHash).to.be.deep.eq(payloadHashBytes);
-      });
-
-      it("handleMessage rejects when already handled", async () => {
-        await expect(
-            withBlockhashRetry(() =>
-              mailbox.methods
             .handleMessage(payloadHashBytes)
             .accounts({
               handler: user.publicKey,
@@ -703,8 +652,59 @@ describe("Mailbox", () => {
             ])
             .signers([user])
             .rpc({ commitment: "confirmed" })
-            )
-          ).to.be.rejectedWith("InvalidPayloadState");
+        );
+
+        const messageInfo = await mailbox.account.messageV1Info.fetch(messageInfoPDA);
+        expect(messageInfo.message.messagePathIdentifier).to.be.deep.eq(inboundMessagePathBytes);
+        expect(messageInfo.message.nonce.toNumber()).to.be.eq(message.nonce);
+        expect(messageInfo.message.sender).to.be.deep.eq(Array.from(message.sender));
+        expect(messageInfo.message.recipient).to.be.deep.eq(Array.from(message.recipient));
+        expect(messageInfo.message.destinationCaller).to.be.deep.eq(dCaller.expectedDCallerAddress);
+        expect(messageInfo.message.body).to.be.deep.eq(message.body);
+        expect(messageInfo.status).to.deep.eq({ handled: {} });
+
+        expect(await mailboxReceiver.account.messageHandled.fetch(receiverMessageHandledPDA)).to.be.deep.eq({});
+
+        //Event
+        expect(MsgHandledEvents[0]).to.be.not.undefined;
+        expect(MsgHandledEvents[0].payloadHash).to.be.deep.eq(payloadHashBytes);
+      });
+
+      it("handleMessage rejects when already handled", async () => {
+        await expect(
+          withBlockhashRetry(() =>
+            mailbox.methods
+              .handleMessage(payloadHashBytes)
+              .accounts({
+                handler: user.publicKey,
+                recipientProgram: mailboxReceiver.programId
+              })
+              .remainingAccounts([
+                {
+                  pubkey: user.publicKey,
+                  isWritable: true,
+                  isSigner: true
+                },
+                {
+                  pubkey: receiverConfigPDA,
+                  isWritable: false,
+                  isSigner: false
+                },
+                {
+                  pubkey: receiverMessageHandledPDA,
+                  isWritable: true,
+                  isSigner: false
+                },
+                {
+                  pubkey: SystemProgram.programId,
+                  isWritable: false,
+                  isSigner: false
+                }
+              ])
+              .signers([user])
+              .rpc({ commitment: "confirmed" })
+          )
+        ).to.be.rejectedWith("InvalidPayloadState");
       });
     });
   });
@@ -726,13 +726,13 @@ describe("Mailbox", () => {
 
       await withBlockhashRetry(() =>
         consortium.methods
-        .postSessionPayload(message.toHashBytes(), message.toBuffer(), message.toBuffer().length)
-        .accounts({
-          payer: payer.publicKey,
-          sessionPayload: sessionPayloadPDA
-        })
-        .signers([payer])
-        .rpc({ commitment: "confirmed" })
+          .postSessionPayload(message.toHashBytes(), message.toBuffer(), message.toBuffer().length)
+          .accounts({
+            payer: payer.publicKey,
+            sessionPayload: sessionPayloadPDA
+          })
+          .signers([payer])
+          .rpc({ commitment: "confirmed" })
       );
     });
 
@@ -747,13 +747,13 @@ describe("Mailbox", () => {
 
       await withBlockhashRetry(() =>
         consortium.methods
-        .postSessionPayload(message.toHashBytes(), message.toBuffer(), message.toBuffer().length)
-        .accounts({
-          payer: payer.publicKey,
-          sessionPayload: message.sessionPayloadPDA(payer)
-        })
-        .signers([payer])
-        .rpc({ commitment: "confirmed" })
+          .postSessionPayload(message.toHashBytes(), message.toBuffer(), message.toBuffer().length)
+          .accounts({
+            payer: payer.publicKey,
+            sessionPayload: message.sessionPayloadPDA(payer)
+          })
+          .signers([payer])
+          .rpc({ commitment: "confirmed" })
       );
       const validatedPayloadPDA = PublicKey.findProgramAddressSync(
         [Buffer.from("validated_payload"), message.toHash()],
@@ -761,19 +761,19 @@ describe("Mailbox", () => {
       )[0];
 
       await expect(
-          withBlockhashRetry(() =>
-            mailbox.methods
-          .deliverMessage(message.toHashBytes())
-          .accounts({
-            deliverer: payer.publicKey,
-            inboundMessagePath: inboundMessagePathPDA,
-            consortiumPayload: message.sessionPayloadPDA(payer),
-            consortiumValidatedPayload: validatedPayloadPDA
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("consortium_validated_payload. Error Code: AccountNotInitialized");
+        withBlockhashRetry(() =>
+          mailbox.methods
+            .deliverMessage(message.toHashBytes())
+            .accounts({
+              deliverer: payer.publicKey,
+              inboundMessagePath: inboundMessagePathPDA,
+              consortiumPayload: message.sessionPayloadPDA(payer),
+              consortiumValidatedPayload: validatedPayloadPDA
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("consortium_validated_payload. Error Code: AccountNotInitialized");
     });
 
     it("Session payload not finished", async function () {
@@ -791,29 +791,29 @@ describe("Mailbox", () => {
       const chunk = message.toBuffer().subarray(0, message.toBuffer().length / 2);
       await withBlockhashRetry(() =>
         consortium.methods
-        .postSessionPayload(message.toHashBytes(), chunk, message.toBuffer().length)
-        .accounts({
-          payer: payer.publicKey,
-          sessionPayload: sessionPayloadPDA
-        })
-        .signers([payer])
-        .rpc({ commitment: "confirmed" })
-      );
-
-      await expect(
-          withBlockhashRetry(() =>
-            mailbox.methods
-          .deliverMessage(message.toHashBytes())
+          .postSessionPayload(message.toHashBytes(), chunk, message.toBuffer().length)
           .accounts({
-            deliverer: payer.publicKey,
-            inboundMessagePath: inboundMessagePathPDA,
-            consortiumPayload: sessionPayloadPDA,
-            consortiumValidatedPayload: validatedPayloadPDA
+            payer: payer.publicKey,
+            sessionPayload: sessionPayloadPDA
           })
           .signers([payer])
           .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("InvalidPayloadHash");
+      );
+
+      await expect(
+        withBlockhashRetry(() =>
+          mailbox.methods
+            .deliverMessage(message.toHashBytes())
+            .accounts({
+              deliverer: payer.publicKey,
+              inboundMessagePath: inboundMessagePathPDA,
+              consortiumPayload: sessionPayloadPDA,
+              consortiumValidatedPayload: validatedPayloadPDA
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("InvalidPayloadHash");
     });
 
     it("SessionPayloadPDA does not match hash", async function () {
@@ -828,46 +828,46 @@ describe("Mailbox", () => {
 
       await withBlockhashRetry(() =>
         consortium.methods
-        .postSessionPayload(otherMessage.toHashBytes(), otherMessage.toBuffer(), otherMessage.toBuffer().length)
-        .accounts({
-          payer: payer.publicKey,
-          sessionPayload: otherMessage.sessionPayloadPDA(payer)
-        })
-        .signers([payer])
-        .rpc({ commitment: "confirmed" })
-      );
-
-      await expect(
-          withBlockhashRetry(() =>
-            mailbox.methods
-          .deliverMessage(message.toHashBytes())
+          .postSessionPayload(otherMessage.toHashBytes(), otherMessage.toBuffer(), otherMessage.toBuffer().length)
           .accounts({
-            deliverer: payer.publicKey,
-            inboundMessagePath: inboundMessagePathPDA,
-            consortiumPayload: otherMessage.sessionPayloadPDA(payer),
-            consortiumValidatedPayload: validatedPayloadPDA
+            payer: payer.publicKey,
+            sessionPayload: otherMessage.sessionPayloadPDA(payer)
           })
           .signers([payer])
           .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("consortium_payload. Error Code: ConstraintSeeds");
+      );
+
+      await expect(
+        withBlockhashRetry(() =>
+          mailbox.methods
+            .deliverMessage(message.toHashBytes())
+            .accounts({
+              deliverer: payer.publicKey,
+              inboundMessagePath: inboundMessagePathPDA,
+              consortiumPayload: otherMessage.sessionPayloadPDA(payer),
+              consortiumValidatedPayload: validatedPayloadPDA
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("consortium_payload. Error Code: ConstraintSeeds");
     });
 
     it("Invalid deliverer", async function () {
       await expect(
-          withBlockhashRetry(() =>
-            mailbox.methods
-          .deliverMessage(message.toHashBytes())
-          .accounts({
-            deliverer: user.publicKey,
-            inboundMessagePath: inboundMessagePathPDA,
-            consortiumPayload: sessionPayloadPDA,
-            consortiumValidatedPayload: validatedPayloadPDA
-          })
-          .signers([user])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("consortium_payload. Error Code: ConstraintSeeds");
+        withBlockhashRetry(() =>
+          mailbox.methods
+            .deliverMessage(message.toHashBytes())
+            .accounts({
+              deliverer: user.publicKey,
+              inboundMessagePath: inboundMessagePathPDA,
+              consortiumPayload: sessionPayloadPDA,
+              consortiumValidatedPayload: validatedPayloadPDA
+            })
+            .signers([user])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("consortium_payload. Error Code: ConstraintSeeds");
     });
 
     it("ValidatedPayloadPDA does not match hash", async function () {
@@ -883,19 +883,19 @@ describe("Mailbox", () => {
       ).validatedPayloadPDA;
 
       await expect(
-          withBlockhashRetry(() =>
-            mailbox.methods
-          .deliverMessage(message.toHashBytes())
-          .accounts({
-            deliverer: payer.publicKey,
-            inboundMessagePath: inboundMessagePathPDA,
-            consortiumPayload: sessionPayloadPDA,
-            consortiumValidatedPayload: otherValidatedPayloadPDA
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("consortium_validated_payload. Error Code: ConstraintSeeds");
+        withBlockhashRetry(() =>
+          mailbox.methods
+            .deliverMessage(message.toHashBytes())
+            .accounts({
+              deliverer: payer.publicKey,
+              inboundMessagePath: inboundMessagePathPDA,
+              consortiumPayload: sessionPayloadPDA,
+              consortiumValidatedPayload: otherValidatedPayloadPDA
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("consortium_validated_payload. Error Code: ConstraintSeeds");
     });
 
     it("deliverMessage rejects when message contains invalid path", async function () {
@@ -916,29 +916,29 @@ describe("Mailbox", () => {
 
       await withBlockhashRetry(() =>
         consortium.methods
-        .postSessionPayload(message.toHashBytes(), message.toBuffer(), message.toBuffer().length)
-        .accounts({
-          payer: payer.publicKey,
-          sessionPayload: message.sessionPayloadPDA(payer)
-        })
-        .signers([payer])
-        .rpc({ commitment: "confirmed" })
-      );
-
-      await expect(
-          withBlockhashRetry(() =>
-            mailbox.methods
-          .deliverMessage(message.toHashBytes())
+          .postSessionPayload(message.toHashBytes(), message.toBuffer(), message.toBuffer().length)
           .accounts({
-            deliverer: payer.publicKey,
-            inboundMessagePath: inboundMessagePathPDA,
-            consortiumPayload: sessionPayloadPDA,
-            consortiumValidatedPayload: validatedPayloadPDA
+            payer: payer.publicKey,
+            sessionPayload: message.sessionPayloadPDA(payer)
           })
           .signers([payer])
           .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("InvalidMessagePath");
+      );
+
+      await expect(
+        withBlockhashRetry(() =>
+          mailbox.methods
+            .deliverMessage(message.toHashBytes())
+            .accounts({
+              deliverer: payer.publicKey,
+              inboundMessagePath: inboundMessagePathPDA,
+              consortiumPayload: sessionPayloadPDA,
+              consortiumValidatedPayload: validatedPayloadPDA
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("InvalidMessagePath");
     });
 
     it("deliverMessage rejects on repeated call", async function () {
@@ -958,31 +958,17 @@ describe("Mailbox", () => {
 
       await withBlockhashRetry(() =>
         consortium.methods
-        .postSessionPayload(message.toHashBytes(), message.toBuffer(), message.toBuffer().length)
-        .accounts({
-          payer: payer.publicKey,
-          sessionPayload: message.sessionPayloadPDA(payer)
-        })
-        .signers([payer])
-        .rpc({ commitment: "confirmed" })
+          .postSessionPayload(message.toHashBytes(), message.toBuffer(), message.toBuffer().length)
+          .accounts({
+            payer: payer.publicKey,
+            sessionPayload: message.sessionPayloadPDA(payer)
+          })
+          .signers([payer])
+          .rpc({ commitment: "confirmed" })
       );
 
       await withBlockhashRetry(() =>
         mailbox.methods
-        .deliverMessage(message.toHashBytes())
-        .accounts({
-          deliverer: payer.publicKey,
-          inboundMessagePath: inboundMessagePathPDA,
-          consortiumPayload: sessionPayloadPDA,
-          consortiumValidatedPayload: validatedPayloadPDA
-        })
-        .signers([payer])
-        .rpc({ commitment: "confirmed" })
-      );
-
-      await expect(
-          withBlockhashRetry(() =>
-            mailbox.methods
           .deliverMessage(message.toHashBytes())
           .accounts({
             deliverer: payer.publicKey,
@@ -992,8 +978,22 @@ describe("Mailbox", () => {
           })
           .signers([payer])
           .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith(`account Address { address: ${messageInfoPDA.toBase58()}, base: None } already in use`);
+      );
+
+      await expect(
+        withBlockhashRetry(() =>
+          mailbox.methods
+            .deliverMessage(message.toHashBytes())
+            .accounts({
+              deliverer: payer.publicKey,
+              inboundMessagePath: inboundMessagePathPDA,
+              consortiumPayload: sessionPayloadPDA,
+              consortiumValidatedPayload: validatedPayloadPDA
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith(`account Address { address: ${messageInfoPDA.toBase58()}, base: None } already in use`);
     });
 
     it("deliverMessage rejects when selector is invalid", async function () {
@@ -1011,29 +1011,29 @@ describe("Mailbox", () => {
 
       await withBlockhashRetry(() =>
         consortium.methods
-        .postSessionPayload(message.toHashBytes(), message.toBuffer(), message.toBuffer().length)
-        .accounts({
-          payer: payer.publicKey,
-          sessionPayload: message.sessionPayloadPDA(payer)
-        })
-        .signers([payer])
-        .rpc({ commitment: "confirmed" })
-      );
-
-      await expect(
-          withBlockhashRetry(() =>
-            mailbox.methods
-          .deliverMessage(message.toHashBytes())
+          .postSessionPayload(message.toHashBytes(), message.toBuffer(), message.toBuffer().length)
           .accounts({
-            deliverer: payer.publicKey,
-            inboundMessagePath: inboundMessagePathPDA,
-            consortiumPayload: sessionPayloadPDA,
-            consortiumValidatedPayload: validatedPayloadPDA
+            payer: payer.publicKey,
+            sessionPayload: message.sessionPayloadPDA(payer)
           })
           .signers([payer])
           .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("InvalidPayloadSelector");
+      );
+
+      await expect(
+        withBlockhashRetry(() =>
+          mailbox.methods
+            .deliverMessage(message.toHashBytes())
+            .accounts({
+              deliverer: payer.publicKey,
+              inboundMessagePath: inboundMessagePathPDA,
+              consortiumPayload: sessionPayloadPDA,
+              consortiumValidatedPayload: validatedPayloadPDA
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("InvalidPayloadSelector");
     });
   });
 
@@ -1053,49 +1053,49 @@ describe("Mailbox", () => {
 
       await withBlockhashRetry(() =>
         consortium.methods
-        .postSessionPayload(message.toHashBytes(), message.toBuffer(), message.toBuffer().length)
-        .accounts({
-          payer: payer.publicKey,
-          sessionPayload: sessionPayloadPDA
-        })
-        .signers([payer])
-        .rpc({ commitment: "confirmed" })
+          .postSessionPayload(message.toHashBytes(), message.toBuffer(), message.toBuffer().length)
+          .accounts({
+            payer: payer.publicKey,
+            sessionPayload: sessionPayloadPDA
+          })
+          .signers([payer])
+          .rpc({ commitment: "confirmed" })
       );
 
       await expect(
-          withBlockhashRetry(() =>
-            mailbox.methods
-          .handleMessage(message.toHashBytes())
-          .accounts({
-            handler: user.publicKey,
-            recipientProgram: mailboxReceiver.programId
-          })
-          .remainingAccounts([
-            {
-              pubkey: user.publicKey,
-              isWritable: true,
-              isSigner: true
-            },
-            {
-              pubkey: message.receiverConfigPDA(),
-              isWritable: false,
-              isSigner: false
-            },
-            {
-              pubkey: message.receiverMessageHandledPDA(),
-              isWritable: true,
-              isSigner: false
-            },
-            {
-              pubkey: SystemProgram.programId,
-              isWritable: false,
-              isSigner: false
-            }
-          ])
-          .signers([user])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("message_info. Error Code: AccountNotInitialized");
+        withBlockhashRetry(() =>
+          mailbox.methods
+            .handleMessage(message.toHashBytes())
+            .accounts({
+              handler: user.publicKey,
+              recipientProgram: mailboxReceiver.programId
+            })
+            .remainingAccounts([
+              {
+                pubkey: user.publicKey,
+                isWritable: true,
+                isSigner: true
+              },
+              {
+                pubkey: message.receiverConfigPDA(),
+                isWritable: false,
+                isSigner: false
+              },
+              {
+                pubkey: message.receiverMessageHandledPDA(),
+                isWritable: true,
+                isSigner: false
+              },
+              {
+                pubkey: SystemProgram.programId,
+                isWritable: false,
+                isSigner: false
+              }
+            ])
+            .signers([user])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("message_info. Error Code: AccountNotInitialized");
     });
 
     it("handleMessage rejects when recipient program is invalid", async function () {
@@ -1111,62 +1111,62 @@ describe("Mailbox", () => {
 
       await withBlockhashRetry(() =>
         consortium.methods
-        .postSessionPayload(message.toHashBytes(), message.toBuffer(), message.toBuffer().length)
-        .accounts({
-          payer: payer.publicKey,
-          sessionPayload: sessionPayloadPDA
-        })
-        .signers([payer])
-        .rpc({ commitment: "confirmed" })
+          .postSessionPayload(message.toHashBytes(), message.toBuffer(), message.toBuffer().length)
+          .accounts({
+            payer: payer.publicKey,
+            sessionPayload: sessionPayloadPDA
+          })
+          .signers([payer])
+          .rpc({ commitment: "confirmed" })
       );
 
       await withBlockhashRetry(() =>
         mailbox.methods
-        .deliverMessage(message.toHashBytes())
-        .accounts({
-          deliverer: payer.publicKey,
-          inboundMessagePath: inboundMessagePathPDA,
-          consortiumPayload: sessionPayloadPDA,
-          consortiumValidatedPayload: validatedPayloadPDA
-        })
-        .signers([payer])
-        .rpc({ commitment: "confirmed" })
+          .deliverMessage(message.toHashBytes())
+          .accounts({
+            deliverer: payer.publicKey,
+            inboundMessagePath: inboundMessagePathPDA,
+            consortiumPayload: sessionPayloadPDA,
+            consortiumValidatedPayload: validatedPayloadPDA
+          })
+          .signers([payer])
+          .rpc({ commitment: "confirmed" })
       );
 
       await expect(
-          withBlockhashRetry(() =>
-            mailbox.methods
-          .handleMessage(message.toHashBytes())
-          .accounts({
-            handler: payer.publicKey,
-            recipientProgram: assetRouter.programId
-          })
-          .remainingAccounts([
-            {
-              pubkey: payer.publicKey,
-              isWritable: true,
-              isSigner: true
-            },
-            {
-              pubkey: message.receiverConfigPDA(),
-              isWritable: false,
-              isSigner: false
-            },
-            {
-              pubkey: message.receiverMessageHandledPDA(),
-              isWritable: true,
-              isSigner: false
-            },
-            {
-              pubkey: SystemProgram.programId,
-              isWritable: false,
-              isSigner: false
-            }
-          ])
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.rejectedWith("recipient_program. Error Code: ConstraintAddress");
+        withBlockhashRetry(() =>
+          mailbox.methods
+            .handleMessage(message.toHashBytes())
+            .accounts({
+              handler: payer.publicKey,
+              recipientProgram: assetRouter.programId
+            })
+            .remainingAccounts([
+              {
+                pubkey: payer.publicKey,
+                isWritable: true,
+                isSigner: true
+              },
+              {
+                pubkey: message.receiverConfigPDA(),
+                isWritable: false,
+                isSigner: false
+              },
+              {
+                pubkey: message.receiverMessageHandledPDA(),
+                isWritable: true,
+                isSigner: false
+              },
+              {
+                pubkey: SystemProgram.programId,
+                isWritable: false,
+                isSigner: false
+              }
+            ])
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.rejectedWith("recipient_program. Error Code: ConstraintAddress");
     });
 
     it("handleMessage rejects when dCaller is invalid", async function () {
@@ -1184,62 +1184,62 @@ describe("Mailbox", () => {
 
       await withBlockhashRetry(() =>
         consortium.methods
-        .postSessionPayload(message.toHashBytes(), message.toBuffer(), message.toBuffer().length)
-        .accounts({
-          payer: payer.publicKey,
-          sessionPayload: sessionPayloadPDA
-        })
-        .signers([payer])
-        .rpc({ commitment: "confirmed" })
+          .postSessionPayload(message.toHashBytes(), message.toBuffer(), message.toBuffer().length)
+          .accounts({
+            payer: payer.publicKey,
+            sessionPayload: sessionPayloadPDA
+          })
+          .signers([payer])
+          .rpc({ commitment: "confirmed" })
       );
 
       await withBlockhashRetry(() =>
         mailbox.methods
-        .deliverMessage(message.toHashBytes())
-        .accounts({
-          deliverer: payer.publicKey,
-          inboundMessagePath: inboundMessagePathPDA,
-          consortiumPayload: sessionPayloadPDA,
-          consortiumValidatedPayload: validatedPayloadPDA
-        })
-        .signers([payer])
-        .rpc({ commitment: "confirmed" })
+          .deliverMessage(message.toHashBytes())
+          .accounts({
+            deliverer: payer.publicKey,
+            inboundMessagePath: inboundMessagePathPDA,
+            consortiumPayload: sessionPayloadPDA,
+            consortiumValidatedPayload: validatedPayloadPDA
+          })
+          .signers([payer])
+          .rpc({ commitment: "confirmed" })
       );
 
       await expect(
-          withBlockhashRetry(() =>
-            mailbox.methods
-          .handleMessage(message.toHashBytes())
-          .accounts({
-            handler: user.publicKey,
-            recipientProgram: mailboxReceiver.programId
-          })
-          .remainingAccounts([
-            {
-              pubkey: user.publicKey,
-              isWritable: true,
-              isSigner: true
-            },
-            {
-              pubkey: message.receiverConfigPDA(),
-              isWritable: false,
-              isSigner: false
-            },
-            {
-              pubkey: message.receiverMessageHandledPDA(),
-              isWritable: true,
-              isSigner: false
-            },
-            {
-              pubkey: SystemProgram.programId,
-              isWritable: false,
-              isSigner: false
-            }
-          ])
-          .signers([user])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("InvalidDestinationCaller");
+        withBlockhashRetry(() =>
+          mailbox.methods
+            .handleMessage(message.toHashBytes())
+            .accounts({
+              handler: user.publicKey,
+              recipientProgram: mailboxReceiver.programId
+            })
+            .remainingAccounts([
+              {
+                pubkey: user.publicKey,
+                isWritable: true,
+                isSigner: true
+              },
+              {
+                pubkey: message.receiverConfigPDA(),
+                isWritable: false,
+                isSigner: false
+              },
+              {
+                pubkey: message.receiverMessageHandledPDA(),
+                isWritable: true,
+                isSigner: false
+              },
+              {
+                pubkey: SystemProgram.programId,
+                isWritable: false,
+                isSigner: false
+              }
+            ])
+            .signers([user])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("InvalidDestinationCaller");
     });
   });
 
@@ -1254,16 +1254,16 @@ describe("Mailbox", () => {
       const maxPayloadSize = randomNumber(3);
 
       await expect(
-          withBlockhashRetry(() =>
-            mailbox.methods
-          .setSenderConfig(sender.publicKey, maxPayloadSize, true, sender.publicKey)
-          .accounts({
-            admin: payer.publicKey,
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Unauthorized");
+        withBlockhashRetry(() =>
+          mailbox.methods
+            .setSenderConfig(sender.publicKey, maxPayloadSize, true, sender.publicKey)
+            .accounts({
+              admin: payer.publicKey
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Unauthorized");
     });
 
     it("setSenderConfig successful by admin", async () => {
@@ -1271,12 +1271,12 @@ describe("Mailbox", () => {
 
       await withBlockhashRetry(() =>
         mailbox.methods
-        .setSenderConfig(sender.publicKey, maxPayloadSize, true, sender.publicKey)
-        .accounts({
-          admin: admin.publicKey,
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .setSenderConfig(sender.publicKey, maxPayloadSize, true, sender.publicKey)
+          .accounts({
+            admin: admin.publicKey
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       const senderConfigAccount = await mailbox.account.senderConfig.fetch(senderConfigPDA);
@@ -1289,12 +1289,12 @@ describe("Mailbox", () => {
 
       await withBlockhashRetry(() =>
         mailbox.methods
-        .setSenderConfig(sender.publicKey, maxPayloadSize, false, sender.publicKey)
-        .accounts({
-          admin: admin.publicKey,
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .setSenderConfig(sender.publicKey, maxPayloadSize, false, sender.publicKey)
+          .accounts({
+            admin: admin.publicKey
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       const senderConfigAccount = await mailbox.account.senderConfig.fetch(senderConfigPDA);
@@ -1304,27 +1304,27 @@ describe("Mailbox", () => {
 
     it("setSenderConfig rejects when called by not admin", async () => {
       await expect(
-          withBlockhashRetry(() =>
-            mailbox.methods
-          .unsetSenderConfig(sender.publicKey)
-          .accounts({
-            admin: payer.publicKey,
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Unauthorized");
+        withBlockhashRetry(() =>
+          mailbox.methods
+            .unsetSenderConfig(sender.publicKey)
+            .accounts({
+              admin: payer.publicKey
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Unauthorized");
     });
 
     it("unsetSenderConfig successful by admin", async () => {
       await withBlockhashRetry(() =>
         mailbox.methods
-        .unsetSenderConfig(sender.publicKey)
-        .accounts({
-          admin: admin.publicKey,
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .unsetSenderConfig(sender.publicKey)
+          .accounts({
+            admin: admin.publicKey
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       expect(await provider.connection.getAccountInfo(senderConfigPDA)).to.be.null;
@@ -1346,22 +1346,22 @@ describe("Mailbox", () => {
 
       await withBlockhashRetry(() =>
         mailbox.methods
-        .enableOutboundMessagePath(LEDGER_LCHAIN_ID_BZ)
-        .accounts({
-          admin: admin.publicKey,
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .enableOutboundMessagePath(LEDGER_LCHAIN_ID_BZ)
+          .accounts({
+            admin: admin.publicKey
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       await withBlockhashRetry(() =>
         mailbox.methods
-        .setSenderConfig(payerFeeExempt.publicKey, customMaxPayloadSize, true, payerFeeExempt.publicKey)
-        .accounts({
-          admin: admin.publicKey,
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .setSenderConfig(payerFeeExempt.publicKey, customMaxPayloadSize, true, payerFeeExempt.publicKey)
+          .accounts({
+            admin: admin.publicKey
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
     });
 
@@ -1393,17 +1393,17 @@ describe("Mailbox", () => {
 
       await withBlockhashRetry(() =>
         mailbox.methods
-        .sendMessage(body, recipientBz, destinationCallerBz, new BN(0))
-        .accountsPartial({
-          feePayer: payer.publicKey,
-          senderAuthority: payer.publicKey,
-          outboundMessage: outboundMessagePDA,
-          outboundMessagePath: outboundMessagePathPDA,
-          treasury: treasury.publicKey,
-          senderConfig: null
-        })
-        .signers([payer])
-        .rpc({ commitment: "confirmed" })
+          .sendMessage(body, recipientBz, destinationCallerBz, new BN(0))
+          .accountsPartial({
+            feePayer: payer.publicKey,
+            senderAuthority: payer.publicKey,
+            outboundMessage: outboundMessagePDA,
+            outboundMessagePath: outboundMessagePathPDA,
+            treasury: treasury.publicKey,
+            senderConfig: null
+          })
+          .signers([payer])
+          .rpc({ commitment: "confirmed" })
       );
 
       const outboundMessageAccount = await provider.connection.getAccountInfo(outboundMessagePDA);
@@ -1439,12 +1439,12 @@ describe("Mailbox", () => {
       // we use system program just for ease of testing
       await withBlockhashRetry(() =>
         mailbox.methods
-        .setSenderConfig(payerFeeExempt.publicKey, customMaxPayloadSize, true, payerFeeExempt.publicKey)
-        .accounts({
-          admin: admin.publicKey,
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .setSenderConfig(payerFeeExempt.publicKey, customMaxPayloadSize, true, payerFeeExempt.publicKey)
+          .accounts({
+            admin: admin.publicKey
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       const balanceBefore = await provider.connection.getBalance(payerFeeExempt.publicKey);
@@ -1452,19 +1452,20 @@ describe("Mailbox", () => {
 
       await withBlockhashRetry(() =>
         mailbox.methods
-        .sendMessage(body, recipientBz, destinationCallerBz, new BN(0))
-        .accountsPartial({
-          feePayer: payerFeeExempt.publicKey,
-          senderAuthority: payerFeeExempt.publicKey,
-          outboundMessage: outboundMessagePDA,
-          outboundMessagePath: outboundMessagePathPDA,
-          senderConfig: PublicKey.findProgramAddressSync(
-            [Buffer.from("sender_config"), payerFeeExempt.publicKey.toBuffer()],
-            mailbox.programId)[0],
-          treasury: null
-        })
-        .signers([payerFeeExempt])
-        .rpc({ commitment: "confirmed" })
+          .sendMessage(body, recipientBz, destinationCallerBz, new BN(0))
+          .accountsPartial({
+            feePayer: payerFeeExempt.publicKey,
+            senderAuthority: payerFeeExempt.publicKey,
+            outboundMessage: outboundMessagePDA,
+            outboundMessagePath: outboundMessagePathPDA,
+            senderConfig: PublicKey.findProgramAddressSync(
+              [Buffer.from("sender_config"), payerFeeExempt.publicKey.toBuffer()],
+              mailbox.programId
+            )[0],
+            treasury: null
+          })
+          .signers([payerFeeExempt])
+          .rpc({ commitment: "confirmed" })
       );
 
       const outboundMessageAccount = await provider.connection.getAccountInfo(outboundMessagePDA);
@@ -1501,21 +1502,21 @@ describe("Mailbox", () => {
       )[0];
 
       await expect(
-          withBlockhashRetry(() =>
-            mailbox.methods
-          .sendMessage(body, recipientBz, destinationCallerBz, new BN(0))
-          .accountsPartial({
-            feePayer: payer.publicKey,
-            senderAuthority: payer.publicKey,
-            outboundMessage: outboundMessagePDA,
-            outboundMessagePath: outboundMessagePathPDA,
-            treasury: treasury.publicKey,
-            senderConfig: null
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("PayloadTooLarge");
+        withBlockhashRetry(() =>
+          mailbox.methods
+            .sendMessage(body, recipientBz, destinationCallerBz, new BN(0))
+            .accountsPartial({
+              feePayer: payer.publicKey,
+              senderAuthority: payer.publicKey,
+              outboundMessage: outboundMessagePDA,
+              outboundMessagePath: outboundMessagePathPDA,
+              treasury: treasury.publicKey,
+              senderConfig: null
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("PayloadTooLarge");
     });
   });
 
@@ -1543,17 +1544,17 @@ describe("Mailbox", () => {
 
       await withBlockhashRetry(() =>
         mailbox.methods
-        .sendMessage(body, recipientBz, destinationCallerBz, new BN(0))
-        .accountsPartial({
-          feePayer: payer.publicKey,
-          senderAuthority: payer.publicKey,
-          outboundMessage: pda,
-          outboundMessagePath: outboundMessagePathPDA,
-          treasury: treasury.publicKey,
-          senderConfig: null
-        })
-        .signers([payer])
-        .rpc({ commitment: "confirmed" })
+          .sendMessage(body, recipientBz, destinationCallerBz, new BN(0))
+          .accountsPartial({
+            feePayer: payer.publicKey,
+            senderAuthority: payer.publicKey,
+            outboundMessage: pda,
+            outboundMessagePath: outboundMessagePathPDA,
+            treasury: treasury.publicKey,
+            senderConfig: null
+          })
+          .signers([payer])
+          .rpc({ commitment: "confirmed" })
       );
 
       return { nonce, pda };
@@ -1570,16 +1571,16 @@ describe("Mailbox", () => {
 
     it("deleteMessage rejects when called by not admin", async () => {
       await expect(
-          withBlockhashRetry(() =>
-            mailbox.methods
-          .deleteMessage(nonceToDelete)
-          .accounts({
-            payer: payer.publicKey,
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("An address constraint was violated");
+        withBlockhashRetry(() =>
+          mailbox.methods
+            .deleteMessage(nonceToDelete)
+            .accounts({
+              payer: payer.publicKey
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("An address constraint was violated");
 
       // PDA must still exist
       expect(await provider.connection.getAccountInfo(outboundMessagePDAToDelete)).to.be.not.null;
@@ -1593,13 +1594,13 @@ describe("Mailbox", () => {
 
       await withBlockhashRetry(() =>
         mailbox.methods
-        .deleteMessage(nonceToDelete)
-        .accounts({
-          payer: admin.publicKey,
-          outboundMessage: outboundMessagePDAToDelete,
-        })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .deleteMessage(nonceToDelete)
+          .accounts({
+            payer: admin.publicKey,
+            outboundMessage: outboundMessagePDAToDelete
+          })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
 
       // Account must no longer exist (0 lamports, owned by System Program, 0 data)
@@ -1638,28 +1639,32 @@ describe("Mailbox", () => {
     it("Grant pauser role: successful by admin", async () => {
       await withBlockhashRetry(() =>
         mailbox.methods
-        .grantAccountRole(pauser.publicKey, { pauser: {} })
-        .accounts({ admin: admin.publicKey })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+          .grantAccountRole(pauser.publicKey, { pauser: {} })
+          .accounts({ admin: admin.publicKey })
+          .signers([admin])
+          .rpc({ commitment: "confirmed" })
       );
     });
 
     it("Pause rejects when called by not pauser", async () => {
       await expect(
-          withBlockhashRetry(() =>
-            mailbox.methods.pause().accounts({ pauser: payer.publicKey }).signers([payer]).rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("AccountNotInitialized");
+        withBlockhashRetry(() =>
+          mailbox.methods
+            .pause()
+            .accounts({ pauser: payer.publicKey })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("AccountNotInitialized");
     });
 
     it("Pauser can set on pause", async () => {
       await withBlockhashRetry(() =>
         mailbox.methods
-        .pause()
-        .accounts({ pauser: pauser.publicKey })
-        .signers([pauser])
-        .rpc({ commitment: "confirmed" })
+          .pause()
+          .accounts({ pauser: pauser.publicKey })
+          .signers([pauser])
+          .rpc({ commitment: "confirmed" })
       );
 
       expect(PauseEvents[0]).to.be.not.undefined;
@@ -1668,10 +1673,14 @@ describe("Mailbox", () => {
 
     it("Pause rejects when contract is already paused", async () => {
       await expect(
-          withBlockhashRetry(() =>
-            mailbox.methods.pause().accounts({ pauser: pauser.publicKey }).signers([pauser]).rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Paused");
+        withBlockhashRetry(() =>
+          mailbox.methods
+            .pause()
+            .accounts({ pauser: pauser.publicKey })
+            .signers([pauser])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Paused");
     });
 
     //Deliver
@@ -1688,29 +1697,29 @@ describe("Mailbox", () => {
 
       await withBlockhashRetry(() =>
         consortium.methods
-        .postSessionPayload(message.toHashBytes(), message.toBuffer(), message.toBuffer().length)
-        .accounts({
-          payer: payer.publicKey,
-          sessionPayload: message.sessionPayloadPDA(payer)
-        })
-        .signers([payer])
-        .rpc({ commitment: "confirmed" })
-      );
-
-      await expect(
-          withBlockhashRetry(() =>
-            mailbox.methods
-          .deliverMessage(message.toHashBytes())
+          .postSessionPayload(message.toHashBytes(), message.toBuffer(), message.toBuffer().length)
           .accounts({
-            deliverer: payer.publicKey,
-            inboundMessagePath: inboundMessagePathPDA,
-            consortiumPayload: sessionPayloadPDA,
-            consortiumValidatedPayload: validatedPayloadPDA
+            payer: payer.publicKey,
+            sessionPayload: message.sessionPayloadPDA(payer)
           })
           .signers([payer])
           .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Paused");
+      );
+
+      await expect(
+        withBlockhashRetry(() =>
+          mailbox.methods
+            .deliverMessage(message.toHashBytes())
+            .accounts({
+              deliverer: payer.publicKey,
+              inboundMessagePath: inboundMessagePathPDA,
+              consortiumPayload: sessionPayloadPDA,
+              consortiumValidatedPayload: validatedPayloadPDA
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Paused");
     });
 
     //Delete
@@ -1718,17 +1727,17 @@ describe("Mailbox", () => {
       expect(nonceForPauseDeleteTest, "expected a surviving outbound message from Delete describe").to.be.not.undefined;
 
       await expect(
-          withBlockhashRetry(() =>
-            mailbox.methods
-          .deleteMessage(nonceForPauseDeleteTest!)
-          .accounts({
-            payer: admin.publicKey,
-            outboundMessage: outboundMessagePDASurvivor,
-          })
-          .signers([admin])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Paused");
+        withBlockhashRetry(() =>
+          mailbox.methods
+            .deleteMessage(nonceForPauseDeleteTest!)
+            .accounts({
+              payer: admin.publicKey,
+              outboundMessage: outboundMessagePDASurvivor
+            })
+            .signers([admin])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Paused");
     });
 
     //Send
@@ -1745,38 +1754,38 @@ describe("Mailbox", () => {
       )[0];
 
       await expect(
-          withBlockhashRetry(() =>
-            mailbox.methods
-          .sendMessage(body, recipientBz, destinationCallerBz, new BN(0))
-          .accountsPartial({
-            feePayer: payer.publicKey,
-            senderAuthority: payer.publicKey,
-            outboundMessage: outboundMessagePDA,
-            outboundMessagePath: outboundMessagePathPDA,
-            treasury: treasury.publicKey,
-            senderConfig: null
-          })
-          .signers([payer])
-          .rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Paused");
+        withBlockhashRetry(() =>
+          mailbox.methods
+            .sendMessage(body, recipientBz, destinationCallerBz, new BN(0))
+            .accountsPartial({
+              feePayer: payer.publicKey,
+              senderAuthority: payer.publicKey,
+              outboundMessage: outboundMessagePDA,
+              outboundMessagePath: outboundMessagePathPDA,
+              treasury: treasury.publicKey,
+              senderConfig: null
+            })
+            .signers([payer])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Paused");
     });
 
     it("Pauser can not disable pause", async () => {
       await expect(
-          withBlockhashRetry(() =>
-            mailbox.methods.unpause().accounts({ admin: pauser.publicKey }).signers([pauser]).rpc({ commitment: "confirmed" })
-          )
-        ).to.be.rejectedWith("Unauthorized");
+        withBlockhashRetry(() =>
+          mailbox.methods
+            .unpause()
+            .accounts({ admin: pauser.publicKey })
+            .signers([pauser])
+            .rpc({ commitment: "confirmed" })
+        )
+      ).to.be.rejectedWith("Unauthorized");
     });
 
     it("Admin can disable pause", async () => {
       await withBlockhashRetry(() =>
-        mailbox.methods
-        .unpause()
-        .accounts({ admin: admin.publicKey })
-        .signers([admin])
-        .rpc({ commitment: "confirmed" })
+        mailbox.methods.unpause().accounts({ admin: admin.publicKey }).signers([admin]).rpc({ commitment: "confirmed" })
       );
 
       expect(PauseEvents[0]).to.be.not.undefined;

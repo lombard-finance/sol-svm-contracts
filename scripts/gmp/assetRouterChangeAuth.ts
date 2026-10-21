@@ -25,7 +25,10 @@ if (!process.env.PROGRAM_ID) {
   process.exit(1);
 }
 const programId = new PublicKey(process.env.PROGRAM_ID);
-const program = new anchor.Program(require("../../target/idl/asset_router.json"), provider) as anchor.Program<AssetRouter>;
+const program = new anchor.Program(
+  require("../../target/idl/asset_router.json"),
+  provider
+) as anchor.Program<AssetRouter>;
 
 if (!program.programId.equals(programId)) {
   console.error("the program id in the idl does not match the program id passed as env variable");
@@ -68,7 +71,7 @@ const newAuthority = new PublicKey(process.argv[4]);
       payer: admin,
       mint,
       currentAuth,
-      tokenProgram,
+      tokenProgram
     });
 
     if (populate) {

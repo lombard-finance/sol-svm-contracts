@@ -3,7 +3,15 @@ import * as spl from "@solana/spl-token";
 import { PublicKey } from "@solana/web3.js";
 import { AssetRouter } from "../../target/types/asset_router";
 import { getBase58EncodedTxBytes, getConfigPDA } from "../utils";
-import { getAssetRouterConfigPDA, getAssetRouterMessagingAuthorityPDA, getAssetRouterTokenBtcRoutePDA, getMailboxConfigPDA, getMailboxOutboundMessagePDA, getMailboxSenderConfigPDA, getOutboundMessagePathPDA } from "./utils";
+import {
+  getAssetRouterConfigPDA,
+  getAssetRouterMessagingAuthorityPDA,
+  getAssetRouterTokenBtcRoutePDA,
+  getMailboxConfigPDA,
+  getMailboxOutboundMessagePDA,
+  getMailboxSenderConfigPDA,
+  getOutboundMessagePathPDA
+} from "./utils";
 import { Mailbox } from "../../target/types/mailbox";
 
 // Provide instructions.
@@ -23,7 +31,10 @@ if (!process.env.PROGRAM_ID) {
   process.exit(1);
 }
 const programId = new PublicKey(process.env.PROGRAM_ID);
-const program = new anchor.Program(require("../../target/idl/asset_router.json"), provider) as anchor.Program<AssetRouter>;
+const program = new anchor.Program(
+  require("../../target/idl/asset_router.json"),
+  provider
+) as anchor.Program<AssetRouter>;
 if (!program.programId.equals(programId)) {
   console.error("the program id in the idl does not match the program id passed as env variable");
   process.exit(1);
@@ -35,7 +46,7 @@ const mailboxProgramId = process.env.CONSORTIUM_PROGRAM_ID
   : new PublicKey(mailboxIdl.address);
 const mailboxProgram = new anchor.Program(
   require("../../target/idl/mailbox.json"),
-  provider,
+  provider
 ) as anchor.Program<Mailbox>;
 if (!mailboxProgram.programId.equals(mailboxProgramId)) {
   console.error("the mailbox program id in the idl does not match the program id passed as env variable");

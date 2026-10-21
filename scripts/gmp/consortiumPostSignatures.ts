@@ -4,7 +4,7 @@ import { Consortium } from "../../target/types/consortium";
 import { getBase58EncodedTxBytes } from "../utils";
 import { sha256 } from "js-sha256";
 import { convertToBuf, convertToRS, getConsortiumConfigPDA, getConsortiumSessionPDA } from "./utils";
-import {ASN1} from "@lapo/asn1js";
+import { ASN1 } from "@lapo/asn1js";
 import { hexlify } from "ethers";
 
 // Provide instructions.
@@ -46,11 +46,11 @@ let sigsInDerFormat = process.argv.at(5) === "der";
     // Derive PDA for session
     const configPDA = getConsortiumConfigPDA(programId);
     const cfg = await program.account.config.fetch(configPDA);
-    const currentEpoch = cfg.currentEpoch
+    const currentEpoch = cfg.currentEpoch;
     const sessionPDA = getConsortiumSessionPDA(programId, payer, payloadHashBuf, currentEpoch);
     console.log("Using session PDA:", sessionPDA.toBase58());
 
-    let signatures = []
+    let signatures = [];
     if (sigsInDerFormat) {
       signatures = process.argv[3].split(",").map(s => convertToRS(Buffer.from(s, "base64")));
       console.log(`sigs:`);
@@ -61,7 +61,7 @@ let sigsInDerFormat = process.argv.at(5) === "der";
 
     const tx = await program.methods.postSessionSignatures(payloadHash, signatures, indices).accounts({
       payer: payer,
-      session: sessionPDA,
+      session: sessionPDA
     });
 
     if (populate) {

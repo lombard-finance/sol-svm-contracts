@@ -38,7 +38,6 @@ describe("Ratio Oracle", () => {
   });
 
   describe("Post message", function () {
-
     it("post JSON-serialized mnessage", async () => {
       const nonce: number = 5;
       const message = JSON.stringify({
@@ -47,19 +46,18 @@ describe("Ratio Oracle", () => {
       });
       const msgBytes = Buffer.from(message);
       const messagePDA = PublicKey.findProgramAddressSync(
-          [Buffer.from("user_message"), payer.publicKey.toBuffer(), new BN(nonce).toBuffer("be", 4)],
-          program.programId
-        )[0];
+        [Buffer.from("user_message"), payer.publicKey.toBuffer(), new BN(nonce).toBuffer("be", 4)],
+        program.programId
+      )[0];
       await withBlockhashRetry(() =>
-        program.methods.postMessage(
-          msgBytes, nonce
-        )
-        .accounts({
-          payer: payer.publicKey,
-          message: messagePDA,
-        })
-        .signers([payer])
-        .rpc({ commitment: "confirmed" })
+        program.methods
+          .postMessage(msgBytes, nonce)
+          .accounts({
+            payer: payer.publicKey,
+            message: messagePDA
+          })
+          .signers([payer])
+          .rpc({ commitment: "confirmed" })
       );
       const storedMessage = await provider.connection.getAccountInfo(messagePDA);
       expect(storedMessage.data).to.be.deep.eq(msgBytes);

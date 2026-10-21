@@ -39,16 +39,14 @@ const mint = new PublicKey(process.argv[2]);
     console.log(`Bridge config PDA: ${configPDA.toBase58()}`);
 
     const config = await program.account.config.fetch(configPDA);
-    console.log(`config contents: ${JSON.stringify(config)}`)
- 
+    console.log(`config contents: ${JSON.stringify(config)}`);
+
     const localTokenConfigPDA = getBridgeLocalTokenConfigPDA(mint, programId);
 
     console.log(`Bridge local token config PDA: ${localTokenConfigPDA.toBase58()}`);
 
     const localaTokenConfig = await program.account.localTokenConfig.fetch(localTokenConfigPDA);
-    console.log(`local token config contents: ${JSON.stringify(localaTokenConfig)}`)
-
-    
+    console.log(`local token config contents: ${JSON.stringify(localaTokenConfig)}`);
   } catch (err) {
     console.error("Error getting configs:", err);
   }
@@ -63,10 +61,9 @@ const mint = new PublicKey(process.argv[2]);
   if (!mintAuthority) {
     throw new Error("mint has no mint authority");
   }
-  const bTokenAuthority = getTokenAuthority(programId)
+  const bTokenAuthority = getTokenAuthority(programId);
   console.log("Token program:", tokenProgram.toBase58());
   console.log("Mint:", mint.toBase58());
   console.log("Mint authority:", mintAuthority.toBase58());
   console.log("Bridge token authority:", bTokenAuthority.toBase58());
-
 })();

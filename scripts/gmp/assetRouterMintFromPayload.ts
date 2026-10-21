@@ -29,7 +29,7 @@ if (!process.env.PROGRAM_ID) {
 const assetRouterProgramId = new PublicKey(process.env.PROGRAM_ID);
 const assetRouterProgram = new anchor.Program(
   require("../../target/idl/asset_router.json"),
-  provider,
+  provider
 ) as anchor.Program<AssetRouter>;
 
 if (!assetRouterProgram.programId.equals(assetRouterProgramId)) {
@@ -74,7 +74,7 @@ function getDepositPayloadSpentPDA(payloadHash: Buffer, program: PublicKey) {
     const depositPayloadSpentPDA = getDepositPayloadSpentPDA(mintPayloadHash, assetRouterProgramId);
 
     const assetRouterConfig = await assetRouterProgram.account.config.fetch(
-      PublicKey.findProgramAddressSync([ASSET_ROUTER_CONFIG_SEED], assetRouterProgramId)[0],
+      PublicKey.findProgramAddressSync([ASSET_ROUTER_CONFIG_SEED], assetRouterProgramId)[0]
     );
     const mint = assetRouterConfig.nativeMint as PublicKey;
 
@@ -108,13 +108,13 @@ function getDepositPayloadSpentPDA(payloadHash: Buffer, program: PublicKey) {
         depositPayloadSpent: depositPayloadSpentPDA,
         basculeProgram: null,
         basculeData: null,
-        basculeDeposit: null,
+        basculeDeposit: null
       });
 
     if (populate) {
       console.log(
         "MintFromPayload transaction bytes:",
-        await getBase58EncodedTxBytes(await mintFromPayloadTx.instruction(), provider.connection),
+        await getBase58EncodedTxBytes(await mintFromPayloadTx.instruction(), provider.connection)
       );
       process.exit(0);
     }

@@ -21,7 +21,10 @@ if (!process.env.PROGRAM_ID) {
   process.exit(1);
 }
 const programId = new PublicKey(process.env.PROGRAM_ID);
-const program = new anchor.Program(require("../../target/idl/lombard_token_pool.json"), provider) as anchor.Program<LombardTokenPool>;
+const program = new anchor.Program(
+  require("../../target/idl/lombard_token_pool.json"),
+  provider
+) as anchor.Program<LombardTokenPool>;
 
 if (!program.programId.equals(programId)) {
   console.error("the program id in the idl does not match the program id passed as env variable");
@@ -45,8 +48,8 @@ const remoteTokenPool = Array.from(Uint8Array.from(Buffer.from(process.argv[7], 
     const chainConfigPDA = getTokenPoolChainConfig(mint, chainSelector, programId);
     const config = {
       poolAddresses: [],
-      tokenAddress: {address: remoteToken},
-      decimals: 8,
+      tokenAddress: { address: remoteToken },
+      decimals: 8
     };
 
     const tx = await program.methods
@@ -54,7 +57,7 @@ const remoteTokenPool = Array.from(Uint8Array.from(Buffer.from(process.argv[7], 
       .accountsPartial({
         state: statePDA,
         chainConfig: chainConfigPDA,
-        authority: admin,
+        authority: admin
       });
 
     if (populate) {

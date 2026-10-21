@@ -20,7 +20,10 @@ if (!process.env.PROGRAM_ID) {
   process.exit(1);
 }
 const programId = new PublicKey(process.env.PROGRAM_ID);
-const program = new anchor.Program(require("../../target/idl/asset_router.json"), provider) as anchor.Program<AssetRouter>;
+const program = new anchor.Program(
+  require("../../target/idl/asset_router.json"),
+  provider
+) as anchor.Program<AssetRouter>;
 
 if (!program.programId.equals(programId)) {
   console.error("the program id in the idl does not match the program id passed as env variable");
@@ -35,8 +38,13 @@ const fromChainId = Array.from(Uint8Array.from(Buffer.from(process.argv[3], "hex
 const toChainId = Array.from(Uint8Array.from(Buffer.from(process.argv[5], "hex")));
 const depositPathType = { deposit: {} };
 const redeemPathType = { redeem: {} };
-if (process.argv[7] != "deposit" && process.argv[7] != "deposit-local" && process.argv[7] != "redeem" && process.argv[7] != "redeem-local") {
-  throw Error("unexpected path type")
+if (
+  process.argv[7] != "deposit" &&
+  process.argv[7] != "deposit-local" &&
+  process.argv[7] != "redeem" &&
+  process.argv[7] != "redeem-local"
+) {
+  throw Error("unexpected path type");
 }
 let pathType: any;
 let fromToken;
@@ -44,19 +52,19 @@ let toToken;
 if (process.argv[7] == "deposit") {
   pathType = depositPathType;
   fromToken = Array.from(Uint8Array.from(Buffer.from(process.argv[4], "hex")));
-  toToken = (new PublicKey(process.argv[6])).toBytes();
-} else if (process.argv[7] == "deposit-local")  {
+  toToken = new PublicKey(process.argv[6]).toBytes();
+} else if (process.argv[7] == "deposit-local") {
   pathType = depositPathType;
-  fromToken = (new PublicKey(process.argv[4])).toBytes();
-  toToken = (new PublicKey(process.argv[6])).toBytes();
-} else if (process.argv[7] == "redeem")  {
+  fromToken = new PublicKey(process.argv[4]).toBytes();
+  toToken = new PublicKey(process.argv[6]).toBytes();
+} else if (process.argv[7] == "redeem") {
   pathType = depositPathType;
-  fromToken = (new PublicKey(process.argv[4])).toBytes();
+  fromToken = new PublicKey(process.argv[4]).toBytes();
   toToken = Array.from(Uint8Array.from(Buffer.from(process.argv[6], "hex")));
-} else if (process.argv[7] == "redeem-local")  {
+} else if (process.argv[7] == "redeem-local") {
   pathType = redeemPathType;
-  fromToken = (new PublicKey(process.argv[4])).toBytes();
-  toToken = (new PublicKey(process.argv[6])).toBytes();;
+  fromToken = new PublicKey(process.argv[4]).toBytes();
+  toToken = new PublicKey(process.argv[6]).toBytes();
 }
 
 // const pathType = process.argv[5] == "deposit" ? depositPathType : redeemPathType;
@@ -64,7 +72,7 @@ if (process.argv[7] == "deposit") {
 (async () => {
   try {
     const tx = await program.methods.unsetTokenRoute(fromChainId, fromToken, toChainId, toToken).accounts({
-      payer: admin,
+      payer: admin
     });
 
     if (populate) {

@@ -18,13 +18,12 @@ let populate = process.argv.at(-1) === "--populate";
 
 const admin = new PublicKey(process.argv[2]);
 const alt = new PublicKey(process.argv[3]);
-const addrs: PublicKey[] = []
+const addrs: PublicKey[] = [];
 process.argv[4].split(",").forEach(addr => addrs.push(new PublicKey(addr)));
 
 (async () => {
   try {
-    const ix =
-    AddressLookupTableProgram.extendLookupTable({
+    const ix = AddressLookupTableProgram.extendLookupTable({
       payer: admin,
       authority: admin,
       lookupTable: alt,
@@ -37,9 +36,7 @@ process.argv[4].split(",").forEach(addr => addrs.push(new PublicKey(addr)));
       const tx = new anchor.web3.Transaction().add(ix);
       const txSig = await provider.sendAndConfirm(tx);
       console.log("Transaction Signature:", txSig);
-      const lookupTableAccount = (
-        await provider.connection.getAddressLookupTable(alt)
-      ).value;
+      const lookupTableAccount = (await provider.connection.getAddressLookupTable(alt)).value;
 
       // loop through and parse all the addresses stored in the table
       for (let i = 0; i < lookupTableAccount!.state.addresses.length; i++) {
@@ -47,7 +44,6 @@ process.argv[4].split(",").forEach(addr => addrs.push(new PublicKey(addr)));
         console.log(i, address.toBase58());
       }
     }
-
   } catch (err) {
     console.error("Error creating ALT:", err);
   }

@@ -15,15 +15,10 @@ if (process.argv.indexOf("--help") > -1) {
 const assetRouterIdl = require("../../target/idl/asset_router.json");
 const bridgeIdl = require("../../target/idl/bridge.json");
 
-const assetRouterProgramId = new PublicKey(
-  process.env.ASSET_ROUTER_PROGRAM_ID || assetRouterIdl.address,
-);
+const assetRouterProgramId = new PublicKey(process.env.ASSET_ROUTER_PROGRAM_ID || assetRouterIdl.address);
 const bridgeProgramId = new PublicKey(process.env.BRIDGE_PROGRAM_ID || bridgeIdl.address);
 
-const assetRouterTokenAuthority = PublicKey.findProgramAddressSync(
-  [TOKEN_AUTHORITY_SEED],
-  assetRouterProgramId,
-)[0];
+const assetRouterTokenAuthority = PublicKey.findProgramAddressSync([TOKEN_AUTHORITY_SEED], assetRouterProgramId)[0];
 const bridgeTokenAuthority = PublicKey.findProgramAddressSync([TOKEN_AUTHORITY_SEED], bridgeProgramId)[0];
 
 console.log("AssetRouter program id:", assetRouterProgramId.toBase58());

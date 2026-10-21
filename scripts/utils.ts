@@ -12,7 +12,11 @@ export function loadWalletKeypair(): Keypair {
   return Keypair.fromSecretKey(new Uint8Array(secret));
 }
 
-export async function getBase58EncodedTxBytes(instruction: TransactionInstruction, connection: Connection, feePayer?: PublicKey) {
+export async function getBase58EncodedTxBytes(
+  instruction: TransactionInstruction,
+  connection: Connection,
+  feePayer?: PublicKey
+) {
   const transaction = new Transaction().add(instruction);
 
   const { blockhash } = await connection.getLatestBlockhash();

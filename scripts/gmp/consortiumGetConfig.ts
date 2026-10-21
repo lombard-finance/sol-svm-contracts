@@ -37,8 +37,7 @@ if (!program.programId.equals(programId)) {
 
     const configData = await program.account.config.fetch(configPDA);
 
-    console.log(`Consortium config: ${JSON.stringify(configData)}`)
-
+    console.log(`Consortium config: ${JSON.stringify(configData)}`);
   } catch (err) {
     console.error("Error creating new session:", err);
   }

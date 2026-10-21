@@ -44,7 +44,7 @@ console.log(`valset payload length: ${valsetPayload.length}`);
 
     const tx = await program.methods.setInitialValset(valsetPayload).accounts({
       admin: admin,
-      config: configPDA,
+      config: configPDA
     });
 
     if (populate) {

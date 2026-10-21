@@ -21,7 +21,10 @@ if (!process.env.PROGRAM_ID) {
   process.exit(1);
 }
 const programId = new PublicKey(process.env.PROGRAM_ID);
-const program = new anchor.Program(require("../../target/idl/lombard_token_pool.json"), provider) as anchor.Program<LombardTokenPool>;
+const program = new anchor.Program(
+  require("../../target/idl/lombard_token_pool.json"),
+  provider
+) as anchor.Program<LombardTokenPool>;
 
 if (!program.programId.equals(programId)) {
   console.error("the program id in the idl does not match the program id passed as env variable");
@@ -34,10 +37,10 @@ let populate = process.argv.at(-1) === "--populate";
 const admin = new PublicKey(process.argv[2]);
 const mint = new PublicKey(process.argv[3]);
 const chainSelector = new anchor.BN(process.argv[4]);
-const inboundEnabled = process.argv[5].toLocaleLowerCase() === 'true';
+const inboundEnabled = process.argv[5].toLocaleLowerCase() === "true";
 const inboundCapacity = new anchor.BN(process.argv[6]);
 const inboundRate = new anchor.BN(process.argv[7]);
-const outboundEnabled = process.argv[8].toLocaleLowerCase() === 'true';
+const outboundEnabled = process.argv[8].toLocaleLowerCase() === "true";
 const outboundCapacity = new anchor.BN(process.argv[9]);
 const outboundRate = new anchor.BN(process.argv[10]);
 
@@ -48,7 +51,9 @@ const outboundRate = new anchor.BN(process.argv[10]);
     const chainConfigPDA = getTokenPoolChainConfig(mint, chainSelector, programId);
 
     const tx = await program.methods
-      .setChainRateLimit(chainSelector, mint,
+      .setChainRateLimit(
+        chainSelector,
+        mint,
         {
           enabled: inboundEnabled,
           capacity: inboundCapacity,
@@ -63,7 +68,7 @@ const outboundRate = new anchor.BN(process.argv[10]);
       .accountsPartial({
         state: statePDA,
         chainConfig: chainConfigPDA,
-        authority: admin,
+        authority: admin
       });
 
     if (populate) {

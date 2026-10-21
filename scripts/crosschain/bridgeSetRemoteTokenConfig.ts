@@ -38,11 +38,9 @@ const direction = Number(process.argv[6]);
 
 (async () => {
   try {
-    const tx = await program.methods
-			.setRemoteTokenConfig(mint, remoteChainId, remoteBridge, direction)
-			.accounts({
-        admin: admin,
-			});
+    const tx = await program.methods.setRemoteTokenConfig(mint, remoteChainId, remoteBridge, direction).accounts({
+      admin: admin
+    });
 
     if (populate) {
       console.log("Transaction bytes:", await getBase58EncodedTxBytes(await tx.instruction(), provider.connection));

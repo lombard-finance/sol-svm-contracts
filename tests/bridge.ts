@@ -566,7 +566,7 @@ describe("Bridge", () => {
         mailbox.methods
           .setSenderConfig(bridgeConfigPDA, defaultMaxPayloadSize, true, bridge.programId)
           .accounts({
-            admin: admin.publicKey,
+            admin: admin.publicKey
           })
           .signers([admin])
           .rpc({ commitment: "confirmed" })
@@ -689,7 +689,13 @@ describe("Bridge", () => {
       it(`receive ${arg.name}`, async () => {
         const amount = 1000;
         const optionalMessage = (arg as { optionalMessage?: () => Buffer }).optionalMessage?.() ?? null;
-        const bridgePayload = new BridgePayload(arg.tokenToMint(), remoteSenderBytes, arg.receiverAddress(), amount, optionalMessage);
+        const bridgePayload = new BridgePayload(
+          arg.tokenToMint(),
+          remoteSenderBytes,
+          arg.receiverAddress(),
+          amount,
+          optionalMessage
+        );
         const message = messageV1(
           arg.inboundMessagePath(),
           nonceForeignChain++,
@@ -834,7 +840,7 @@ describe("Bridge", () => {
         mailbox.methods
           .setSenderConfig(bridgeConfigPDA, defaultMaxPayloadSize, true, bridge.programId)
           .accounts({
-            admin: admin.publicKey,
+            admin: admin.publicKey
           })
           .signers([admin])
           .rpc({ commitment: "confirmed" })
@@ -883,7 +889,7 @@ describe("Bridge", () => {
             outboundMessage: outboundMessagePDA,
             outboundMessagePath: outboundMessagePathPDA,
             mailboxSenderConfig: bridgeSenderConfigPDA,
-            treasury: treasury.publicKey,
+            treasury: treasury.publicKey
           })
           .signers([sender])
           .rpc({ commitment: "confirmed" })

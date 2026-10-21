@@ -36,11 +36,9 @@ const remoteBridge = Array.from(Uint8Array.from(Buffer.from(process.argv[4], "he
 
 (async () => {
   try {
-    const tx = await program.methods
-			.setRemoteBridgeConfig(remoteChainId, remoteBridge)
-			.accounts({
-        admin: admin,
-			});
+    const tx = await program.methods.setRemoteBridgeConfig(remoteChainId, remoteBridge).accounts({
+      admin: admin
+    });
 
     if (populate) {
       console.log("Transaction bytes:", await getBase58EncodedTxBytes(await tx.instruction(), provider.connection));

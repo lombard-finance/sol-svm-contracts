@@ -21,7 +21,10 @@ if (!process.env.PROGRAM_ID) {
   process.exit(1);
 }
 const programId = new PublicKey(process.env.PROGRAM_ID);
-const program = new anchor.Program(require("../../target/idl/asset_router.json"), provider) as anchor.Program<AssetRouter>;
+const program = new anchor.Program(
+  require("../../target/idl/asset_router.json"),
+  provider
+) as anchor.Program<AssetRouter>;
 
 if (!program.programId.equals(programId)) {
   console.error("the program id in the idl does not match the program id passed as env variable");
@@ -31,12 +34,12 @@ if (!program.programId.equals(programId)) {
 const mint = new PublicKey(process.argv[2]);
 
 (async () => {
-    const admin = provider.wallet.publicKey; // Get wallet address
+  const admin = provider.wallet.publicKey; // Get wallet address
 
-    const configPDA = getAssetRouterTokenConfigPDA(programId, mint);
-    console.log("Using config PDA:", configPDA.toBase58());
+  const configPDA = getAssetRouterTokenConfigPDA(programId, mint);
+  console.log("Using config PDA:", configPDA.toBase58());
 
-    const data = await program.account.tokenConfig.fetch(configPDA);
+  const data = await program.account.tokenConfig.fetch(configPDA);
 
-    console.log(`Token config: ${JSON.stringify(data)}`)
+  console.log(`Token config: ${JSON.stringify(data)}`);
 })();

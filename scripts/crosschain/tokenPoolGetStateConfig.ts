@@ -21,7 +21,10 @@ if (!process.env.PROGRAM_ID) {
   process.exit(1);
 }
 const programId = new PublicKey(process.env.PROGRAM_ID);
-const program = new anchor.Program(require("../../target/idl/lombard_token_pool.json"), provider) as anchor.Program<LombardTokenPool>;
+const program = new anchor.Program(
+  require("../../target/idl/lombard_token_pool.json"),
+  provider
+) as anchor.Program<LombardTokenPool>;
 
 if (!program.programId.equals(programId)) {
   console.error("the program id in the idl does not match the program id passed as env variable");
@@ -42,7 +45,7 @@ const chainSelector = new anchor.BN(process.argv[3]);
     console.log(`State config PDA: ${statePDA.toBase58()}`);
 
     const config = await program.account.state.fetch(statePDA);
-    console.log(`config contents: ${JSON.stringify(config)}`)
+    console.log(`config contents: ${JSON.stringify(config)}`);
   } catch (err) {
     console.error("Error initializing LombardTokePool state config:", err);
   }

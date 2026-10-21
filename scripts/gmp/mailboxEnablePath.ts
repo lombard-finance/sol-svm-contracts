@@ -39,7 +39,7 @@ const direction = process.argv[5];
   try {
     if (direction === "inbound" || direction === "both") {
       const tx = await program.methods.enableInboundMessagePath(remoteChainId, remoteMailbox).accounts({
-        admin: admin,
+        admin: admin
       });
 
       if (populate) {
@@ -51,7 +51,7 @@ const direction = process.argv[5];
 
     if (direction === "outbound" || direction === "both") {
       const tx = await program.methods.enableOutboundMessagePath(remoteChainId).accounts({
-        admin: admin,
+        admin: admin
       });
 
       if (populate) {
@@ -60,7 +60,6 @@ const direction = process.argv[5];
         console.log("Transaction Signature:", await tx.rpc());
       }
     }
-
   } catch (err) {
     console.error("Error setting initial validator set:", err);
   }

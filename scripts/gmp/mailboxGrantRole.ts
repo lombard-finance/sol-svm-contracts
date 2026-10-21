@@ -33,7 +33,7 @@ let populate = process.argv.at(-1) === "--populate";
 
 const admin = new PublicKey(process.argv[2]);
 const acc = new PublicKey(process.argv[3]);
-let role = {}
+let role = {};
 switch (process.argv[4]) {
   case "pauser":
     role = { pauser: {} };

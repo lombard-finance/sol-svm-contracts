@@ -37,7 +37,7 @@ const senderAuthority = new PublicKey(process.argv[2]);
     console.log(`Mailbox sender config PDA for ${senderAuthority}: ${senderConfigPDA.toBase58()}`);
 
     const config = await program.account.senderConfig.fetch(senderConfigPDA);
-    console.log(`sender config contents: ${JSON.stringify(config)}`)
+    console.log(`sender config contents: ${JSON.stringify(config)}`);
   } catch (err) {
     console.error("Error getting sender config:", err);
   }
