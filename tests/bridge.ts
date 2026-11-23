@@ -680,7 +680,7 @@ describe("Bridge", () => {
         remoteBridgeConfigPDA: () => remoteBridgeConfigPDA,
         remoteTokenConfigPDA: () => remoteTokenConfigPDA11,
         localTokenConfig: () => localTokenConfigPDA,
-        // 13 bytes, less than OPTIONAL_MESSAGE_SIZE (48): the program zero-pads it
+        // 13 bytes, less than OPTIONAL_MESSAGE_SIZE (36): the program zero-pads it
         optionalMessage: () => Buffer.from("short message")
       }
     ];
@@ -809,7 +809,7 @@ describe("Bridge", () => {
         expect(tokenBalanceAfter.amount).to.be.equal(tokenBalanceBefore.amount + BigInt(amount));
 
         // handle_message returns the bridge's InboundResponse to its caller; when an optional
-        // message was sent, verify it comes back zero-padded to OPTIONAL_MESSAGE_SIZE (48)
+        // message was sent, verify it comes back zero-padded to OPTIONAL_MESSAGE_SIZE (36)
         if (optionalMessage) {
           const tx = await provider.connection.getTransaction(handleMessageTx, {
             commitment: "confirmed",
@@ -819,15 +819,15 @@ describe("Bridge", () => {
           expect(returnData.programId.toString()).to.equal(mailbox.programId.toBase58());
           const raw = Buffer.from(returnData.data[0], "base64");
           // borsh Option<Vec<u8>>: 1 byte Some + u32 LE length,
-          // then InboundResponse: u64 LE amount + Option<[u8; 48]> message
+          // then InboundResponse: u64 LE amount + Option<[u8; 36]> message
           expect(raw[0]).to.equal(1);
           const len = raw.readUInt32LE(1);
-          expect(len).to.equal(8 + 1 + 48);
+          expect(len).to.equal(8 + 1 + 36);
           // the RPC may trim trailing zero bytes of return data, restore them before comparing
           const inbound = Buffer.concat([raw.subarray(5), Buffer.alloc(len)]).subarray(0, len);
           expect(inbound.readBigUInt64LE(0)).to.equal(BigInt(amount));
           expect(inbound[8]).to.equal(1);
-          const expectedMessage = Buffer.concat([optionalMessage, Buffer.alloc(48 - optionalMessage.length)]);
+          const expectedMessage = Buffer.concat([optionalMessage, Buffer.alloc(36 - optionalMessage.length)]);
           expect(inbound.subarray(9)).to.deep.equal(expectedMessage);
         }
       });

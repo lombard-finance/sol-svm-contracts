@@ -764,7 +764,7 @@ describe("CCIP Token Pool", () => {
     });
 
     it("receive tokens via CCIP bridge with short optional message", async () => {
-      // 13 bytes, less than OPTIONAL_MESSAGE_SIZE (48): the bridge zero-pads it
+      // 13 bytes, less than OPTIONAL_MESSAGE_SIZE (36): the bridge zero-pads it
       const optionalMessage = Buffer.from("short message");
       await receiveTokensViaCcip(
         new BridgePayload(mint.toBytes(), senderBytes, userTA.toBytes(), amount, optionalMessage),
