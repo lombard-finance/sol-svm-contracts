@@ -21,7 +21,7 @@ pub struct MintWithFee<'info> {
     #[account(mut)]
     pub payer: Signer<'info>,
     #[account(seeds = [CONFIG_SEED], bump)]
-    pub config: Account<'info, Config>,
+    pub config: Box<Account<'info, Config>>,
     pub token_program: Interface<'info, TokenInterface>,
     /// CHECK: This will be verified by the token authority on recipient.
     pub recipient_auth: UncheckedAccount<'info>,
@@ -31,9 +31,9 @@ pub struct MintWithFee<'info> {
         token::authority = recipient_auth,
         token::token_program = token_program,
     )]
-    pub recipient: InterfaceAccount<'info, TokenAccount>,
+    pub recipient: Box<InterfaceAccount<'info, TokenAccount>>,
     #[account(mut, address = config.mint)]
-    pub mint: InterfaceAccount<'info, Mint>,
+    pub mint: Box<InterfaceAccount<'info, Mint>>,
     /// CHECK: This being used in the mint call constrains it to be correct, otherwise the
     /// instruction will fail.
     pub mint_authority: UncheckedAccount<'info>,
@@ -41,9 +41,9 @@ pub struct MintWithFee<'info> {
     #[account(seeds = [crate::constants::TOKEN_AUTHORITY_SEED], bump)]
     pub token_authority: UncheckedAccount<'info>,
     #[account(mut, address = config.treasury)]
-    pub treasury: InterfaceAccount<'info, TokenAccount>,
+    pub treasury: Box<InterfaceAccount<'info, TokenAccount>>,
     #[account(mut, seeds = [&mint_payload_hash], bump)]
-    pub payload: Account<'info, MintPayload>,
+    pub payload: Box<Account<'info, MintPayload>>,
     pub bascule: Option<Program<'info, Bascule>>,
     #[account(mut, seeds = [BASCULE_SEED], seeds::program = bascule::ID, bump = bascule_data.bump)]
     pub bascule_data: Option<Account<'info, BasculeData>>,

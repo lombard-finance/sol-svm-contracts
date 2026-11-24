@@ -20,16 +20,18 @@ cpi = ["no-entrypoint"]
 no-entrypoint = []
 no-idl = []
 no-log-ix-name = []
-idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build", "base-token-pool/idl-build"]
 
 [dependencies]
 abi-utils = { path = "../../crates/abi_utils" }
-anchor-lang = "0.31.1"
-anchor-spl = "0.31.1"
-spl-token-2022 = { version = "6.0.0", features = ["no-entrypoint"] }
+anchor-lang = { workspace = true }
+solana-sha256-hasher = { workspace = true, features = ["sha2"] }
+solana-sdk-ids = { workspace = true }
+anchor-spl = { workspace = true }
+spl-token-2022-interface = { workspace = true }
 mailbox = { path = "../mailbox", features = ["cpi"] }
-base-token-pool = { path = "../../dependencies/ccip/programs/base-token-pool", features = ["no-entrypoint"]}
-solana-security-txt = "1.1.1"
+base-token-pool = { workspace = true }
+solana-security-txt = { workspace = true }
 
 [lints.rust.unexpected_cfgs]
 level = "warn"

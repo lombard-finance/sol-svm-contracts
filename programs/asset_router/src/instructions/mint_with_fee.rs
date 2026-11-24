@@ -1,7 +1,7 @@
 //! Minting functionality from a notarized payload (session payload from consortium) with fee.
 use anchor_lang::prelude::*;
-use anchor_lang::solana_program::hash::hash as sha256;
-use anchor_lang::solana_program::sysvar::instructions;
+use solana_sha256_hasher::hash as sha256;
+use solana_instructions_sysvar as instructions;
 use anchor_spl::token_interface::{Mint, TokenAccount, TokenInterface};
 
 use bascule::{
@@ -37,7 +37,7 @@ pub struct MintWithFee<'info> {
         seeds = [CONFIG_SEED],
         bump
     )]
-    pub config: Account<'info, Config>,
+    pub config: Box<Account<'info, Config>>,
 
     #[account(
         constraint = account_roles.has_role(AccountRole::Claimer) @ AssetRouterError::Unauthorized,
@@ -61,7 +61,7 @@ pub struct MintWithFee<'info> {
         seeds::program = config.consortium,
         bump
     )]
-    pub consortium_validated_payload: Account<'info, ValidatedPayload>,
+    pub consortium_validated_payload: Box<Account<'info, ValidatedPayload>>,
 
     #[account(
         init,
@@ -79,9 +79,9 @@ pub struct MintWithFee<'info> {
         token::mint = mint,
         token::token_program = token_program,
     )]
-    pub recipient: InterfaceAccount<'info, TokenAccount>,
+    pub recipient: Box<InterfaceAccount<'info, TokenAccount>>,
     #[account(mut, address = config.native_mint)]
-    pub mint: InterfaceAccount<'info, Mint>,
+    pub mint: Box<InterfaceAccount<'info, Mint>>,
     /// CHECK: This being used in the mint call constrains it to be correct, otherwise the
     /// instruction will fail.
     pub mint_authority: UncheckedAccount<'info>,
@@ -97,7 +97,7 @@ pub struct MintWithFee<'info> {
         token::authority = config.treasury,
         token::token_program = token_program,
     )]
-    pub treasury_token_account: InterfaceAccount<'info, TokenAccount>,
+    pub treasury_token_account: Box<InterfaceAccount<'info, TokenAccount>>,
 
     /// CHECK: This is used to verify the instruction to verify the fee signature is present
     #[account(address = instructions::ID)]
@@ -190,7 +190,7 @@ pub fn mint_with_fee(
         let signer_seeds: &[&[&[u8]]] = &[&[BASCULE_VALIDATOR_SEED, &[bascule_validator_bump]]];
         validate_withdrawal(
             CpiContext::new_with_signer(
-                bascule_program.to_account_info(),
+                bascule_program.key(),
                 Validator {
                     validator: bascule_validator.to_account_info(),
                     payer: ctx.accounts.payer.to_account_info(),

@@ -34,14 +34,16 @@ jobs:
     name: Integration tests
     runs-on: [self-hosted]
     env:
-      ANCHOR_VERSION: "0.31.1"
-      SOLANA_VERSION: "2.3.13"
+      ANCHOR_VERSION: "1.1.2"
+      SOLANA_VERSION: "3.1.14"
     steps:
       - uses: actions/checkout@v2
       - name: Use Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
+      - name: Install Yarn
+        run: npm install -g yarn
       - name: Cache Solana CLI tools
         uses: actions/cache@v4
         with:
@@ -107,7 +109,7 @@ jobs:
         env:
           ANCHOR_MOCHA_FILES: tests/lbtc.ts
         run: >-
-          "$ANCHOR_BIN" test -p lbtc --provider.cluster localnet --provider.wallet "$ANCHOR_WALLET"
+          "$ANCHOR_BIN" test -p lbtc --validator legacy --provider.cluster localnet --provider.wallet "$ANCHOR_WALLET"
           -- --no-default-features --features devnet
 
   fmt:
@@ -120,6 +122,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
+      - name: Install Yarn
+        run: npm install -g yarn
       - name: Install dependencies
         run: yarn install --frozen-lockfile
       - name: Check formatting

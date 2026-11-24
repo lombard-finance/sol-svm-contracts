@@ -2,7 +2,7 @@ use anchor_lang::prelude::*;
 use anchor_lang::solana_program::{instruction::Instruction, program::{invoke_signed, get_return_data}};
 use anchor_spl::token_2022::TransferChecked;
 use anchor_spl::token_interface::{Mint, TokenAccount, TokenInterface, transfer_checked};
-use base_token_pool::common::LockOrBurnOutV1;
+use base_token_pool::v1::LockOrBurnOutV1;
 
 use crate::events::MockCcipOnrampCompleted;
 use crate::instructions::LockOrBurnInV1;
@@ -43,8 +43,8 @@ pub struct ExecuteOnrampContext<'info> {
     pub system_program: Program<'info, System>
 }
 
-pub fn execute_onramp<'a, 'b, 'c, 'info>(
-    ctx: Context<'a, 'b, 'c, 'info, ExecuteOnrampContext<'info>>,
+pub fn execute_onramp<'info>(
+    ctx: Context<'info, ExecuteOnrampContext<'info>>,
     receiver: Vec<u8>, //  The recipient of the tokens on the destination chain
     remote_chain_selector: u64, // The chain ID of the destination chain
     original_sender: Pubkey, // The original sender of the tx on the source chain
@@ -61,7 +61,7 @@ pub fn execute_onramp<'a, 'b, 'c, 'info>(
         authority: ctx.accounts.sender.to_account_info(),
     };
     let cpi_program = ctx.accounts.token_program.to_account_info();
-    let cpi_context = CpiContext::new(cpi_program, cpi_accounts);
+    let cpi_context = CpiContext::new(cpi_program.key(), cpi_accounts);
     transfer_checked(cpi_context, amount, decimals)?;
 
     let mut accounts = vec![

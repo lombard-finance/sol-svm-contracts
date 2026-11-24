@@ -24,18 +24,20 @@ idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
 
 [dependencies]
 abi-utils = { path = "../../crates/abi_utils" }
-anchor-lang = { version = "0.31.1", features = ["init-if-needed"] }
-anchor-spl = "0.31.1"
+anchor-lang = { workspace = true, features = ["init-if-needed"] }
+solana-sha256-hasher = { workspace = true, features = ["sha2"] }
+solana-sdk-ids = { workspace = true }
+solana-instructions-sysvar = { workspace = true }
+anchor-spl = { workspace = true }
 bascule = { path = "../bascule", features = ["cpi"] }
 bascule_gmp = { path = "../bascule_gmp", features = ["cpi"] }
 consortium = { path = "../consortium", features = ["cpi"] }
 mailbox = { path = "../mailbox", features = ["cpi"] }
-spl-token-2022 = { version = "6.0.0", features = ["no-entrypoint"] }
-solana-security-txt = "1.1.1"
+spl-token-2022-interface = { workspace = true }
+solana-security-txt = { workspace = true }
 
 [dev-dependencies]
 hex = "0.4.3"
-solana-sdk = "2.1.0"
 
 [lints.rust.unexpected_cfgs]
 level = "warn"

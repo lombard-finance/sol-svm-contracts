@@ -1,5 +1,5 @@
 use anchor_lang::prelude::*;
-use anchor_lang::solana_program::keccak::hash as keccak256;
+use solana_keccak_hasher::hash as keccak256;
 
 /// This is the message reporters use to report a mint.
 #[derive(Clone, AnchorSerialize, AnchorDeserialize)]

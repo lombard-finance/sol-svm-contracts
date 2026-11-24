@@ -71,7 +71,8 @@ graph TD
 
 Install [nodejs](https://nodejs.org/en/download/package-manager). Run node -v to check your installation.
 
-Supports Node.js 18.x and higher.
+Supports Node.js 18.x through 22.x (CI uses 22). Node 23+ breaks the current `ts-mocha`
+toolchain, so the repo ships an `.nvmrc` — run `nvm use` to pick the right version.
 
 Also, you will need to install `solana` and `anchor`. Instructions are [here](https://www.anchor-lang.com/docs/installation). Ensure you are using the same versions that are listed in the [Anchor.toml](https://github.com/lombard-finance/sol-svm-contracts/tree/main/Anchor.toml) file.
 
@@ -89,6 +90,40 @@ yarn
 ```bash
 anchor build
 ```
+
+Environment-specific builds select the program IDs and chain IDs via Cargo features:
+
+```bash
+anchor build -- --features <target environment> --no-default-features
+```
+
+where `<target environment>` is one of:
+
+| Feature | Environment |
+|---|---|
+| `mainnet` | production |
+| `staging` | staging |
+| `gastald` | gastald testnet |
+| `bft` | BFT testnet |
+| `localnet` | local test validator (used by the test suites and CI) |
+
+(The `devnet` Cargo feature is not an environment: it carries no program IDs and exists only
+for the legacy LBTC test run below, where it selects the non-mainnet chain ID.)
+
+Always pass the environment feature explicitly: a bare `anchor build` falls back to the
+localnet/test program IDs for most programs (`lombard_token_pool` is the exception — its
+Cargo default is `mainnet`), so artifacts built without `--features` must not be deployed.
+
+> **Note: "Program ID mismatch detected" warnings are expected.**
+> Anchor 1.x compares each program's `declare_id!` with the auto-generated keypair in
+> `target/deploy/<program>-keypair.json`. Our programs use feature-gated vanity IDs
+> (and the check reads the source without Cargo features, so it always quotes the
+> mainnet ID), so this comparison can never match and the warning is harmless — the
+> build still succeeds. Add `--ignore-keys` to `anchor build`/`anchor test` to silence it.
+>
+> **Never run `anchor keys sync` in this repository**: it would overwrite the
+> feature-gated `declare_id!` blocks with the local throwaway keypair's address.
+> Real deployments do not use the local keypair files.
 
 ### 4. Run tests
 

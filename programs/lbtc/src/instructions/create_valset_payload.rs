@@ -8,7 +8,7 @@ use crate::{
     utils::{actions::ValsetAction, validation},
 };
 use anchor_lang::prelude::*;
-use anchor_lang::solana_program::hash::hash as sha256;
+use solana_sha256_hasher::hash as sha256;
 
 #[derive(Accounts)]
 pub struct CreateValset<'info> {

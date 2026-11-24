@@ -4,30 +4,32 @@ use anchor_lang::prelude::*;
 
 use anchor_spl::token_interface::{Mint, TokenAccount, TokenInterface};
 
-use base_token_pool::common::*;
+use base_token_pool::constants::{
+    valid_version, ALLOWED_OFFRAMP, EXTERNAL_TOKEN_POOLS_SIGNER, POOL_CHAINCONFIG_SEED,
+    POOL_SIGNER_SEED, POOL_STATE_SEED,
+};
+use base_token_pool::errors::CcipTokenPoolError;
+use base_token_pool::events::Minted;
+use base_token_pool::helpers::cross_chain_amount_to_svm_token_amount;
+use base_token_pool::state::BaseChain;
+use base_token_pool::v1::{
+    validate_release_or_mint, DeriveAccountsResponse, ReleaseOrMintInV1, ReleaseOrMintOutV1,
+};
 use ccip_common::seed;
+use ccip_common::v2::CrossChainAmount;
 
-use mailbox::{
-    cpi::{accounts::HandleMessage, handle_message},
-};
+use crate::mailbox::cpi::{accounts::HandleMessage, handle_message};
 
-use bridge::{
-    self,
-    state::RemoteBridgeConfig,
-    utils::{gmp_messages::{InboundResponse}},
-};
+use crate::bridge::{state::RemoteBridgeConfig, utils::gmp_messages::InboundResponse};
 
-use mailbox::{
-    self,
-    program::Mailbox,
-};
+use crate::mailbox::program::Mailbox;
 
 use crate::{
     constants::*,
     context::*,
     errors::LombardTokenPoolError,
     instructions::derive_accounts,
-    state::{ChainConfig, State}
+    state::{ChainConfig, State},
 };
 
 #[derive(Accounts)]
@@ -78,10 +80,10 @@ pub struct TokenOfframp<'info> {
     #[account(mut)]
     pub mint: InterfaceAccount<'info, Mint>,
 
-    /// CHECK: CPI signer. It also pays the rent of the Bridge MessageHandled replay marker,
-    /// see "Known design properties" in the README.
+    /// CHECK: CPI signer
     #[account(
-        mut,
+        mut, // Lombard's receive_message method requires that this account is mutable,
+             // although it does not really mutate it
         seeds = [POOL_SIGNER_SEED, mint.key().as_ref()],
         bump,
         address = state.config.pool_signer,
@@ -94,7 +96,7 @@ pub struct TokenOfframp<'info> {
         associated_token::authority = pool_signer,
         associated_token::token_program = token_program,
     )]
-    pub pool_token_account: InterfaceAccount<'info, TokenAccount>,
+    pub pool_token_account: Box<InterfaceAccount<'info, TokenAccount>>,
 
     #[account(
         mut,
@@ -144,7 +146,7 @@ pub struct TokenOfframp<'info> {
     #[account()]
     pub token_authority: UncheckedAccount<'info>,
     /// CHECK: This will be verified by the mailbox program
-    #[account(address = state.config.bridge @ LombardTokenPoolError::InvalidBridge)]
+    #[account(address = state.bridge @ LombardTokenPoolError::InvalidBridge)]
     pub bridge: UncheckedAccount<'info>,
     /// CHECK: This will be verified by the mailbox program
     #[account()]
@@ -164,7 +166,7 @@ pub struct TokenOfframp<'info> {
     #[account(
         constraint = remote_bridge_config.chain_id == chain_config.bridge.destination_chain_id @ LombardTokenPoolError::RemoteChainMismatch
     )]
-    pub remote_bridge_config: Account<'info, RemoteBridgeConfig>,
+    pub remote_bridge_config: Box<Account<'info, RemoteBridgeConfig>>,
     /// CHECK: This will be verified by the mailbox program
     #[account()]
     pub remote_token_config: UncheckedAccount<'info>,
@@ -179,12 +181,20 @@ pub struct TokenOfframp<'info> {
     pub message_handled: UncheckedAccount<'info>,
 }
 
-pub fn release_or_mint_tokens<'info>(
+// V1 inputs carry the amount as a little-endian u256, unlike V2's big-endian `ProtocolAmount`.
+fn parse_v1_amount(amount: [u8; 32], remote_decimals: u8, local_decimals: u8) -> Result<u64> {
+    cross_chain_amount_to_svm_token_amount(
+        CrossChainAmount::from_le_bytes(amount),
+        remote_decimals,
+        local_decimals,
+    )
+}
+
+pub fn release_or_mint_tokens(
     ctx: Context<TokenOfframp>,
     release_or_mint: ReleaseOrMintInV1,
 ) -> Result<ReleaseOrMintOutV1> {
-
-    let parsed_amount = to_svm_token_amount(
+    let parsed_amount = parse_v1_amount(
         release_or_mint.amount,
         ctx.accounts.chain_config.base.remote.decimals,
         ctx.accounts.state.config.decimals,
@@ -202,15 +212,15 @@ pub fn release_or_mint_tokens<'info>(
         ctx.accounts.state.config.mint,
         &remote.pool_addresses,
         inbound_rate_limit,
-        ctx.accounts.rmn_remote.to_account_info(),
-        ctx.accounts.rmn_remote_curses.to_account_info(),
-        ctx.accounts.rmn_remote_config.to_account_info(),
     )?;
 
-    let response = mailbox_receive_message(&ctx, &release_or_mint.source_pool_data.try_into().unwrap())?;
-    match response {
-        Some(res) => require!(res.amount == parsed_amount, LombardTokenPoolError::AmountMismatch),
-        None => {}
+    let response =
+        mailbox_receive_message(&ctx, &release_or_mint.source_pool_data.try_into().unwrap())?;
+    if let Some(res) = response {
+        require!(
+            res.amount == parsed_amount,
+            LombardTokenPoolError::AmountMismatch
+        )
     };
 
     emit!(Minted {
@@ -225,7 +235,7 @@ pub fn release_or_mint_tokens<'info>(
     })
 }
 
-fn mailbox_receive_message<'info>(
+fn mailbox_receive_message(
     ctx: &Context<TokenOfframp>,
     payload_hash: &[u8; 32],
 ) -> Result<Option<InboundResponse>> {
@@ -246,7 +256,7 @@ fn mailbox_receive_message<'info>(
         ..ctx.accounts.pool_signer.to_account_info().clone()
     };
 
-    let ra:Vec<AccountInfo<'_>> = [
+    let ra: Vec<AccountInfo<'_>> = [
         pool_signer,
         ctx.accounts.bridge_config.to_account_info(),
         ctx.accounts.message_handled.to_account_info(),
@@ -259,11 +269,11 @@ fn mailbox_receive_message<'info>(
         ctx.accounts.local_token_config.to_account_info(),
         ctx.accounts.remote_token_config.to_account_info(),
         ctx.accounts.inbound_message_path.to_account_info(),
-        ctx.accounts.system_program.to_account_info()
-    ].to_vec();
+        ctx.accounts.system_program.to_account_info(),
+    ]
+    .to_vec();
     let cpi_context = CpiContext::new_with_signer(
-        ctx.accounts.mailbox
-        .to_account_info(),
+        ctx.accounts.mailbox.key(),
         HandleMessage {
             handler: ctx.accounts.state.to_account_info(),
             config: ctx.accounts.mailbox_config.to_account_info(),
@@ -271,25 +281,21 @@ fn mailbox_receive_message<'info>(
             recipient_program: ctx.accounts.bridge.to_account_info(),
         },
         signer_seeds,
-    ).with_remaining_accounts(
-        ra
-    );
+    )
+    .with_remaining_accounts(ra);
 
-    let result = handle_message(
-    cpi_context,
-        *payload_hash,
-    )?;
+    let result = handle_message(cpi_context, *payload_hash)?;
     let result_data = result.get();
     let response = match result_data {
         Some(result_vec) => InboundResponse::try_from_slice(&result_vec)?,
-        None => return Ok(None)
+        None => return Ok(None),
     };
 
     Ok(Some(response))
 }
 
 pub fn derive_accounts_release_or_mint_tokens<'info>(
-    ctx: Context<'_, '_, 'info, 'info, Empty>,
+    ctx: Context<'info, Empty>,
     stage: String,
     release_or_mint: ReleaseOrMintInV1,
 ) -> Result<DeriveAccountsResponse> {
@@ -306,5 +312,20 @@ pub fn derive_accounts_release_or_mint_tokens<'info>(
         derive_accounts::release_or_mint::OfframpDeriveStage::BuildDynamicAccounts => {
             derive_accounts::release_or_mint::build_dynamic_accounts(ctx, &release_or_mint)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_v1_amount_decodes_little_endian() {
+        let mut amount = [0u8; 32];
+        amount[0] = 1;
+        assert_eq!(parse_v1_amount(amount, 8, 8).unwrap(), 1);
+
+        amount[..8].copy_from_slice(&1_000_000u64.to_le_bytes());
+        assert_eq!(parse_v1_amount(amount, 8, 8).unwrap(), 1_000_000);
     }
 }

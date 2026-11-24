@@ -251,7 +251,7 @@ describe("CCIP Token Pool", () => {
 
     [bridgeConfigPDA] = PublicKey.findProgramAddressSync([Buffer.from("bridge_config")], bridge.programId);
     [mailboxConfigPDA] = PublicKey.findProgramAddressSync([Buffer.from("mailbox_config")], mailbox.programId);
-    [tokenPoolConfigPDA] = PublicKey.findProgramAddressSync([Buffer.from("config")], tokenPool.programId);
+    [tokenPoolConfigPDA] = PublicKey.findProgramAddressSync([Buffer.from("lombard_pool_config")], tokenPool.programId);
     [tokenPoolStatePDA] = PublicKey.findProgramAddressSync(
       [Buffer.from("ccip_tokenpool_config"), mint.toBytes()],
       tokenPool.programId

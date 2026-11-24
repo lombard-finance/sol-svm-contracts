@@ -1,5 +1,5 @@
 use anchor_lang::prelude::*;
-use base_token_pool::common::valid_version;
+use base_token_pool::constants::valid_version;
 use rmn_remote::context::{MAX_CONFIG_V, MAX_CURSES_V};
 
 use crate::{

@@ -2,10 +2,26 @@
 members = [
     "crates/abi_utils",
     "programs/*",
-    "dependencies/ccip/crates/*",
-    "dependencies/ccip/programs/*"
 ]
 resolver = "2"
+
+# Single pinning point for the shared program stack, including the CCIP v2 crates,
+# which are pulled from Chainlink's public repo at the pinned release tag.
+[workspace.dependencies]
+base-token-pool = { git = "https://github.com/smartcontractkit/chainlink-ccip-solana", tag = "contracts/v2.1.0", features = ["no-entrypoint"] }
+ccip_common = { git = "https://github.com/smartcontractkit/chainlink-ccip-solana", tag = "contracts/v2.1.0" }
+rmn_remote = { git = "https://github.com/smartcontractkit/chainlink-ccip-solana", tag = "contracts/v2.1.0", features = ["no-entrypoint"] }
+anchor_discriminator = { git = "https://github.com/smartcontractkit/chainlink-ccip-solana", tag = "contracts/v2.1.0" }
+build_commit = { git = "https://github.com/smartcontractkit/chainlink-ccip-solana", tag = "contracts/v2.1.0" }
+anchor-lang = "=1.1.2"
+anchor-spl = "=1.1.2"
+solana-sha256-hasher = "3"
+solana-keccak-hasher = "3"
+solana-secp256k1-recover = "3"
+solana-sdk-ids = "3"
+solana-instructions-sysvar = "3"
+spl-token-2022-interface = "2.1"
+solana-security-txt = "1.1.1"
 
 [workspace.metadata.cli]
 solana = "3.0.0"

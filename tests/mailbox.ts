@@ -23,7 +23,7 @@ import {
 } from "./utils/asset_router_utilities";
 import { describe } from "mocha";
 import { AssetRouter } from "../target/types/asset_router";
-import { withBlockhashRetry } from "./utils/utils";
+import { waitForCondition, waitForEvents, withBlockhashRetry } from "./utils/utils";
 
 chai.use(chaiAsPromised);
 const expect = chai.expect;
@@ -305,6 +305,7 @@ describe("Mailbox", () => {
       expect(inboundMessagePathAccount.sourceChainId).to.be.deep.eq(LEDGER_LCHAIN_ID_BZ);
 
       //Event
+      await waitForEvents(InboundMsgPathEvents, 1);
       expect(InboundMsgPathEvents[0]).to.be.not.undefined;
       expect(InboundMsgPathEvents[0].identifier).to.be.deep.eq(inboundMessagePathBytes);
       expect(InboundMsgPathEvents[0].sourceMailboxAddress).to.be.deep.eq(LEDGER_MAILBOX_ADDRESS_BZ);
@@ -363,6 +364,7 @@ describe("Mailbox", () => {
       expect(outboundMessagePathAccount.destinationChainId).to.be.deep.eq(LEDGER_LCHAIN_ID_BZ);
 
       //Event
+      await waitForEvents(OutboundMsgPathEvents, 1);
       expect(OutboundMsgPathEvents[0]).to.be.not.undefined;
       expect(OutboundMsgPathEvents[0].identifier).to.be.deep.eq(outboundMessagePathBytes);
       expect(OutboundMsgPathEvents[0].destinationChainId).to.be.deep.eq(LEDGER_LCHAIN_ID_BZ);
@@ -406,6 +408,7 @@ describe("Mailbox", () => {
       expect(outboundMessagePathAccount.destinationChainId).to.be.deep.eq(LEDGER_LCHAIN_ID_BZ);
 
       //Event
+      await waitForEvents(OutboundMsgPathEvents, 1);
       expect(OutboundMsgPathEvents[0]).to.be.not.undefined;
       expect(OutboundMsgPathEvents[0].identifier).to.be.deep.eq(anotherOutboundMessagePathBytes);
       expect(OutboundMsgPathEvents[0].destinationChainId).to.be.deep.eq(anotherChainIdBytes);
@@ -440,6 +443,7 @@ describe("Mailbox", () => {
       expect(await provider.connection.getAccountInfo(inboundMessagePathPDA)).to.be.null;
 
       //Event
+      await waitForEvents(InboundMsgPathEvents, 1);
       expect(InboundMsgPathEvents[0]).to.be.not.undefined;
       expect(InboundMsgPathEvents[0].identifier).to.be.deep.eq(inboundMessagePathBytes);
       expect(InboundMsgPathEvents[0].sourceMailboxAddress).to.be.deep.eq(LEDGER_MAILBOX_ADDRESS_BZ);
@@ -475,6 +479,7 @@ describe("Mailbox", () => {
       expect(await provider.connection.getAccountInfo(outboundMessagePathPDA)).to.be.null;
 
       //Event
+      await waitForEvents(OutboundMsgPathEvents, 1);
       expect(OutboundMsgPathEvents[0]).to.be.not.undefined;
       expect(OutboundMsgPathEvents[0].identifier).to.be.deep.eq(outboundMessagePathBytes);
       expect(OutboundMsgPathEvents[0].destinationChainId).to.be.deep.eq(LEDGER_LCHAIN_ID_BZ);
@@ -614,6 +619,7 @@ describe("Mailbox", () => {
         expect(messageInfo.status).to.deep.eq({ delivered: {} });
 
         //Event
+        await waitForEvents(MsgDeliveredEvents, 1);
         expect(MsgDeliveredEvents[0]).to.be.not.undefined;
         expect(MsgDeliveredEvents[0].payloadHash).to.be.deep.eq(payloadHashBytes);
         expect(MsgDeliveredEvents[0].sourceMailboxAddress).to.be.deep.eq(LEDGER_MAILBOX_ADDRESS_BZ);
@@ -666,6 +672,7 @@ describe("Mailbox", () => {
         expect(await mailboxReceiver.account.messageHandled.fetch(receiverMessageHandledPDA)).to.be.deep.eq({});
 
         //Event
+        await waitForEvents(MsgHandledEvents, 1);
         expect(MsgHandledEvents[0]).to.be.not.undefined;
         expect(MsgHandledEvents[0].payloadHash).to.be.deep.eq(payloadHashBytes);
       });
@@ -1485,8 +1492,7 @@ describe("Mailbox", () => {
       expect(balanceAfter).to.be.gt(balanceBefore - fee.toNumber());
 
       //Event
-      expect(MsgSentEvents[0]).to.be.not.undefined;
-      expect(MsgSentEvents[0].nonce.toNumber()).to.be.deep.eq(config.globalNonce.toNumber());
+      await waitForCondition(() => MsgSentEvents.some(e => e.nonce.toNumber() === config.globalNonce.toNumber()));
     });
 
     it("sendMessage rejects when body is greater than max", async () => {
@@ -1667,6 +1673,8 @@ describe("Mailbox", () => {
           .rpc({ commitment: "confirmed" })
       );
 
+      await waitForEvents(PauseEvents, 1);
+
       expect(PauseEvents[0]).to.be.not.undefined;
       expect(PauseEvents[0].paused).to.be.true;
     });
@@ -1787,6 +1795,8 @@ describe("Mailbox", () => {
       await withBlockhashRetry(() =>
         mailbox.methods.unpause().accounts({ admin: admin.publicKey }).signers([admin]).rpc({ commitment: "confirmed" })
       );
+
+      await waitForEvents(PauseEvents, 1);
 
       expect(PauseEvents[0]).to.be.not.undefined;
       expect(PauseEvents[0].paused).to.be.false;

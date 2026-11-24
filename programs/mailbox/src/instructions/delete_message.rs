@@ -38,7 +38,7 @@ pub fn delete_message(ctx: Context<DeleteMessage>, _nonce: u64) -> Result<()> {
         .ok_or(ProgramError::ArithmeticOverflow)?;
     **data_account.try_borrow_mut_lamports()? = 0;
 
-    data_account.realloc(0, false)?;
+    data_account.resize(0)?;
     data_account.assign(&System::id());
 
     Ok(())

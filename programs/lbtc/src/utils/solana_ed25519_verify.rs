@@ -2,8 +2,8 @@ use anyhow::{bail, Context};
 use arrayref::array_ref;
 use curve25519_dalek::scalar::Scalar;
 use sha2::Digest;
-use anchor_lang::solana_program::pubkey::Pubkey;
-use solana_zk_token_sdk::curve25519::{
+use anchor_lang::prelude::Pubkey;
+use solana_curve25519::{
     edwards::{multiply_edwards, subtract_edwards, validate_edwards, PodEdwardsPoint},
     scalar::PodScalar,
 };
@@ -50,7 +50,8 @@ pub fn verify_signature(
 
 #[cfg(test)]
 mod tests {
-    use solana_sdk::signature::{Keypair, Signer};
+    use solana_keypair::Keypair;
+    use solana_signer::Signer;
 
     use super::*;
 

@@ -1,7 +1,7 @@
 //! Initializes the LBTC program, setting all initial values.
 use crate::{constants, errors::LBTCError, state::Config};
 use anchor_lang::prelude::*;
-use anchor_lang::solana_program::bpf_loader_upgradeable;
+use solana_sdk_ids::bpf_loader_upgradeable;
 use anchor_spl::token_interface::{Mint, TokenAccount};
 
 #[derive(Accounts)]

@@ -148,7 +148,6 @@ describe("Consortium", () => {
           .signers([payer])
           .rpc({ commitment: "confirmed" })
       );
-      await provider.connection.confirmTransaction(tx2);
       const tx3 = await withBlockhashRetry(() =>
         program.methods
           .acceptOwnership()

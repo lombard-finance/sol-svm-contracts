@@ -1,11 +1,13 @@
 use anchor_lang::prelude::*;
 
-use base_token_pool::common::*;
+use base_token_pool::constants::{valid_version, POOL_CHAINCONFIG_SEED, POOL_STATE_SEED};
+use base_token_pool::errors::CcipTokenPoolError;
+use base_token_pool::state::{RemoteAddress, RemoteConfig};
 
 use crate::{
     constants::*,
+    events::RemoteChainLombardConfigChanged,
     state::{ChainConfig, LombardChain, State},
-    events::RemoteChainLombardConfigChanged
 };
 
 #[derive(Accounts)]
@@ -30,7 +32,7 @@ pub struct EditChainConfigDynamicSize<'info> {
         ],
         bump,
         constraint = valid_version(chain_config.version, MAX_POOL_CHAIN_CONFIG_V) @ CcipTokenPoolError::InvalidVersion,
-        realloc = ANCHOR_DISCRIMINATOR + ChainConfig::INIT_SPACE + cfg.pool_addresses.iter().map(RemoteAddress::space).sum::<usize>(),
+        realloc = ChainConfig::DISCRIMINATOR.len() + ChainConfig::INIT_SPACE + cfg.pool_addresses.iter().map(RemoteAddress::space).sum::<usize>(),
         realloc::payer = authority,
         realloc::zero = false
     )]
@@ -48,6 +50,11 @@ pub fn edit_chain_remote_config(
     mint: Pubkey,
     cfg: RemoteConfig,
 ) -> Result<()> {
+    require!(
+        !cfg.token_address.is_zero(),
+        CcipTokenPoolError::InvalidToken
+    );
+
     ctx.accounts
         .chain_config
         .base
@@ -89,6 +96,7 @@ pub fn edit_chain_remote_config_lombard(
     _mint: Pubkey,
     cfg: LombardChain,
 ) -> Result<()> {
+    cfg.validate()?;
     ctx.accounts.chain_config.bridge = cfg;
     emit!(RemoteChainLombardConfigChanged {
         config: ctx.accounts.chain_config.bridge

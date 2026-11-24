@@ -24,14 +24,14 @@ pub struct Deposit<'info> {
         token::authority = sender,
         token::token_program = token_program,
     )]
-    pub sender_token_account: InterfaceAccount<'info, TokenAccount>,
+    pub sender_token_account: Box<InterfaceAccount<'info, TokenAccount>>,
     pub token_program: Interface<'info, TokenInterface>,
     #[account(
         seeds = [CONFIG_SEED],
         constraint = !config.paused @ BridgeError::Paused, 
         bump
     )]
-    pub config: Account<'info, Config>,
+    pub config: Box<Account<'info, Config>>,
 
     #[account(
         seeds = [
@@ -46,7 +46,7 @@ pub struct Deposit<'info> {
         seeds = [REMOTE_BRIDGE_CONFIG_SEED, &outbound_message_path.destination_chain_id],
         bump
     )]
-    pub remote_bridge_config: Account<'info, RemoteBridgeConfig>,
+    pub remote_bridge_config: Box<Account<'info, RemoteBridgeConfig>>,
     #[account(
         seeds = [LOCAL_TOKEN_CONFIG_SEED, mint.key().as_ref()],
         bump
@@ -57,10 +57,10 @@ pub struct Deposit<'info> {
         constraint = remote_token_config.direction & OUTBOUND_DIRECTION != 0 @ BridgeError::OutboundDirectionDisabled,
         bump
     )]
-    pub remote_token_config: Account<'info, RemoteTokenConfig>,
+    pub remote_token_config: Box<Account<'info, RemoteTokenConfig>>,
 
     #[account(mut, address = local_token_config.mint)]
-    pub mint: InterfaceAccount<'info, Mint>,
+    pub mint: Box<InterfaceAccount<'info, Mint>>,
     
     #[account(address = config.mailbox)]
     pub mailbox: Program<'info, Mailbox>,
@@ -110,14 +110,32 @@ pub fn deposit(
         amount: amount,
         optional_message: message,
     };
-    let signer_seeds: &[&[&[u8]]] = &[&[constants::CONFIG_SEED, &[ctx.bumps.config]]];
     let msg_body = message.to_gmp_body();
 
+    let (nonce, payload_hash) = cpi_send_message(&ctx, msg_body, caller)?;
+
+
+    emit!(crate::events::DepositToBridge {
+        sender: ctx.accounts.sender_token_account.key().to_bytes(),
+        recipient: recipient,
+        payload_hash,
+    });
+
+    Ok(OutboundResponse { nonce, payload_hash })
+}
+
+// kept out of `deposit` (and never inlined) so the CPI account infos get their own
+// stack frame - with anchor 1.x they push the handler past the 4096-byte SBF limit
+#[inline(never)]
+fn cpi_send_message(
+    ctx: &Context<Deposit>,
+    msg_body: Vec<u8>,
+    caller: Option<[u8; 32]>,
+) -> Result<(u64, [u8; 32])> {
+    let signer_seeds: &[&[&[u8]]] = &[&[constants::CONFIG_SEED, &[ctx.bumps.config]]];
     let result = send_message(
         CpiContext::new_with_signer(
-            ctx.accounts.mailbox
-            .as_ref()
-            .to_account_info(),
+            ctx.accounts.mailbox.key(),
             SendMessage{
                 fee_payer: ctx.accounts.fee_payer.to_account_info(),
                 sender_authority: ctx.accounts.config.to_account_info(),
@@ -135,15 +153,6 @@ pub fn deposit(
         ),
         msg_body, ctx.accounts.remote_bridge_config.bridge, caller, FEE_ADJUSTMET_BASE - ctx.accounts.sender_config.fee_discount,
     )?;
-
     let send_result = result.get();
-
-
-    emit!(crate::events::DepositToBridge {
-        sender: ctx.accounts.sender_token_account.key().to_bytes(),
-        recipient: recipient,
-        payload_hash: send_result.payload_hash,
-    });
-
-    Ok(OutboundResponse { nonce: send_result.nonce, payload_hash: send_result.payload_hash })
+    Ok((send_result.nonce, send_result.payload_hash))
 }

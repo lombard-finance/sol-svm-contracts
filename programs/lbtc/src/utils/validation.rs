@@ -54,7 +54,7 @@ pub fn post_validate_mint<'info>(
                 bascule
                     .as_ref()
                     .expect("bascule should be passed if bascule is enabled")
-                    .to_account_info(),
+                    .key(),
                 Validator {
                     payer: payer.to_account_info(),
                     validator: config.to_account_info(),

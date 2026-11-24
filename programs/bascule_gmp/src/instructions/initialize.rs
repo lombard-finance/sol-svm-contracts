@@ -1,5 +1,5 @@
 use anchor_lang::prelude::*;
-use anchor_lang::solana_program::bpf_loader_upgradeable;
+use solana_sdk_ids::bpf_loader_upgradeable;
 
 use crate::constants::CONFIG_SEED;
 use crate::errors::BasculeGmpError;

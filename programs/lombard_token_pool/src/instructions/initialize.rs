@@ -1,23 +1,25 @@
 use anchor_lang::prelude::*;
 
-use anchor_spl::token_interface::{Mint};
+use anchor_spl::token_interface::Mint;
 
-use base_token_pool::common::*;
+use base_token_pool::constants::{valid_version, POOL_CHAINCONFIG_SEED, POOL_STATE_SEED};
+use base_token_pool::errors::CcipTokenPoolError;
+use base_token_pool::state::{BaseConfig, RemoteConfig};
 
 use crate::{
     constants::*,
     program::LombardTokenPool,
-    state::{ChainConfig, PoolConfig, State}
+    state::{ChainConfig, LombardChain, PoolConfig, State},
 };
 
 #[derive(Accounts)]
 pub struct InitGlobalConfig<'info> {
     #[account(
         init,
-        seeds = [CONFIG_SEED],
+        seeds = [POOL_CONFIG_SEED],
         bump,
         payer = authority,
-        space = ANCHOR_DISCRIMINATOR + PoolConfig::INIT_SPACE,
+        space = PoolConfig::DISCRIMINATOR.len() + PoolConfig::INIT_SPACE,
     )]
     pub config: Account<'info, PoolConfig>, // Global Config PDA of the Token Pool
 
@@ -36,7 +38,9 @@ pub struct InitGlobalConfig<'info> {
 }
 
 pub fn init_global_config(ctx: Context<InitGlobalConfig>) -> Result<()> {
-    ctx.accounts.config.set_inner(PoolConfig { version: 1 });
+    ctx.accounts.config.set_inner(PoolConfig {
+        version: MAX_POOL_CONFIG_V,
+    });
     Ok(())
 }
 
@@ -50,7 +54,7 @@ pub struct InitializeTokenPool<'info> {
         ],
         bump,
         payer = authority,
-        space = ANCHOR_DISCRIMINATOR + State::INIT_SPACE,
+        space = State::DISCRIMINATOR.len() + State::INIT_SPACE,
     )]
     pub state: Account<'info, State>,
 
@@ -68,7 +72,7 @@ pub struct InitializeTokenPool<'info> {
     pub program_data: Account<'info, ProgramData>,
 
     #[account(
-        seeds = [CONFIG_SEED],
+        seeds = [POOL_CONFIG_SEED],
         bump,
         constraint = valid_version(config.version, MAX_POOL_CONFIG_V) @ CcipTokenPoolError::InvalidVersion,
     )]
@@ -84,15 +88,16 @@ pub fn initialize(
     bridge: Pubkey,
 ) -> Result<()> {
     ctx.accounts.state.set_inner(State {
-        version: 1,
+        version: MAX_POOL_STATE_V,
         config: BaseConfig::init(
             &ctx.accounts.mint,
             ctx.program_id.key(),
             ctx.accounts.authority.key(),
             router,
             rmn_remote,
-            bridge,
         ),
+        bridge,
+        alt: None,
     });
 
     Ok(())
@@ -120,7 +125,7 @@ pub struct InitializeChainConfig<'info> {
         ],
         bump,
         payer = authority,
-        space = ANCHOR_DISCRIMINATOR + ChainConfig::INIT_SPACE,
+        space = ChainConfig::DISCRIMINATOR.len() + ChainConfig::INIT_SPACE,
     )]
     pub chain_config: Account<'info, ChainConfig>,
 
@@ -136,17 +141,25 @@ pub fn init_chain_remote_config(
     mint: Pubkey,
     cfg: RemoteConfig,
     dest_chain_id: [u8; 32],
-    dest_caller: [u8; 32]
+    dest_caller: [u8; 32],
 ) -> Result<()> {
     require!(
         cfg.pool_addresses.is_empty(),
         CcipTokenPoolError::NonemptyPoolAddressesInit
     );
+    require!(
+        !cfg.token_address.is_zero(),
+        CcipTokenPoolError::InvalidToken
+    );
+    let bridge = LombardChain {
+        destination_chain_id: dest_chain_id,
+        destination_caller: dest_caller,
+    };
+    bridge.validate()?;
 
     ctx.accounts.chain_config.version = 1;
 
-    ctx.accounts.chain_config.bridge.destination_chain_id = dest_chain_id;
-    ctx.accounts.chain_config.bridge.destination_caller = dest_caller;
+    ctx.accounts.chain_config.bridge = bridge;
 
     ctx.accounts
         .chain_config

@@ -1,7 +1,7 @@
 import { expect } from "chai";
 import * as anchor from "@coral-xyz/anchor";
 import { keccak_256 } from "@noble/hashes/sha3";
-import { ConfirmOptions, Keypair, PublicKey } from "@solana/web3.js";
+import { ComputeBudgetProgram, ConfirmOptions, Connection, Keypair, PublicKey } from "@solana/web3.js";
 import { Bascule } from "../../target/types/bascule";
 import { findInitialProgramAddress } from "../../app/util";
 
@@ -18,7 +18,8 @@ export const EWithdrawalFailedValidation = "EWithdrawalFailedValidation";
 
 export const rpcOpts: ConfirmOptions = { commitment: "confirmed" };
 
-/** Retry txs when RPC returns "Blockhash not found". */
+/** Retry txs when RPC returns "Blockhash not found". On a confirmation timeout the tx may
+ * still land later (stalled local validator), so keep polling that signature before failing. */
 export async function withBlockhashRetry<T>(
   fn: () => Promise<T>,
   opts?: { retries?: number; delayMs?: number }
@@ -32,11 +33,32 @@ export async function withBlockhashRetry<T>(
     } catch (e: unknown) {
       last = e;
       const msg = e instanceof Error ? e.message : String(e);
+      const timedOutSig =
+        e instanceof Error && e.name === "TransactionExpiredTimeoutError"
+          ? (e as { signature?: string }).signature
+          : undefined;
+      if (timedOutSig) {
+        const confirmed = await waitForSignature(timedOutSig, 90000);
+        if (confirmed) return timedOutSig as T;
+        throw e;
+      }
       if (!msg.includes("Blockhash not found") || i === retries - 1) throw e;
       await new Promise<void>(r => setTimeout(r, delayMs));
     }
   }
   throw last;
+}
+
+async function waitForSignature(signature: string, timeoutMs: number): Promise<boolean> {
+  const connection = anchor.AnchorProvider.env().connection;
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    const st = (await connection.getSignatureStatus(signature, { searchTransactionHistory: true })).value;
+    if (st?.err) return false;
+    if (st && (st.confirmationStatus === "confirmed" || st.confirmationStatus === "finalized")) return true;
+    await delayMs(500);
+  }
+  return false;
 }
 
 export interface TestAccounts {
@@ -93,6 +115,15 @@ export class DepositId {
 
 export function delayMs(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+// repeated identical instructions can produce byte-identical txs within one blockhash window
+// (agave 3 rotates blockhashes slowly when idle), which the runtime dedups as "already
+// processed" before the program runs; a varying compute-unit limit makes every tx unique
+let txUniqueness = 0;
+export function uniqueTxIx() {
+  txUniqueness = (txUniqueness + 1) % 10000;
+  return ComputeBudgetProgram.setComputeUnitLimit({ units: 400_000 + txUniqueness });
 }
 
 export async function assertError(p: Promise<unknown>, code?: string): Promise<Error> {
@@ -310,12 +341,18 @@ export class TestSetup {
   /**
    * Validate deposit withdrawal (by default the using the designated 'validator' account as both 'validator' and 'payer').
    */
-  async validateWithdrawal(d: DepositId, validator?: anchor.Wallet, payer?: anchor.Wallet) {
+  async validateWithdrawal(
+    d: DepositId,
+    validator?: anchor.Wallet,
+    payer?: anchor.Wallet,
+    opts?: { unique?: boolean }
+  ) {
     validator ??= this.acc.validator;
     payer ??= validator;
     return await withBlockhashRetry(() =>
       this.program.methods
         .validateWithdrawal(d.depositId, d.recipient, d.amount, [...d.txId], d.txVout)
+        .preInstructions(opts?.unique ? [uniqueTxIx()] : [])
         .accounts({ validator: validator.publicKey, payer: payer.publicKey })
         .signers([validator.payer, payer.payer])
         .rpc({ commitment: "confirmed" })
@@ -378,4 +415,48 @@ export function promiseWithResolvers<T>(): PromiseWithResolvers<T> {
     // @ts-expect-error TypeScript doesn't know that the promise constructor callback is called immediately, so this value is populated
     reject
   };
+}
+
+// Agave 3.x test validator: chain clock starts ahead of wall clock (startup slot burst),
+// so timestamp assertions must compare against on-chain time, not Date.now()
+export async function chainTime(connection: Connection): Promise<number> {
+  const slot = await connection.getSlot("confirmed");
+  const time = await connection.getBlockTime(slot);
+  if (time === null) throw new Error(`no block time for slot ${slot}`);
+  return time;
+}
+
+// Agave 3.x test validator: websocket log notifications can arrive after the http
+// confirmation resolves, so captured event arrays must be awaited, not read synchronously
+export async function waitForEvents(events: unknown[], count = 1, timeoutMs = 15000): Promise<void> {
+  const start = Date.now();
+  while (events.length < count) {
+    if (Date.now() - start > timeoutMs)
+      throw new Error(`timed out waiting for ${count} event(s), got ${events.length}`);
+    await delayMs(100);
+  }
+}
+
+export async function waitForCondition(cond: () => boolean, timeoutMs = 15000): Promise<void> {
+  const start = Date.now();
+  while (!cond()) {
+    if (Date.now() - start > timeoutMs) throw new Error("timed out waiting for condition");
+    await delayMs(100);
+  }
+}
+
+// waits until the ON-CHAIN clock has advanced by `seconds`; the agave 3.x test validator
+// only produces blocks under activity, so airdrop requests keep the chain clock ticking
+export async function waitForChainSeconds(connection: Connection, seconds: number, timeoutMs = 180000): Promise<void> {
+  const start = await chainTime(connection);
+  const wallStart = Date.now();
+  while ((await chainTime(connection)) - start < seconds) {
+    if (Date.now() - wallStart > timeoutMs) throw new Error(`chain clock did not advance ${seconds}s in time`);
+    try {
+      await connection.requestAirdrop(Keypair.generate().publicKey, 1_000_000);
+    } catch {
+      /* best effort */
+    }
+    await delayMs(400);
+  }
 }

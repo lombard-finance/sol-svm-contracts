@@ -1,12 +1,11 @@
 use anchor_lang::prelude::*;
 
-use anchor_spl::token_interface::{Mint};
+use anchor_spl::token_interface::Mint;
 
-use base_token_pool::common::*;
+use base_token_pool::constants::{valid_version, POOL_STATE_SEED};
+use base_token_pool::errors::CcipTokenPoolError;
 
-use crate::{
-    constants::*, events::AltEnabled, state::State
-};
+use crate::{constants::*, events::AltEnabled, state::State};
 
 #[derive(Accounts)]
 pub struct SetConfig<'info> {
@@ -27,9 +26,10 @@ pub struct SetConfig<'info> {
     pub authority: Signer<'info>,
 }
 
-
 pub fn set_alt(ctx: Context<SetConfig>, alt: Option<Pubkey>) -> Result<()> {
-    ctx.accounts.state.config.alt = alt;
-    emit!(AltEnabled { enabled: alt.is_some() });
+    ctx.accounts.state.alt = alt;
+    emit!(AltEnabled {
+        enabled: alt.is_some()
+    });
     Ok(())
 }

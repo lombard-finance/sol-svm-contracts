@@ -55,7 +55,7 @@ pub fn redeem(ctx: Context<Redeem>, script_pubkey: Vec<u8>, amount: u64) -> Resu
 
     anchor_spl::token_interface::transfer_checked(
         CpiContext::new(
-            ctx.accounts.token_program.to_account_info(),
+            ctx.accounts.token_program.key(),
             anchor_spl::token_interface::TransferChecked {
                 from: ctx.accounts.holder.to_account_info(),
                 to: ctx.accounts.treasury.to_account_info(),

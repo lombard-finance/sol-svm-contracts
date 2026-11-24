@@ -27,8 +27,8 @@ pub struct HandleMessage<'info> {
     pub recipient_program: UncheckedAccount<'info>,
 }
 
-pub fn handle_message<'a, 'b, 'c, 'info>(
-    ctx: Context<'a, 'b, 'c, 'info, HandleMessage<'info>>,
+pub fn handle_message<'info>(
+    ctx: Context<'info, HandleMessage<'info>>,
     payload_hash: [u8; 32],
 ) -> Result<Option<Vec<u8>>> {
     let message_info = &mut ctx.accounts.message_info;

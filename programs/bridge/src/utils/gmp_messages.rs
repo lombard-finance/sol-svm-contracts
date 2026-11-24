@@ -1,6 +1,6 @@
 use std::{cmp, io::{BufReader, prelude::*}};
 use abi_utils::u64_from_abi_word;
-use anchor_lang::prelude::{borsh, AnchorSerialize, AnchorDeserialize};
+use anchor_lang::prelude::{AnchorSerialize, AnchorDeserialize};
 
 use crate::{constants::OPTIONAL_MESSAGE_SIZE, errors::BridgeError};
 

@@ -1,6 +1,6 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token_interface::{Mint as TokenMint, TokenAccount, TokenInterface};
-use anchor_lang::solana_program::hash::hash as sha256;
+use solana_sha256_hasher::hash as sha256;
 
 use bascule_gmp::{
     cpi::{accounts::ValidateMint, validate_mint},
@@ -163,7 +163,7 @@ pub fn gmp_receive(ctx: Context<GMPReceive>, payload_hash: [u8; 32]) -> Result<(
         let signer_seeds: &[&[&[u8]]] = &[&[BASCULE_VALIDATOR_SEED, &[bascule_validator_bump]]];
         validate_mint(
             CpiContext::new_with_signer(
-                bascule_gmp_address.to_account_info(),
+                bascule_gmp_address.key(),
                 ValidateMint {
                     validator: bascule_validator.to_account_info(),
                     payer: ctx.accounts.handler.to_account_info(),

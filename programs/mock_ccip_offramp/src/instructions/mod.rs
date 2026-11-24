@@ -6,6 +6,8 @@ pub mod execute_offramp;
 pub use execute_offramp::*;
 pub mod execute_onramp;
 pub use execute_onramp::*;
+pub mod execute_v2;
+pub use execute_v2::*;
 pub mod initialize;
 pub use initialize::*;
 pub mod init_offramp;

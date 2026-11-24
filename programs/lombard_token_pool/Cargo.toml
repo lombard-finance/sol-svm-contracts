@@ -1,7 +1,7 @@
 [package]
 name = "lombard_token_pool"
-version = "0.1.0"
-description = "Created with Anchor"
+version = "2.0.0"
+description = "Lombard LBTC Token Pool - CCIP 1.6/2.0 with an embedded Lombard CCV"
 edition = "2021"
 
 [lib]
@@ -9,38 +9,37 @@ crate-type = ["cdylib", "lib"]
 name = "lombard_token_pool"
 
 [features]
-default = ["mainnet"]
-mainnet = ["bridge/mainnet","mailbox/mainnet"]
-gastald = ["bridge/gastald","mailbox/gastald"]
-staging = ["bridge/staging","mailbox/staging"]
-bft = ["bridge/bft","mailbox/bft"]
-localnet = ["bridge/localnet","mailbox/localnet"]
-devnet = ["bridge/devnet","mailbox/devnet"]
-cpi = ["no-entrypoint"]
 no-entrypoint = []
-no-idl = []
-no-log-ix-name = []
-idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+cpi = ["no-entrypoint"]
+default = ["mainnet"]
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build", "ccip_common/idl-build"]
+# Selects which real Lombard bridge/mailbox program IDs `lombard_cpi` resolves to
+mainnet = []
+gastald = []
+staging = []
+bft = []
+localnet = []
+devnet = []
 
 [dependencies]
-abi-utils = { path = "../../crates/abi_utils" }
-anchor-lang = { version = "0.31.1", features = ["init-if-needed"] }
-anchor-spl = "0.31.1"
-# base-token-pool = { git = "https://github.com/smartcontractkit/chainlink-ccip", tag = "solana-v0.1.2", features = ["no-entrypoint"]}
-base-token-pool = { path = "../../dependencies/ccip/programs/base-token-pool", features = ["no-entrypoint"]}
-# ccip_common = { git = "https://github.com/smartcontractkit/chainlink-ccip", tag = "solana-v0.1.2" }
-ccip_common = { path = "../../dependencies/ccip/programs/ccip-common" }
-bridge = { path = "../bridge", features = ["cpi"] }
-mailbox = { path = "../mailbox", features = ["cpi"] }
+anchor-lang = { workspace = true }
+anchor-spl = { workspace = true }
+base-token-pool = { workspace = true }
+ccip_common = { workspace = true }
+anchor_discriminator = { workspace = true }
 solana-security-txt = "1.1.1"
+solana-sha256-hasher = { version = "3", features = ["sha2"] }
+solana-keccak-hasher = { workspace = true, features = ["sha3"] }
 
- 
 [dev-dependencies]
 hex = "0.4.3"
 
 [build-dependencies]
-build_commit = { path = "../../dependencies/ccip/crates/build-commit" }
+build_commit = { workspace = true }
 
 [lints.rust.unexpected_cfgs]
 level = "warn"
-check-cfg = ['cfg(target_os, values("solana"))', 'cfg(feature, values("anchor-debug", "custom-panic", "custom-heap"))']
+check-cfg = [
+    'cfg(target_os, values("solana"))',
+    'cfg(feature, values("anchor-debug", "custom-panic", "custom-heap", "no-idl", "no-log-ix-name"))',
+]

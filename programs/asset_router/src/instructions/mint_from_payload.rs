@@ -1,6 +1,6 @@
 //! Minting functionality from a notarized payload.
 use anchor_lang::prelude::*;
-use anchor_lang::solana_program::hash::hash as sha256;
+use solana_sha256_hasher::hash as sha256;
 use anchor_spl::token_interface::{Mint, TokenAccount, TokenInterface};
 
 use bascule::{
@@ -153,7 +153,7 @@ pub fn mint_from_payload(
         let signer_seeds: &[&[&[u8]]] = &[&[BASCULE_VALIDATOR_SEED, &[bascule_validator_bump]]];
         validate_withdrawal(
             CpiContext::new_with_signer(
-                bascule_program.to_account_info(),
+                bascule_program.key(),
                 Validator {
                     validator: bascule_validator.to_account_info(),
                     payer: ctx.accounts.payer.to_account_info(),

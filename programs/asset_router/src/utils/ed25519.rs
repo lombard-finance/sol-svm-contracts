@@ -1,6 +1,6 @@
 use crate::errors::AssetRouterError;
 use anchor_lang::prelude::*;
-use anchor_lang::solana_program::sysvar::instructions::{
+use solana_instructions_sysvar::{
     load_current_index_checked, load_instruction_at_checked,
 };
 
@@ -19,7 +19,7 @@ pub fn verify_ed25519_instruction(
         load_instruction_at_checked((current_index - 1) as usize, instruction_sysvar)?;
 
     // Check instruction program ID
-    if ed25519_instruction.program_id != anchor_lang::solana_program::ed25519_program::ID {
+    if ed25519_instruction.program_id != solana_sdk_ids::ed25519_program::ID {
         return Err(AssetRouterError::InvalidEd25519Instruction.into());
     }
 

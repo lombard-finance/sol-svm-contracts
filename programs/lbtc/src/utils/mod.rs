@@ -18,7 +18,7 @@ pub fn execute_mint<'info>(
     bump: u8,
 ) -> Result<()> {
     let token_authority_sig: &[&[&[u8]]] = &[&[crate::constants::TOKEN_AUTHORITY_SEED, &[bump]]];
-    let ix = spl_token_2022::instruction::mint_to(
+    let ix = spl_token_2022_interface::instruction::mint_to(
         &token_program.key(),
         &mint.key(),
         &to.key(),
@@ -42,7 +42,7 @@ pub fn execute_burn<'info>(
 ) -> Result<()> {
     token_interface::burn(
         CpiContext::new(
-            token_program,
+            token_program.key(),
             token_interface::Burn {
                 mint,
                 from,

@@ -23,8 +23,11 @@ no-log-ix-name = []
 idl-build = ["anchor-lang/idl-build"]
 
 [dependencies]
-anchor-lang = { version = "0.31.1", features = ["init-if-needed"] }
-solana-security-txt = "1.1.1"
+anchor-lang = { workspace = true, features = ["init-if-needed"] }
+solana-keccak-hasher = { workspace = true }
+solana-secp256k1-recover = { workspace = true }
+solana-sdk-ids = { workspace = true }
+solana-security-txt = { workspace = true }
 
 [dev-dependencies]
 hex = "0.4.3"

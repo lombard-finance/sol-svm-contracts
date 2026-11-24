@@ -1,10 +1,12 @@
 use anchor_lang::prelude::*;
 
-use base_token_pool::common::*;
+use base_token_pool::constants::{valid_version, POOL_CHAINCONFIG_SEED, POOL_STATE_SEED};
+use base_token_pool::errors::CcipTokenPoolError;
+use base_token_pool::events::RemoteChainRemoved;
 
 use crate::{
     constants::*,
-    state::{ChainConfig, State}
+    state::{ChainConfig, State},
 };
 
 #[derive(Accounts)]
@@ -28,6 +30,7 @@ pub struct DeleteChainConfig<'info> {
             mint.key().as_ref(),
         ],
         bump,
+        constraint = valid_version(chain_config.version, MAX_POOL_CHAIN_CONFIG_V) @ CcipTokenPoolError::InvalidVersion,
         close = authority,
     )]
     pub chain_config: Account<'info, ChainConfig>,

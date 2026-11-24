@@ -22,7 +22,7 @@ pub struct Redeem<'info> {
         seeds = [constants::CONFIG_SEED],
         bump,
     )]
-    pub config: Account<'info, Config>,
+    pub config: Box<Account<'info, Config>>,
     #[account(seeds = [constants::TOKEN_CONFIG_SEED, mint.key().as_ref()], bump)]
     pub token_config: Account<'info, TokenConfig>,
     #[account(
@@ -45,17 +45,17 @@ pub struct Redeem<'info> {
         token::authority = payer,
         token::token_program = token_program,
     )]
-    pub payer_token_account: InterfaceAccount<'info, TokenAccount>,
+    pub payer_token_account: Box<InterfaceAccount<'info, TokenAccount>>,
     pub token_program: Interface<'info, TokenInterface>,
     #[account(mut)]
-    pub mint: InterfaceAccount<'info, Mint>,
+    pub mint: Box<InterfaceAccount<'info, Mint>>,
     #[account(
         mut,
         token::mint = mint,
         token::authority = config.treasury,
         token::token_program = token_program,
     )]
-    pub treasury_token_account: InterfaceAccount<'info, TokenAccount>,
+    pub treasury_token_account: Box<InterfaceAccount<'info, TokenAccount>>,
 
     #[account(seeds = [constants::MESSAGING_AUTHORITY_SEED], bump)]
     pub messaging_authority: Account<'info, MessagingAuthority>,
@@ -99,7 +99,7 @@ pub fn redeem(
 
     anchor_spl::token_interface::transfer_checked(
         CpiContext::new(
-            ctx.accounts.token_program.to_account_info(),
+            ctx.accounts.token_program.key(),
             anchor_spl::token_interface::TransferChecked {
                 from: ctx.accounts.payer_token_account.to_account_info(),
                 to: ctx.accounts.treasury_token_account.to_account_info(),
@@ -132,7 +132,7 @@ pub fn redeem(
         &[ctx.bumps.messaging_authority],
     ]];
     let cpi_context = CpiContext::new_with_signer(
-        ctx.accounts.mailbox.to_account_info(),
+        ctx.accounts.mailbox.key(),
         SendMessage {
             fee_payer: ctx.accounts.payer.to_account_info(),
             sender_authority: ctx.accounts.messaging_authority.to_account_info(),

@@ -1,13 +1,11 @@
 use anchor_lang::prelude::*;
 
-use anchor_spl::token_interface::{Mint};
+use anchor_spl::token_interface::Mint;
 
-use base_token_pool::common::*;
+use base_token_pool::constants::{valid_version, POOL_STATE_SEED};
+use base_token_pool::errors::CcipTokenPoolError;
 
-use crate::{
-    constants::*,
-    state::State
-};
+use crate::{constants::*, state::State};
 
 #[derive(Accounts)]
 #[instruction(remove: Vec<Pubkey>)]
@@ -20,10 +18,9 @@ pub struct RemoveFromAllowlist<'info> {
         ],
         bump,
         constraint = valid_version(state.version, MAX_POOL_STATE_V) @ CcipTokenPoolError::InvalidVersion,
-        realloc = ANCHOR_DISCRIMINATOR + State::INIT_SPACE + 32 * (state.config.allow_list.len().saturating_sub(remove.len())),
+        realloc = State::DISCRIMINATOR.len() + State::INIT_SPACE + 32 * (state.config.allow_list.len().saturating_sub(remove.len())),
         realloc::payer = authority,
         realloc::zero = false,
-        constraint = valid_version(state.version, MAX_POOL_STATE_V) @ CcipTokenPoolError::InvalidVersion,
     )]
     pub state: Account<'info, State>,
 
@@ -43,7 +40,16 @@ pub fn remove_from_allow_list(
     // Cache initial length
     let initial_list_len = list.len();
     // Collect all keys to remove into a HashSet for O(1) lookups
+    let input_len = remove.len();
     let keys_to_remove: std::collections::HashSet<Pubkey> = remove.into_iter().collect();
+
+    // Ensure that there were no duplicates (which would affect how the realloc math is done)
+    require_eq!(
+        input_len,
+        keys_to_remove.len(),
+        CcipTokenPoolError::DuplicatedKeys
+    );
+
     // Perform a single pass through the list
     list.retain(|k| !keys_to_remove.contains(k));
 

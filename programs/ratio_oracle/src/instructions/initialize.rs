@@ -1,7 +1,7 @@
 //! Initializes the LBTC program, setting all initial values.
 use crate::{constants, errors::RatioOracleError, state::Config};
 use anchor_lang::prelude::*;
-use anchor_lang::solana_program::bpf_loader_upgradeable;
+use solana_sdk_ids::bpf_loader_upgradeable;
 
 #[derive(Accounts)]
 pub struct Initialize<'info> {

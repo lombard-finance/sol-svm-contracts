@@ -10,7 +10,7 @@ import nacl from "tweetnacl";
 import chai from "chai";
 import chaiAsPromised from "chai-as-promised";
 import { ConsortiumUtility, signatureToBytes } from "./utils/consortium_utilities";
-import { withBlockhashRetry } from "./utils/utils";
+import { waitForEvents, withBlockhashRetry } from "./utils/utils";
 
 chai.use(chaiAsPromised);
 const expect = chai.expect;
@@ -1784,6 +1784,7 @@ describe("LBTC", () => {
         expect(balanceAfter.amount - balanceBefore.amount).to.be.eq(mintPayload.amountBigInt());
 
         //Event
+        await waitForEvents(events);
         expect(events).to.be.not.empty;
         expect(events[0].recipient).to.be.deep.eq(mintPayload.recipientPubKey());
         expect(Buffer.from(events[0].payloadHash)).to.be.deep.eq(mintPayload.hashAsBytes());
@@ -2163,6 +2164,7 @@ describe("LBTC", () => {
         expect(treasuryBalanceAfter.amount - treasuryBalanceBefore.amount).to.be.eq(finalFees);
 
         //Event
+        await waitForEvents(events);
         expect(events).to.be.not.empty;
         expect(events[0].recipient).to.be.deep.eq(mintPayload2.recipientPubKey());
         expect(Buffer.from(events[0].payloadHash)).to.be.deep.eq(mintPayload2.hashAsBytes());
@@ -2433,7 +2435,7 @@ describe("LBTC", () => {
               .signers([user])
               .rpc({ commitment: "confirmed" })
           )
-        ).to.be.rejectedWith("An address constraint was violated");
+        ).to.be.rejectedWith(/An address constraint was violated|A duplicate mutable account constraint was violated/);
       });
 
       it("redeem: successful", async () => {

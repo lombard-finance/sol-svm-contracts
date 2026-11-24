@@ -38,7 +38,6 @@ export class MailboxUtilities {
         .signers([Keypair.fromSecretKey(consortium.provider.wallet.payer.secretKey)])
         .rpc({ commitment: "confirmed" })
     );
-    await consortium.provider.connection.confirmTransaction(tx);
   }
 
   async enableInboundMessagePath(foreignMailboxAddress: Buffer, foreignLchainId: Buffer) {
@@ -54,7 +53,6 @@ export class MailboxUtilities {
         .signers([this.admin])
         .rpc({ commitment: "confirmed" })
     );
-    await consortium.provider.connection.confirmTransaction(tx);
   }
 
   async enableOutboundMessagePath(targetChainId: Buffer) {
@@ -67,7 +65,6 @@ export class MailboxUtilities {
         .signers([this.admin])
         .rpc({ commitment: "confirmed" })
     );
-    await consortium.provider.connection.confirmTransaction(tx);
   }
 
   getOutboundMessagePathPDA(targetChainId: Buffer) {
@@ -103,7 +100,6 @@ export class MailboxUtilities {
         .signers([this.admin])
         .rpc({ commitment: "confirmed" })
     );
-    await consortium.provider.connection.confirmTransaction(tx);
   }
 
   async deliverMessage(
@@ -129,7 +125,6 @@ export class MailboxUtilities {
         .signers([payer])
         .rpc({ commitment: "confirmed" })
     );
-    await consortium.provider.connection.confirmTransaction(postSessionPayloadTx);
 
     const deliverMessageTx = await withBlockhashRetry(() =>
       mailbox.methods
@@ -143,7 +138,6 @@ export class MailboxUtilities {
         .signers([payer])
         .rpc({ commitment: "confirmed" })
     );
-    await mailbox.provider.connection.confirmTransaction(deliverMessageTx);
     return { payloadHash, payloadHashBytes };
   }
 

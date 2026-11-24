@@ -1,9 +1,9 @@
 use std::io::{prelude::*, BufReader};
 use abi_utils::u64_from_abi_word;
 
-use anchor_lang::prelude::{borsh, AnchorDeserialize, AnchorSerialize};
-use anchor_lang::solana_program::hash::hash  as sha256;
-use anchor_lang::solana_program::keccak::hash as keccak256;
+use anchor_lang::prelude::{AnchorDeserialize, AnchorSerialize};
+use solana_sha256_hasher::hash as sha256;
+use solana_keccak_hasher::hash as keccak256;
 
 use crate::errors::MailboxError;
 

@@ -8,7 +8,7 @@ use crate::{
     state::{BasculeData, Deposit, DepositId, DepositState, BASCULE_SEED, DEPOSIT_SEED},
 };
 
-use anchor_lang::solana_program::keccak::hash;
+use solana_keccak_hasher::hash;
 
 /// Account constraints for the instructions that require 'validator' permissions.
 #[derive(Accounts)]
@@ -134,5 +134,5 @@ pub fn to_deposit_id(recipient: Pubkey, amount: u64, tx_id: [u8; 32], tx_vout: u
     hash_data.extend(tx_vout.to_be_bytes());
 
     // hash it
-    hash(&hash_data).0
+    hash(&hash_data).to_bytes()
 }

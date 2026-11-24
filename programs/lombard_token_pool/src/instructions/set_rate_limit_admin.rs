@@ -1,11 +1,9 @@
 use anchor_lang::prelude::*;
 
-use base_token_pool::common::*;
+use base_token_pool::constants::{valid_version, POOL_STATE_SEED};
+use base_token_pool::errors::CcipTokenPoolError;
 
-use crate::{
-    constants::*,
-    state::State
-};
+use crate::{constants::*, state::State};
 
 #[derive(Accounts)]
 #[instruction(mint: Pubkey)]

@@ -1,5 +1,5 @@
 use anchor_lang::prelude::*;
-use anchor_lang::solana_program::secp256k1_recover::secp256k1_recover;
+use solana_secp256k1_recover::secp256k1_recover;
 
 use crate::constants::{ACCOUNT_ROLES_SEED, CHAIN_ID, CONFIG_SEED, MINT_PAYLOAD_SEED};
 use crate::errors::BasculeGmpError;

@@ -1,6 +1,6 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token_interface::{Mint as TokenMint, TokenAccount, TokenInterface};
-use anchor_lang::solana_program::hash::hash as sha256;
+use solana_sha256_hasher::hash as sha256;
 
 use mailbox::{
     constants::{INBOUND_MESSAGE_PATH_SEED, MESSAGE_SEED},
@@ -33,7 +33,7 @@ pub struct GMPReceive<'info> {
         constraint = message_info.message.recipient == crate::ID.to_bytes() @ BridgeError::WrongRecipient,
         bump,
     )]
-    pub message_info: Account<'info, MessageV1Info>,
+    pub message_info: Box<Account<'info, MessageV1Info>>,
 
     // any other account needed to handle the message
     #[account(mut)]
@@ -65,9 +65,9 @@ pub struct GMPReceive<'info> {
         token::mint = mint,
         token::token_program = token_program,
     )]
-    pub recipient: InterfaceAccount<'info, TokenAccount>,
+    pub recipient: Box<InterfaceAccount<'info, TokenAccount>>,
     #[account(mut, address = local_token_config.mint)]
-    pub mint: InterfaceAccount<'info, TokenMint>,
+    pub mint: Box<InterfaceAccount<'info, TokenMint>>,
     /// CHECK: This being used in the mint call constrains it to be correct, otherwise the
     /// instruction will fail.
     pub mint_authority: UncheckedAccount<'info>,

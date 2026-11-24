@@ -31,12 +31,16 @@ pub mod mock_ccip_offramp {
         instructions::init_offramp(ctx, nonce, data)
     }
 
-    pub fn execute_offramp<'a, 'b, 'c, 'info>(ctx: Context<'a, 'b, 'c, 'info, ExecuteOfframpContext<'info>>, nonce: u16) -> Result<()> {
+    pub fn execute_offramp<'info>(ctx: Context<'info, ExecuteOfframpContext<'info>>, nonce: u16) -> Result<()> {
         instructions::execute_offramp(ctx, nonce)
     }
 
-    pub fn execute_onramp<'a, 'b, 'c, 'info>(
-        ctx: Context<'a, 'b, 'c, 'info, ExecuteOnrampContext<'info>>,
+    pub fn execute_v2<'info>(ctx: Context<'info, ExecuteV2Context<'info>>, data: Vec<u8>) -> Result<()> {
+        instructions::execute_v2(ctx, data)
+    }
+
+    pub fn execute_onramp<'info>(
+        ctx: Context<'info, ExecuteOnrampContext<'info>>,
         receiver: Vec<u8>, //  The recipient of the tokens on the destination chain
         remote_chain_selector: u64, // The chain ID of the destination chain
         original_sender: Pubkey, // The original sender of the tx on the source chain

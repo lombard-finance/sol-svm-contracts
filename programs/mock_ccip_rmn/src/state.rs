@@ -1,6 +1,7 @@
 use anchor_lang::prelude::*;
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy, InitSpace, AnchorDeserialize, AnchorSerialize)]
+#[borsh(use_discriminant = true)]
 #[repr(u8)]
 pub enum CodeVersion {
     Default = 0,

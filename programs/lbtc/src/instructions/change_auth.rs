@@ -27,11 +27,11 @@ pub fn change_mint_auth(ctx: Context<ChangeAuth>, new_auth: Pubkey) -> Result<()
         constants::TOKEN_AUTHORITY_SEED,
         &[ctx.bumps.token_authority],
     ]];
-    let ix = spl_token_2022::instruction::set_authority(
+    let ix = spl_token_2022_interface::instruction::set_authority(
         &ctx.accounts.token_program.key(),
         &ctx.accounts.mint.key(),
         Some(&new_auth.key()),
-        spl_token_2022::instruction::AuthorityType::MintTokens,
+        spl_token_2022_interface::instruction::AuthorityType::MintTokens,
         &ctx.accounts.current_auth.key(),
         &[&ctx.accounts.token_authority.key()],
     )?;

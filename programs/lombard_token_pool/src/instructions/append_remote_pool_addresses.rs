@@ -1,10 +1,12 @@
 use anchor_lang::prelude::*;
 
-use base_token_pool::common::*;
+use base_token_pool::constants::{valid_version, POOL_CHAINCONFIG_SEED, POOL_STATE_SEED};
+use base_token_pool::errors::CcipTokenPoolError;
+use base_token_pool::state::RemoteAddress;
 
 use crate::{
     constants::*,
-    state::{ChainConfig, State}
+    state::{ChainConfig, State},
 };
 
 #[derive(Accounts)]
@@ -29,7 +31,7 @@ pub struct AppendRemotePoolAddresses<'info> {
         ],
         bump,
         constraint = valid_version(chain_config.version, MAX_POOL_CHAIN_CONFIG_V) @ CcipTokenPoolError::InvalidVersion,
-        realloc = ANCHOR_DISCRIMINATOR + ChainConfig::INIT_SPACE
+        realloc = ChainConfig::DISCRIMINATOR.len() + ChainConfig::INIT_SPACE
             + chain_config.base.remote.pool_addresses.iter().map(RemoteAddress::space).sum::<usize>()
             + addresses.iter().map(RemoteAddress::space).sum::<usize>(),
         realloc::payer = authority,

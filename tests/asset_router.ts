@@ -31,7 +31,7 @@ import {
   REDEEM_SELECTOR,
   RedeemMsg
 } from "./utils/asset_router_utilities";
-import { withBlockhashRetry } from "./utils/utils";
+import { chainTime, waitForChainSeconds, waitForCondition, waitForEvents, withBlockhashRetry } from "./utils/utils";
 
 chai.use(chaiAsPromised);
 const expect = chai.expect;
@@ -320,7 +320,6 @@ describe("Asset Router", () => {
             spl.AuthorityType.MintTokens,
             tokenAuth
           );
-          await provider.connection.confirmTransaction(tx2);
           const info2 = await spl.getMint(provider.connection, mint);
           expect(info2.mintAuthority.toBase58()).to.be.equal(tokenAuth.toBase58());
         });*/
@@ -429,12 +428,19 @@ describe("Asset Router", () => {
       expect(tokenConfig.ledgerRedeemHandler).to.be.deep.eq(config.ledgerRedeemHandler);
 
       //event
-      expect(TokenConfigEvents[0]).to.be.not.undefined;
-      expect(TokenConfigEvents[0].config.redeemFee.eq(config.redeemFee));
-      expect(TokenConfigEvents[0].config.redeemForBtcMinAmount.eq(config.redeemForBtcMinAmount));
-      expect(TokenConfigEvents[0].config.maxMintCommission.eq(config.maxMintCommission));
-      expect(TokenConfigEvents[0].config.toNativeCommission.eq(config.toNativeCommission));
-      expect(TokenConfigEvents[0].config.ledgerRedeemHandler).to.be.deep.eq(config.ledgerRedeemHandler);
+      await waitForCondition(() =>
+        TokenConfigEvents.some(
+          e => JSON.stringify(e.config.ledgerRedeemHandler) === JSON.stringify(config.ledgerRedeemHandler)
+        )
+      );
+      const configEvent = TokenConfigEvents.find(
+        e => JSON.stringify(e.config.ledgerRedeemHandler) === JSON.stringify(config.ledgerRedeemHandler)
+      );
+      expect(configEvent.config.redeemFee.eq(config.redeemFee));
+      expect(configEvent.config.redeemForBtcMinAmount.eq(config.redeemForBtcMinAmount));
+      expect(configEvent.config.maxMintCommission.eq(config.maxMintCommission));
+      expect(configEvent.config.toNativeCommission.eq(config.toNativeCommission));
+      expect(configEvent.config.ledgerRedeemHandler).to.be.deep.eq(config.ledgerRedeemHandler);
     });
 
     it("setTokenConfig: successful update", async () => {
@@ -510,12 +516,19 @@ describe("Asset Router", () => {
       expect(tokenConfig.ledgerRedeemHandler).to.be.deep.eq(config.ledgerRedeemHandler);
 
       //event
-      expect(TokenConfigEvents[0]).to.be.not.undefined;
-      expect(TokenConfigEvents[0].config.redeemFee.eq(config.redeemFee));
-      expect(TokenConfigEvents[0].config.redeemForBtcMinAmount.eq(config.redeemForBtcMinAmount));
-      expect(TokenConfigEvents[0].config.maxMintCommission.eq(config.maxMintCommission));
-      expect(TokenConfigEvents[0].config.toNativeCommission.eq(config.toNativeCommission));
-      expect(TokenConfigEvents[0].config.ledgerRedeemHandler).to.be.deep.eq(config.ledgerRedeemHandler);
+      await waitForCondition(() =>
+        TokenConfigEvents.some(
+          e => JSON.stringify(e.config.ledgerRedeemHandler) === JSON.stringify(config.ledgerRedeemHandler)
+        )
+      );
+      const configEvent = TokenConfigEvents.find(
+        e => JSON.stringify(e.config.ledgerRedeemHandler) === JSON.stringify(config.ledgerRedeemHandler)
+      );
+      expect(configEvent.config.redeemFee.eq(config.redeemFee));
+      expect(configEvent.config.redeemForBtcMinAmount.eq(config.redeemForBtcMinAmount));
+      expect(configEvent.config.maxMintCommission.eq(config.maxMintCommission));
+      expect(configEvent.config.toNativeCommission.eq(config.toNativeCommission));
+      expect(configEvent.config.ledgerRedeemHandler).to.be.deep.eq(config.ledgerRedeemHandler);
     });
   });
 
@@ -571,6 +584,8 @@ describe("Asset Router", () => {
       const tokenRoute = await program.account.tokenRoute.fetch(redeemTokenRoutePDA);
       expect(tokenRoute.routeType).to.be.deep.equal({ redeem: {} });
 
+      await waitForEvents(TokenRouteSetEvents, 1);
+
       expect(TokenRouteSetEvents[0]).to.be.not.undefined;
       expect(TokenRouteSetEvents[0].fromChainId).to.be.deep.eq(LCHAIN_ID_BZ);
       expect(TokenRouteSetEvents[0].fromTokenAddress).to.be.deep.eq(mintStakedAsBytes);
@@ -599,6 +614,8 @@ describe("Asset Router", () => {
 
       const tokenRoute = await program.account.tokenRoute.fetch(depositTokenRoutePDA);
       expect(tokenRoute.routeType).to.be.deep.equal({ deposit: {} });
+
+      await waitForEvents(TokenRouteSetEvents, 1);
 
       expect(TokenRouteSetEvents[0]).to.be.not.undefined;
       expect(TokenRouteSetEvents[0].fromChainId).to.be.deep.eq(LCHAIN_ID_BZ);
@@ -629,6 +646,8 @@ describe("Asset Router", () => {
       const tokenRoute = await program.account.tokenRoute.fetch(redeemBtcTokenRoutePDA);
       expect(tokenRoute.routeType).to.be.deep.equal({ redeem: {} });
 
+      await waitForEvents(TokenRouteSetEvents, 1);
+
       expect(TokenRouteSetEvents[0]).to.be.not.undefined;
       expect(TokenRouteSetEvents[0].fromChainId).to.be.deep.eq(LCHAIN_ID_BZ);
       expect(TokenRouteSetEvents[0].fromTokenAddress).to.be.deep.eq(mintStakedAsBytes);
@@ -657,6 +676,8 @@ describe("Asset Router", () => {
 
       const tokenRoute = await program.account.tokenRoute.fetch(redeemBtcNativeTokenRoutePDA);
       expect(tokenRoute.routeType).to.be.deep.equal({ redeem: {} });
+
+      await waitForEvents(TokenRouteSetEvents, 1);
 
       expect(TokenRouteSetEvents[0]).to.be.not.undefined;
       expect(TokenRouteSetEvents[0].fromChainId).to.be.deep.eq(LCHAIN_ID_BZ);
@@ -700,6 +721,8 @@ describe("Asset Router", () => {
           .signers([admin])
           .rpc({ commitment: "confirmed" })
       );
+
+      await waitForEvents(TokenRouteRemovedEvents, 1);
 
       expect(TokenRouteRemovedEvents[0]).to.be.not.undefined;
       expect(TokenRouteRemovedEvents[0].fromChainId).to.be.deep.eq(LCHAIN_ID_BZ);
@@ -775,6 +798,8 @@ describe("Asset Router", () => {
 
       const tokenRoute = await program.account.tokenRoute.fetch(redeemBtcNativeTokenRoutePDA);
       expect(tokenRoute.routeType).to.be.deep.equal({ redeem: {} });
+
+      await waitForEvents(TokenRouteSetEvents, 1);
 
       expect(TokenRouteSetEvents[0]).to.be.not.undefined;
       expect(TokenRouteSetEvents[0].fromChainId).to.be.deep.eq(LCHAIN_ID_BZ);
@@ -880,6 +905,8 @@ describe("Asset Router", () => {
           .rpc({ commitment: "confirmed" })
       );
 
+      await waitForEvents(TreasuryEvents, 1);
+
       expect(TreasuryEvents[0]).to.be.not.undefined;
       expect(TreasuryEvents[0].address).to.be.deep.eq(treasury.publicKey);
     });
@@ -925,9 +952,9 @@ describe("Asset Router", () => {
           .rpc({ commitment: "confirmed" })
       );
 
-      expect(RoleGrants[0]).to.be.not.undefined;
-      expect(RoleGrants[0].account.toBase58()).to.be.eq(claimer.publicKey.toBase58());
-      expect(RoleGrants[0].accountRole).to.be.deep.eq({ claimer: {} });
+      await waitForCondition(() => RoleGrants.some(e => e.account.toBase58() === claimer.publicKey.toBase58()));
+      const grantEvent = RoleGrants.find(e => e.account.toBase58() === claimer.publicKey.toBase58());
+      expect(grantEvent.accountRole).to.be.deep.eq({ claimer: {} });
     });
 
     it("grantAccountRole: rejects when role is already granted", async () => {
@@ -975,8 +1002,7 @@ describe("Asset Router", () => {
           .rpc({ commitment: "confirmed" })
       );
 
-      expect(RoleRevokes[0]).to.be.not.undefined;
-      expect(RoleRevokes[0].account.toBase58()).to.be.eq(claimer.publicKey.toBase58());
+      await waitForCondition(() => RoleRevokes.some(e => e.account.toBase58() === claimer.publicKey.toBase58()));
     });
   });
 
@@ -1025,6 +1051,8 @@ describe("Asset Router", () => {
       await withBlockhashRetry(async () =>
         program.methods.pause().accounts({ payer: pauser.publicKey }).signers([pauser]).rpc({ commitment: "confirmed" })
       );
+
+      await waitForEvents(PauseEvents, 1);
 
       expect(PauseEvents[0]).to.be.not.undefined;
       expect(PauseEvents[0].paused).to.be.true;
@@ -1180,6 +1208,8 @@ describe("Asset Router", () => {
         program.methods.unpause().accounts({ payer: admin.publicKey }).signers([admin]).rpc({ commitment: "confirmed" })
       );
 
+      await waitForEvents(PauseEvents, 1);
+
       expect(PauseEvents[0]).to.be.not.undefined;
       expect(PauseEvents[0].paused).to.be.false;
     });
@@ -1235,8 +1265,7 @@ describe("Asset Router", () => {
       const tokenConfig = await program.account.tokenConfig.fetch(nativeTokenConfigPDA);
       expect(tokenConfig.maxMintCommission.toBigInt()).to.be.eq(mintFee.toBigInt());
 
-      expect(FeeChanges[0]).to.be.not.undefined;
-      expect(FeeChanges[0].mintFee.toBigInt()).to.be.eq(mintFee.toBigInt());
+      await waitForCondition(() => FeeChanges.some(e => e.mintFee.toBigInt() === mintFee.toBigInt()));
     });
 
     it("setMintFee rejects when fee > MAX_FEE", async () => {
@@ -1336,7 +1365,7 @@ describe("Asset Router", () => {
         program.programId
       )[0];
 
-      feePermit = new FeePermit(program.programId, LCHAIN_ID, 200, Math.floor(Date.now() / 1000) + 30);
+      feePermit = new FeePermit(program.programId, LCHAIN_ID, 200, (await chainTime(provider.connection)) + 30);
       feePayload = Array.from(feePermit.bytes());
       feeSignature = feePermit.signature(staker1.secretKey);
       ed25519Instruction = Ed25519Program.createInstructionWithPublicKey({
@@ -1516,6 +1545,8 @@ describe("Asset Router", () => {
 
       const balanceAfter = await spl.getAccount(provider.connection, staker1NativeTA);
       expect(balanceAfter.amount).eq(validNativeMintPayload.amount);
+
+      await waitForEvents(MintEvents, 1);
 
       expect(MintEvents[0]).to.be.not.undefined;
       expect(MintEvents[0].recipient.toBase58()).to.be.eq(staker1NativeTA.toBase58());
@@ -1706,7 +1737,12 @@ describe("Asset Router", () => {
     });
 
     it("mintWithFee rejects when destination chain is different", async () => {
-      const feePermit = new FeePermit(program.programId, LEDGER_LCHAIN_ID, 200, Math.floor(Date.now() / 1000) + 30);
+      const feePermit = new FeePermit(
+        program.programId,
+        LEDGER_LCHAIN_ID,
+        200,
+        (await chainTime(provider.connection)) + 30
+      );
       const feePayload = Array.from(feePermit.bytes());
       const feeSignature = feePermit.signature(staker1.secretKey);
       const ed25519Instruction = Ed25519Program.createInstructionWithPublicKey({
@@ -1755,12 +1791,17 @@ describe("Asset Router", () => {
     });
 
     it("mintWithFee rejects when fee approval is different from signed", async () => {
-      const feePermit = new FeePermit(program.programId, LEDGER_LCHAIN_ID, 200, Math.floor(Date.now() / 1000) + 30);
+      const feePermit = new FeePermit(
+        program.programId,
+        LEDGER_LCHAIN_ID,
+        200,
+        (await chainTime(provider.connection)) + 30
+      );
       const feePermitSigned = new FeePermit(
         program.programId,
         LEDGER_LCHAIN_ID,
         100,
-        Math.floor(Date.now() / 1000) + 30
+        (await chainTime(provider.connection)) + 30
       );
       const feeSignature = feePermitSigned.signature(staker1.secretKey);
       const ed25519Instruction = Ed25519Program.createInstructionWithPublicKey({
@@ -1813,7 +1854,7 @@ describe("Asset Router", () => {
         program.programId,
         LEDGER_LCHAIN_ID,
         200,
-        Math.floor(Date.now() / 1000) + 30,
+        (await chainTime(provider.connection)) + 30,
         "aaacbbb2"
       );
       const feePayload = Array.from(feePermit.bytes());
@@ -1879,9 +1920,8 @@ describe("Asset Router", () => {
         program.programId
       )[0];
 
-      const timeNow = Math.floor(Date.now() / 1000);
-      const timeWait = feePermit.expire - timeNow + 5;
-      await new Promise(resolve => setTimeout(resolve, timeWait * 1000));
+      const timeNow = await chainTime(provider.connection);
+      await waitForChainSeconds(provider.connection, feePermit.expire - timeNow + 5);
 
       await expect(
         withBlockhashRetry(async () =>

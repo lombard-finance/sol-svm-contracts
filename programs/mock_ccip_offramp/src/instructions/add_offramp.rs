@@ -1,5 +1,5 @@
 use anchor_lang::prelude::*;
-use base_token_pool::common::ALLOWED_OFFRAMP;
+use base_token_pool::constants::ALLOWED_OFFRAMP;
 
 #[account]
 #[derive(Copy, Debug, InitSpace)]

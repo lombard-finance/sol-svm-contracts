@@ -11,17 +11,17 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Rust
-RUN curl https://sh.rustup.rs -sSf | sh -s -- -y --default-toolchain 1.85.0
+RUN curl https://sh.rustup.rs -sSf | sh -s -- -y --default-toolchain 1.89.0
 ENV PATH="/root/.cargo/bin:${PATH}"
 ENV CARGO_HOME=/root/.cargo
 ENV CARGO_TARGET_DIR=/contracts/target
 
 # Anchor version manager
 RUN cargo install --git https://github.com/coral-xyz/anchor avm --force
-RUN avm install 0.31.1
+RUN avm install 1.1.2
 
 # Solana
-RUN sh -c "$(curl -sSfL https://release.anza.xyz/v2.1.21/install)"
+RUN sh -c "$(curl -sSfL https://release.anza.xyz/v3.1.14/install)"
 ENV PATH="/root/.local/share/solana/install/active_release/bin:$PATH"
 RUN solana config set --url http://0.0.0.0:8899
 RUN solana config set --ws ws://0.0.0.0:8900

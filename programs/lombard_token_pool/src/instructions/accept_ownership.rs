@@ -2,14 +2,12 @@
 
 use anchor_lang::prelude::*;
 
-use anchor_spl::token_interface::{Mint};
+use anchor_spl::token_interface::Mint;
 
-use base_token_pool::common::*;
+use base_token_pool::constants::{valid_version, POOL_STATE_SEED};
+use base_token_pool::errors::CcipTokenPoolError;
 
-use crate::{
-    constants::MAX_POOL_STATE_V,
-    state::State
-};
+use crate::{constants::MAX_POOL_STATE_V, state::State};
 
 #[derive(Accounts)]
 pub struct AcceptOwnership<'info> {

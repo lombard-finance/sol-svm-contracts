@@ -105,7 +105,7 @@ pub fn deposit(
         &[ctx.bumps.messaging_authority],
     ]];
     let cpi_context = CpiContext::new_with_signer(
-        ctx.accounts.mailbox.to_account_info(),
+        ctx.accounts.mailbox.key(),
         SendMessage {
             fee_payer: ctx.accounts.payer.to_account_info(),
             sender_authority: ctx.accounts.messaging_authority.to_account_info(),

@@ -12,7 +12,7 @@ import { ConsortiumUtility } from "./utils/consortium_utilities";
 import { MailboxUtilities, messageV1 } from "./utils/mailbox_utilities";
 import { keccak256, randomBytes } from "ethers";
 import { Bridge } from "../target/types/bridge";
-import { withBlockhashRetry } from "./utils/utils";
+import { chainTime, waitForChainSeconds, withBlockhashRetry } from "./utils/utils";
 
 chai.use(chaiAsPromised);
 const expect = chai.expect;
@@ -2527,7 +2527,7 @@ describe("Bridge", () => {
           .rpc({ commitment: "confirmed" })
       );
 
-      const timeNow = Math.round(Date.now() / 1000);
+      const timeNow = await chainTime(provider.connection);
 
       let bridgeRemoteTokenConfig = await bridge.account.remoteTokenConfig.fetch(remoteTokenConfigPDA11);
 
@@ -2651,7 +2651,7 @@ describe("Bridge", () => {
           .signers([payer])
           .rpc({ commitment: "confirmed" })
       );
-      const timeNow = Math.round(Date.now() / 1000);
+      const timeNow = await chainTime(provider.connection);
 
       const tokenBalanceAfter = await spl.getAccount(provider.connection, userTA);
       expect(tokenBalanceAfter.amount).to.be.equal(tokenBalanceBefore.amount + BigInt(amountToReceive));
@@ -2779,7 +2779,7 @@ describe("Bridge", () => {
           .signers([payer])
           .rpc({ commitment: "confirmed" })
       );
-      const timeNow = Math.round(Date.now() / 1000);
+      const timeNow = await chainTime(provider.connection);
 
       const tokenBalanceAfter = await spl.getAccount(provider.connection, userTA);
       expect(tokenBalanceAfter.amount).to.be.equal(tokenBalanceBefore.amount + BigInt(amountToReceive));
@@ -3065,7 +3065,7 @@ describe("Bridge", () => {
     });
 
     it("wait for the bridge limit to replenish", async () => {
-      await new Promise(r => setTimeout(r, 15000));
+      await waitForChainSeconds(provider.connection, 15);
     });
 
     it("rejects when amount of tokens exceeds capacity", async () => {
@@ -3294,7 +3294,7 @@ describe("Bridge", () => {
           .signers([payer])
           .rpc({ commitment: "confirmed" })
       );
-      const timeNow = Math.round(Date.now() / 1000);
+      const timeNow = await chainTime(provider.connection);
 
       const tokenBalanceAfter = await spl.getAccount(provider.connection, userTA);
       expect(tokenBalanceAfter.amount).to.be.equal(tokenBalanceBefore.amount + BigInt(amountToReceive));
@@ -3326,7 +3326,7 @@ describe("Bridge", () => {
           .rpc({ commitment: "confirmed" })
       );
 
-      const timeNow = Math.round(Date.now() / 1000);
+      const timeNow = await chainTime(provider.connection);
 
       let bridgeRemoteTokenConfig = await bridge.account.remoteTokenConfig.fetch(remoteTokenConfigPDA11);
 

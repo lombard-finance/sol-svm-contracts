@@ -91,7 +91,7 @@ describe("bascule", () => {
       }
 
       // still, cannot withdraw multiple times
-      await assertError(ts.validateWithdrawal(d10), EAlreadyWithdrawn);
+      await assertError(ts.validateWithdrawal(d10, undefined, undefined, { unique: true }), EAlreadyWithdrawn);
       await ts.expectWithdrawn(d10);
 
       // validating d100 is NOT allowed because above threshold

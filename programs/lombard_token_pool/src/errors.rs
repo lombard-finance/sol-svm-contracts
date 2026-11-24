@@ -45,4 +45,36 @@ pub enum LombardTokenPoolError {
     AbiWordOverflow,
     #[msg("Unexpected size of receiver byte vector")]
     MalformedReceiver,
+
+    // --- CCIP 2.0 / verifier additions ---
+    #[msg("Cannot propose the default (zero) pubkey as a new admin")]
+    DefaultAdminProposal,
+    #[msg("Proposed admin is already the current admin")]
+    RedundantAdminProposal,
+    #[msg("Router signer must not be the default (zero) pubkey")]
+    ZeroRouterSigner,
+    #[msg("Path not configured for this remote chain")]
+    PathNotConfigured,
+    #[msg("Path lChainId/allowedCaller/remoteBridgeSender must not be zero")]
+    InvalidPath,
+    #[msg("Token is not in the verifier's supported token list")]
+    UnsupportedToken,
+    #[msg("Sender is not in the allowlist for this destination chain")]
+    SenderNotAllowed,
+    #[msg("Duplicate or zero-address CCV entry")]
+    DuplicateOrZeroCcv,
+    #[msg("Could not decode nested resolution inputs, or the passed-in account is neither this program's pool State nor its VerifierConfig")]
+    InvalidResolutionInputs,
+    #[msg("The bridge's configured destination token for this mint doesn't match the message's declared destination token, and no matching remote adapter override is configured")]
+    RemoteTokenOrAdapterMismatch,
+    #[msg("local_adapter is not supported")]
+    LocalAdapterNotSupported,
+    #[msg("Unsupported BPS fee")]
+    UnsupportedBpsFee,
+    #[msg("Unexpected source pool address")]
+    UnexpectedSourcePool,
+    #[msg("Fee aggregator not set")]
+    FeeAggregatorNotSet,
+    #[msg("Account owned by the wrong program")]
+    InvalidResolutionAccountOwner,
 }

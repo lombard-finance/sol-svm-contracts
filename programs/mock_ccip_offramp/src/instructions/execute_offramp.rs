@@ -30,8 +30,8 @@ pub struct ExecuteOfframpContext<'info> {
     pub system_program: Program<'info, System>
 }
 
-pub fn execute_offramp<'a, 'b, 'c, 'info>(
-    ctx: Context<'a, 'b, 'c, 'info, ExecuteOfframpContext<'info>>,
+pub fn execute_offramp<'info>(
+    ctx: Context<'info, ExecuteOfframpContext<'info>>,
     _nonce: u16,
 ) -> Result<()> {
     let mut accounts = vec![AccountMeta::new(ctx.accounts.cpi_signer.key(), true)];

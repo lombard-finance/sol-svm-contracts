@@ -22,7 +22,7 @@ impl ReleaseOrMintInV1 {
     pub fn to_tx_data(&self) -> Vec<u8> {
         let mut data = Vec::new();
         data.extend_from_slice(&TOKENPOOL_RELEASE_OR_MINT_DISCRIMINATOR);
-        data.extend_from_slice(&self.try_to_vec().unwrap());
+        data.extend_from_slice(&anchor_lang::prelude::borsh::to_vec(self).unwrap());
         data
     }
 }
@@ -43,7 +43,7 @@ impl LockOrBurnInV1 {
     pub fn to_tx_data(&self) -> Vec<u8> {
         let mut data = Vec::new();
         data.extend_from_slice(&TOKENPOOL_LOCK_OR_BURN_DISCRIMINATOR);
-        data.extend_from_slice(&self.try_to_vec().unwrap());
+        data.extend_from_slice(&anchor_lang::prelude::borsh::to_vec(self).unwrap());
         data
     }
 }

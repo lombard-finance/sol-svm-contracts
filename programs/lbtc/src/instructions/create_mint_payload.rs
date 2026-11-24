@@ -7,7 +7,7 @@ use crate::{
     utils::validation,
 };
 use anchor_lang::prelude::*;
-use anchor_lang::solana_program::hash::hash as sha256;
+use solana_sha256_hasher::hash as sha256;
 
 #[derive(Accounts)]
 #[instruction(mint_payload_hash: [u8; 32])]
