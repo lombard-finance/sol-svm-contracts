@@ -157,10 +157,12 @@ The sender does not reimburse this rent, and rent reclaimed by Mailbox message c
 
 ## Verify On-Chain Programs
 
-Create a deterministic build
+Create a deterministic build. The base image must be pinned: the auto-selected image ships a
+cargo too old for the anchor 1.1.2 dependency tree (crypto-common needs edition2024), and everyone
+must build with the same image to get the same hash.
 
 ```bash
-solana-verify build
+solana-verify build --library-name <program> --base-image solanafoundation/solana-verifiable-build:3.1.14 -- --features mainnet --no-default-features
 ```
 
 get hash of built binary with
